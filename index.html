@@ -2,2994 +2,1288 @@
 <html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#090d16" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Abington Poker Crew</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Firebase Compat SDKs (work reliably on both GitHub Pages HTTPS and local file://) -->
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
-          },
-          colors: {
-            felt: {
-              950: '#06130e',
-              900: '#0b2219',
-              800: '#103326',
-            },
-          },
-        },
-      },
-    };
-  </script>
   <style>
-    * {
-      box-sizing: border-box;
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+      background-color: #090d16;
+      color: #f1f5f9;
       -webkit-tap-highlight-color: transparent;
     }
-    html, body {
-      margin: 0;
-      padding: 0;
-      background-color: #090d16;
-      color: #f8fafc;
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      overflow-x: hidden;
-      max-width: 100%;
-    }
-    .matrix-scroll::-webkit-scrollbar {
-      height: 8px;
-      width: 8px;
-    }
-    .matrix-scroll::-webkit-scrollbar-track {
-      background: #0f172a;
-    }
-    .matrix-scroll::-webkit-scrollbar-thumb {
-      background: #334155;
-      border-radius: 9999px;
-    }
-    .matrix-scroll::-webkit-scrollbar-thumb:hover {
-      background: #475569;
-    }
-    .sticky-shadow-right {
-      box-shadow: 4px 0 12px -2px rgba(0, 0, 0, 0.55);
-    }
-    .apc-bg-pattern {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      opacity: 0.22;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360' viewBox='0 0 360 360'%3E%3Cg fill='none'%3E%3Cg transform='translate(46 48) rotate(-14)'%3E%3Ccircle r='24' fill='%23ef4444' stroke='%23fca5a5' stroke-width='3'/%3E%3Ccircle r='16' stroke='%23ffffff' stroke-width='2.5' stroke-dasharray='5 4'/%3E%3Ccircle r='8' fill='%23991b1b'/%3E%3C/g%3E%3Cg transform='translate(178 56) rotate(12)'%3E%3Crect x='-22' y='-28' width='34' height='48' rx='5' fill='%23f8fafc' stroke='%2394a3b8' stroke-width='2' transform='rotate(-14)'/%3E%3Ctext x='-15' y='-10' fill='%23dc2626' font-family='sans-serif' font-size='13' font-weight='bold' transform='rotate(-14)'%3EA%E2%99%A5%3C/text%3E%3Crect x='-6' y='-24' width='34' height='48' rx='5' fill='%23ffffff' stroke='%23cbd5e1' stroke-width='2' transform='rotate(10)'/%3E%3Ctext x='2' y='-6' fill='%230f172a' font-family='sans-serif' font-size='13' font-weight='bold' transform='rotate(10)'%3EK%E2%99%A0%3C/text%3E%3C/g%3E%3Cg transform='translate(306 60) rotate(-8)'%3E%3Cpath d='M-14 -4 C-30 -10 -34 -26 -24 -34 C-22 -22 -16 -14 -8 -11 Z' fill='%23fef3c7' stroke='%23f59e0b' stroke-width='1.5'/%3E%3Cpath d='M14 -4 C30 -10 34 -26 24 -34 C22 -22 16 -14 8 -11 Z' fill='%23fef3c7' stroke='%23f59e0b' stroke-width='1.5'/%3E%3Cpath d='M-16 4 C-16 -12 16 -12 16 4 Z' fill='%23f59e0b' stroke='%23fde68a' stroke-width='1.5'/%3E%3Crect x='-18' y='2' width='36' height='5' rx='2' fill='%23d97706'/%3E%3Crect x='-2.5' y='-9' width='5' height='16' rx='1' fill='%23fbbf24'/%3E%3Cpath d='M-7 8 L7 8 L5 18 L-5 18 Z' fill='%23b45309'/%3E%3Crect x='-12' y='18' width='24' height='6' rx='2' fill='%2378350f' stroke='%23fbbf24' stroke-width='1'/%3E%3C/g%3E%3Cg transform='translate(72 186) rotate(22)'%3E%3Ccircle r='22' fill='%2310b981' stroke='%236ee7b7' stroke-width='3'/%3E%3Ccircle r='14' stroke='%23ffffff' stroke-width='2.5' stroke-dasharray='4 4'/%3E%3Ccircle r='7' fill='%23065f46'/%3E%3C/g%3E%3Cg transform='translate(192 184) rotate(9)'%3E%3Cpath d='M-15 -4 C-32 -10 -36 -27 -25 -35 C-23 -23 -17 -15 -8 -11 Z' fill='%23fef3c7' stroke='%23f59e0b' stroke-width='1.5'/%3E%3Cpath d='M15 -4 C32 -10 36 -27 25 -35 C23 -23 17 -15 8 -11 Z' fill='%23fef3c7' stroke='%23f59e0b' stroke-width='1.5'/%3E%3Cpath d='M-17 4 C-17 -13 17 -13 17 4 Z' fill='%23fbbf24' stroke='%23fef08a' stroke-width='1.5'/%3E%3Crect x='-19' y='2' width='38' height='5' rx='2' fill='%23d97706'/%3E%3Crect x='-2.5' y='-9' width='5' height='16' rx='1' fill='%23fde047'/%3E%3Cpath d='M-7 8 L7 8 L5 18 L-5 18 Z' fill='%23b45309'/%3E%3Crect x='-13' y='18' width='26' height='6' rx='2' fill='%2378350f' stroke='%23fbbf24' stroke-width='1'/%3E%3C/g%3E%3Cg transform='translate(310 196) rotate(-18)'%3E%3Ccircle r='23' fill='%233b82f6' stroke='%2393c5fd' stroke-width='3'/%3E%3Ccircle r='15' stroke='%23ffffff' stroke-width='2.5' stroke-dasharray='5 4'/%3E%3Ccircle r='7' fill='%231e3a8a'/%3E%3C/g%3E%3Cg transform='translate(64 304) rotate(-11)'%3E%3Crect x='-20' y='-26' width='32' height='46' rx='5' fill='%23f8fafc' stroke='%2394a3b8' stroke-width='2' transform='rotate(-12)'/%3E%3Ctext x='-13' y='-8' fill='%230f172a' font-family='sans-serif' font-size='13' font-weight='bold' transform='rotate(-12)'%3EQ%E2%99%A3%3C/text%3E%3Crect x='-5' y='-22' width='32' height='46' rx='5' fill='%23ffffff' stroke='%23cbd5e1' stroke-width='2' transform='rotate(12)'/%3E%3Ctext x='2' y='-4' fill='%23dc2626' font-family='sans-serif' font-size='13' font-weight='bold' transform='rotate(12)'%3EJ%E2%99%A6%3C/text%3E%3C/g%3E%3Cg transform='translate(184 312) rotate(15)'%3E%3Ccircle r='22' fill='%238b5cf6' stroke='%23c4b5fd' stroke-width='3'/%3E%3Ccircle r='14' stroke='%23fde047' stroke-width='2.5' stroke-dasharray='4 4'/%3E%3Ccircle r='7' fill='%234c1d95'/%3E%3C/g%3E%3Cg transform='translate(302 308) rotate(14)'%3E%3Cpath d='M-14 -4 C-30 -10 -34 -26 -24 -34 C-22 -22 -16 -14 -8 -11 Z' fill='%23fef3c7' stroke='%23f59e0b' stroke-width='1.5'/%3E%3Cpath d='M14 -4 C30 -10 34 -26 24 -34 C22 -22 16 -14 8 -11 Z' fill='%23fef3c7' stroke='%23f59e0b' stroke-width='1.5'/%3E%3Cpath d='M-16 4 C-16 -12 16 -12 16 4 Z' fill='%23f59e0b' stroke='%23fde68a' stroke-width='1.5'/%3E%3Crect x='-18' y='2' width='36' height='5' rx='2' fill='%23d97706'/%3E%3Crect x='-2.5' y='-9' width='5' height='16' rx='1' fill='%23fbbf24'/%3E%3Cpath d='M-7 8 L7 8 L5 18 L-5 18 Z' fill='%23b45309'/%3E%3Crect x='-12' y='18' width='24' height='6' rx='2' fill='%2378350f' stroke='%23fbbf24' stroke-width='1'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
-      background-repeat: repeat;
-      background-size: 340px 340px;
-    }
+    /* Custom compact scrollbars where vertical scroll is needed */
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
   </style>
 </head>
-<body class="relative min-h-screen bg-slate-950 text-slate-100 pb-16 overflow-x-hidden">
-  <div class="apc-bg-pattern" aria-hidden="true"></div>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-amber-500/30 selection:text-amber-200">
 
-  <!-- Toast Notification Container -->
-  <div id="toast-container" class="pointer-events-none fixed top-24 left-1/2 z-50 w-[92%] max-w-md -translate-x-1/2 space-y-2"></div>
-
-  <!-- ==================== AUTHENTICATION LOGIN GATE ==================== -->
-  <section id="auth-gate" class="relative z-10 mx-auto flex min-h-screen max-w-md items-center px-4 py-10">
-    <div class="w-full rounded-2xl border border-slate-800 bg-slate-900/95 p-6 shadow-2xl space-y-5">
-      <div class="flex items-center gap-3">
-        <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-500 via-emerald-600 to-teal-800 text-white shadow-lg shadow-emerald-950/60">
-          <svg class="h-6 w-6" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-            <path d="M8 15C3 13 2 7 6 4C6.5 8 8.5 11 11 12Z" fill="#FEF3C7"/>
-            <path d="M24 15C29 13 30 7 26 4C25.5 8 23.5 11 21 12Z" fill="#FEF3C7"/>
-            <path d="M7 18C7 11 25 11 25 18H7Z" fill="#FBBF24"/>
-            <rect x="6" y="17" width="20" height="3" rx="1.5" fill="#D97706"/>
-            <rect x="14.5" y="12" width="3" height="9" rx="1" fill="#FEF08A"/>
-            <path d="M12 20H20L19 25H13L12 20Z" fill="#B45309"/>
-            <rect x="10" y="25" width="12" height="3" rx="1.5" fill="#F59E0B"/>
-          </svg>
+  <!-- AUTH GATE OVERLAY -->
+  <div id="auth-gate" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/95 px-4">
+    <div class="w-full max-w-sm rounded-2xl border border-slate-800 bg-slate-900 p-6 shadow-2xl">
+      <div class="mb-5 text-center">
+        <div class="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-400 text-2xl">
+          ⚔️
         </div>
-        <div>
-          <h1 class="text-lg font-extrabold tracking-tight text-white">Abington Poker Crew</h1>
-          <p class="text-xs text-slate-400">Crew sign-in required for live games &amp; stats</p>
-        </div>
+        <h1 class="text-xl font-extrabold tracking-tight text-amber-400">Abington Poker Crew</h1>
+        <p class="mt-1 text-xs text-slate-400">Sign in to access live standings &amp; scorekeeping</p>
       </div>
 
-      <form id="auth-login-form" class="space-y-4">
+      <form id="auth-form" class="space-y-3">
         <div>
-          <label for="auth-email-input" class="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-400">
-            Email Address
-          </label>
-          <input
-            id="auth-email-input"
-            name="email"
-            type="email"
-            autocomplete="email"
-            required
-            placeholder="player@example.com"
-            class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
-          />
+          <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Email</label>
+          <input id="auth-email" type="email" required autocomplete="email"
+            class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-amber-400 focus:outline-none"
+            placeholder="player@example.com" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Password</label>
+          <input id="auth-password" type="password" required autocomplete="current-password"
+            class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-amber-400 focus:outline-none"
+            placeholder="••••••••" />
         </div>
 
-        <div>
-          <label for="auth-password-input" class="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-400">
-            Password
-          </label>
-          <input
-            id="auth-password-input"
-            name="password"
-            type="password"
-            autocomplete="current-password"
-            required
-            placeholder="Enter password"
-            class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
-          />
-        </div>
+        <p id="auth-error" class="hidden text-xs font-medium text-rose-400"></p>
+        <p id="auth-info" class="hidden text-xs font-medium text-emerald-400"></p>
 
-        <button
-          id="auth-login-submit-btn"
-          type="submit"
-          class="w-full rounded-xl bg-emerald-500 py-3 text-sm font-extrabold text-slate-950 shadow-lg transition hover:bg-emerald-400 active:scale-[0.98]"
-        >
+        <button type="submit" id="auth-submit-btn"
+          class="w-full rounded-lg bg-amber-500 py-2.5 text-sm font-bold text-slate-950 shadow hover:bg-amber-400 active:scale-[0.99] transition">
           Sign In
         </button>
-      </form>
 
-      <div class="flex items-center justify-between border-t border-slate-800 pt-3 text-xs">
-        <span class="text-slate-500">Password managers supported</span>
-        <button
-          id="auth-forgot-password-btn"
-          type="button"
-          class="font-semibold text-cyan-300 underline hover:text-cyan-200"
-        >
-          Forgot Password?
+        <div class="pt-1 text-center">
+          <button type="button" id="auth-reset-btn" class="text-xs text-slate-400 underline hover:text-amber-300">
+            Forgot password? Send reset email
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MAIN APP SHELL -->
+  <div id="app-shell" class="hidden flex-1 flex flex-col w-full max-w-lg mx-auto overflow-x-hidden">
+
+    <!-- TOP HEADER -->
+    <header class="sticky top-0 z-30 border-b border-slate-800/90 bg-slate-950/95 backdrop-blur px-3 py-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="text-lg shrink-0">⚔️</span>
+          <h1 class="truncate text-base font-extrabold tracking-tight text-amber-400">Abington Poker Crew</h1>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" data-action="open-export-modal"
+            class="rounded-md border border-slate-700 bg-slate-900 px-2 py-1 text-[11px] font-semibold text-slate-300 hover:border-slate-600 hover:text-white">
+            Export
+          </button>
+          <button type="button" data-action="open-passcode-modal"
+            class="rounded-md border border-slate-700 bg-slate-900 px-2 py-1 text-[11px] font-semibold text-slate-300 hover:border-slate-600 hover:text-white">
+            Passcode
+          </button>
+        </div>
+      </div>
+
+      <!-- USER EMAIL + TAKE CONTROL LINK + CONNECTION STATUS + SIGN OUT (LEFT-ALIGNED) -->
+      <div class="mt-1.5 flex flex-wrap items-center justify-start gap-x-2 gap-y-1 text-[11px] font-medium min-w-0">
+        <button type="button" data-action="toggle-account-password-panel"
+          class="truncate max-w-[175px] sm:max-w-[220px] text-slate-300 underline hover:text-white"
+          title="Change your password">
+          user <span id="signed-in-email-label" class="font-semibold"></span>
+        </button>
+
+        <!-- Inline Take Control / Remaining Timer Link -->
+        <button type="button" id="header-take-control-link" data-action="take-control"
+          class="font-bold text-amber-300 underline hover:opacity-90 shrink-0">
+          Take Control
+        </button>
+
+        <span class="text-slate-600 shrink-0">•</span>
+        <span id="fb-sync-status" class="font-bold text-amber-300 shrink-0">Connecting</span>
+
+        <button type="button" id="header-auth-action-btn" data-action="auth-sign-out"
+          class="font-bold text-rose-300 underline hover:text-rose-200 shrink-0">
+          Sign Out
         </button>
       </div>
 
-      <p id="auth-gate-message" role="status" class="min-h-[18px] text-xs font-semibold text-slate-300"></p>
-    </div>
-  </section>
-
-  <!-- ==================== MAIN AUTHENTICATED APP ==================== -->
-  <div id="authenticated-app" class="hidden max-w-full overflow-x-hidden">
-    <!-- Top Header -->
-    <header class="sticky top-0 z-30 border-b border-slate-800/90 bg-slate-950/85 backdrop-blur-md">
-      <!-- Line 1: Viking helmet icon + "Abington Poker Crew" title alone -->
-      <div class="mx-auto flex max-w-6xl items-center justify-center px-3 pt-2.5 pb-1.5 sm:px-6">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-500 via-emerald-600 to-teal-800 text-white shadow-lg shadow-emerald-950/60">
-            <svg class="h-5 w-5" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-              <path d="M8 15C3 13 2 7 6 4C6.5 8 8.5 11 11 12Z" fill="#FEF3C7"/>
-              <path d="M24 15C29 13 30 7 26 4C25.5 8 23.5 11 21 12Z" fill="#FEF3C7"/>
-              <path d="M7 18C7 11 25 11 25 18H7Z" fill="#FBBF24"/>
-              <rect x="6" y="17" width="20" height="3" rx="1.5" fill="#D97706"/>
-              <rect x="14.5" y="12" width="3" height="9" rx="1" fill="#FEF08A"/>
-              <path d="M12 20H20L19 25H13L12 20Z" fill="#B45309"/>
-              <rect x="10" y="25" width="12" height="3" rx="1.5" fill="#F59E0B"/>
-            </svg>
-          </div>
-          <h1 class="text-base font-extrabold tracking-tight text-white sm:text-lg truncate">Abington Poker Crew</h1>
+      <!-- INLINE ACCOUNT PASSWORD PANEL -->
+      <div id="account-password-panel" class="hidden mt-2 rounded-lg border border-slate-800 bg-slate-900/95 p-2.5">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-[11px] font-bold text-slate-300">Update Account Password</span>
+          <button type="button" data-action="toggle-account-password-panel" class="text-xs text-slate-400 hover:text-white">✕</button>
         </div>
+        <div class="flex items-center gap-1.5">
+          <input id="new-account-password" type="password" placeholder="New password (min 6 chars)"
+            class="flex-1 min-w-0 rounded border border-slate-700 bg-slate-950 px-2 py-1 text-xs text-white focus:border-amber-400 focus:outline-none" />
+          <button type="button" data-action="save-account-password"
+            class="rounded bg-amber-500 px-2.5 py-1 text-xs font-bold text-slate-950 hover:bg-amber-400 shrink-0">
+            Update
+          </button>
+        </div>
+        <p id="account-password-msg" class="mt-1 text-[11px] text-slate-400 hidden"></p>
       </div>
 
-      <!-- Account & Connection Line: "user <email>" (clickable) + status + "Sign Out" / "Sign in" adjacent -->
-      <div class="mx-auto max-w-6xl px-3 pb-2 sm:px-6">
-        <div class="flex items-center justify-between gap-2 text-[11px] font-medium min-w-0">
-          <button
-            type="button"
-            data-action="toggle-account-password-panel"
-            title="Click to change your account password"
-            class="truncate min-w-0 text-slate-300 underline decoration-slate-600 underline-offset-2 hover:text-cyan-300 text-left"
-          >
-            user <span id="signed-in-email-label" class="font-semibold"></span>
-          </button>
-
-          <div class="flex items-center gap-2 shrink-0">
-            <span id="fb-sync-status" class="font-bold text-amber-300">Connecting</span>
-            <button
-              id="header-auth-action-btn"
-              type="button"
-              data-action="auth-sign-out"
-              class="font-bold text-rose-300 underline decoration-rose-500/50 underline-offset-2 hover:text-rose-200"
-            >
-              Sign Out
-            </button>
-          </div>
-        </div>
-
-        <div id="account-change-pw-panel" class="mt-2 hidden rounded-xl border border-cyan-500/30 bg-slate-900/95 p-3.5 shadow-xl">
-          <div class="mb-2 flex items-center justify-between">
-            <span class="text-xs font-bold text-cyan-300">Change Your Account Password</span>
-            <button type="button" data-action="close-account-password-panel" class="text-xs font-bold text-slate-400 hover:text-white">&#10005;</button>
-          </div>
-          <form id="account-change-pw-form" class="grid grid-cols-1 gap-2.5 sm:grid-cols-3 sm:items-end">
-            <input id="account-pw-username-hint" type="email" autocomplete="username" class="hidden" aria-hidden="true" tabindex="-1" />
-            <div>
-              <label for="account-current-pw" class="mb-1 block text-[11px] font-semibold text-slate-400">Current Password</label>
-              <input
-                id="account-current-pw"
-                type="password"
-                autocomplete="current-password"
-                required
-                class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-white focus:border-cyan-500 focus:outline-none"
-              />
-            </div>
-            <div>
-              <label for="account-new-pw" class="mb-1 block text-[11px] font-semibold text-slate-400">New Password (min 6 chars)</label>
-              <input
-                id="account-new-pw"
-                type="password"
-                autocomplete="new-password"
-                minlength="6"
-                required
-                class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-white focus:border-cyan-500 focus:outline-none"
-              />
-            </div>
-            <div class="flex gap-2">
-              <button
-                type="submit"
-                class="flex-1 rounded-lg bg-cyan-400 px-3 py-1.5 text-xs font-extrabold text-slate-950 hover:bg-cyan-300 active:scale-95"
-              >
-                Update Password
-              </button>
-              <button
-                type="button"
-                data-action="send-self-reset-email"
-                class="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-[11px] font-semibold text-slate-200 hover:bg-slate-700"
-                title="Email a password reset link instead"
-              >
-                Email Link
-              </button>
-            </div>
-          </form>
-          <p id="account-change-pw-status" role="status" class="mt-2 min-h-[16px] text-xs font-semibold text-slate-300"></p>
-        </div>
-      </div>
-
-      <!-- Navigation Tabs -->
-      <div class="mx-auto max-w-6xl px-3 pb-2.5 sm:px-6">
-        <div class="grid grid-cols-3 gap-1.5 rounded-2xl bg-slate-900 p-1 border border-slate-800" role="tablist">
-          <button
-            id="tab-btn-entry"
-            type="button"
-            role="tab"
-            data-action="switch-tab"
-            data-tab="entry"
-            class="rounded-xl py-2.5 text-xs sm:text-sm font-bold transition-all bg-emerald-600 text-white shadow-sm"
-          >
-            Data Entry
-          </button>
-          <button
-            id="tab-btn-history"
-            type="button"
-            role="tab"
-            data-action="switch-tab"
-            data-tab="history"
-            class="rounded-xl py-2.5 text-xs sm:text-sm font-bold transition-all text-slate-400 hover:text-white"
-          >
-            Stats
-          </button>
-          <button
-            id="tab-btn-roster"
-            type="button"
-            role="tab"
-            data-action="switch-tab"
-            data-tab="roster"
-            class="rounded-xl py-2.5 text-xs sm:text-sm font-bold transition-all text-slate-400 hover:text-white"
-          >
-            Roster
-          </button>
-        </div>
-      </div>
+      <!-- NAVIGATION TABS -->
+      <nav class="mt-2.5 grid grid-cols-3 gap-1 rounded-lg bg-slate-900 p-1 border border-slate-800">
+        <button type="button" data-tab="entry"
+          class="tab-btn rounded-md py-1.5 text-xs font-bold transition bg-amber-500 text-slate-950">
+          Data Entry
+        </button>
+        <button type="button" data-tab="stats"
+          class="tab-btn rounded-md py-1.5 text-xs font-bold transition text-slate-400 hover:text-white">
+          Stats
+        </button>
+        <button type="button" data-tab="roster"
+          class="tab-btn rounded-md py-1.5 text-xs font-bold transition text-slate-400 hover:text-white">
+          Roster
+        </button>
+      </nav>
     </header>
 
-    <!-- Main Content Area -->
-    <main class="relative z-10 mx-auto max-w-6xl px-3 pt-4 sm:px-6 sm:pt-6 overflow-x-hidden">
+    <!-- MAIN CONTENT AREA -->
+    <main class="flex-1 px-2.5 py-3 space-y-3 overflow-x-hidden">
+
       <!-- ==================== TAB 1: DATA ENTRY ==================== -->
-      <section id="view-entry" class="space-y-4 max-w-full overflow-x-hidden">
-        <div class="rounded-2xl border border-slate-800 bg-slate-900/95 p-3.5 sm:p-4 shadow-xl space-y-3 max-w-full overflow-hidden">
-          <!-- Reduced Take Control Strip: Button + Status (+ optional Release) -->
-          <div class="flex items-center justify-between gap-2 rounded-xl border border-amber-500/25 bg-slate-950/85 px-3 py-2 min-w-0">
-            <div class="flex items-center gap-2 min-w-0">
-              <button
-                id="take-control-btn"
-                type="button"
-                data-action="take-control"
-                class="shrink-0 rounded-lg border border-amber-500/40 bg-amber-500/15 px-3 py-1.5 text-xs font-extrabold text-amber-300 transition hover:bg-amber-500/25 active:scale-95"
-              >
+      <section id="tab-entry" class="space-y-3">
+
+        <!-- SCOREKEEPER CONTROL BANNER -->
+        <div id="control-banner" class="rounded-xl border border-slate-800 bg-slate-900/90 p-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span id="control-status-dot" class="h-2 w-2 rounded-full bg-amber-400 shrink-0"></span>
+                <span id="control-status-title" class="truncate text-xs font-bold text-slate-200">View Only (Locked)</span>
+              </div>
+              <p id="control-status-sub" class="truncate text-[11px] text-slate-400 mt-0.5">
+                Tap Take Control to enter or edit scores
+              </p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" id="btn-take-control" data-action="take-control"
+                class="rounded-lg bg-amber-500 px-2.5 py-1.5 text-xs font-extrabold text-slate-950 shadow hover:bg-amber-400">
                 Take Control
               </button>
-              <span id="control-status-tag" class="truncate text-xs font-bold text-amber-300">Locked</span>
-              <span id="control-timer-readout" class="shrink-0 text-[11px] font-semibold text-cyan-300"></span>
-            </div>
-
-            <button
-              id="release-control-btn"
-              type="button"
-              data-action="release-control"
-              class="hidden shrink-0 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-xs font-semibold text-slate-300 hover:bg-slate-800 active:scale-95"
-            >
-              Release
-            </button>
-          </div>
-
-          <!-- Temporary Help shown only when Take Control is clicked -->
-          <p id="control-lease-help" class="hidden text-xs text-slate-400 px-1">
-            Control active for a 5-minute lease (6-minute handoff check if another session recently took control).
-          </p>
-
-          <div id="control-conflict-banner" class="hidden rounded-xl border border-rose-500/40 bg-rose-950/80 p-3 text-xs text-rose-100">
-            <div id="control-conflict-text" class="font-semibold"></div>
-            <div class="mt-2 flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                data-action="override-control"
-                class="rounded-lg bg-rose-500 px-3 py-1 text-xs font-extrabold text-white hover:bg-rose-400 active:scale-95"
-              >
-                Override Control
-              </button>
-              <button
-                type="button"
-                data-action="dismiss-conflict"
-                class="rounded-lg border border-rose-400/30 bg-rose-950 px-2.5 py-1 text-xs font-semibold text-rose-200 hover:bg-rose-900"
-              >
-                Cancel
+              <button type="button" id="btn-release-control" data-action="release-control"
+                class="hidden rounded-lg border border-slate-700 bg-slate-800 px-2 py-1.5 text-[11px] font-bold text-slate-300 hover:text-white">
+                Release
               </button>
             </div>
           </div>
 
-          <!-- Appended Game Night Date line (no box around date) -->
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5 min-w-0">
-            <label for="entry-date" class="text-xs font-semibold uppercase tracking-wider text-slate-400 shrink-0">
-              Game Night Date
+          <!-- CORRECTIONS MODE BAR -->
+          <div class="mt-2 pt-2 border-t border-slate-800/80 flex items-center justify-between gap-2">
+            <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-300 cursor-pointer">
+              <input type="checkbox" id="corrections-mode-toggle" class="rounded border-slate-600 bg-slate-950 text-amber-500 focus:ring-0" />
+              <span>Corrections Mode</span>
             </label>
-            <input
-              id="entry-date"
-              type="date"
-              class="rounded-lg border border-slate-700/80 bg-slate-950/80 px-2.5 py-1.5 text-sm font-semibold text-white focus:border-emerald-500 focus:outline-none disabled:opacity-60"
-            />
+            <div id="corrections-session-picker-wrap" class="hidden flex-1 max-w-[200px]">
+              <select id="corrections-session-select"
+                class="w-full rounded border border-amber-500/40 bg-slate-950 px-2 py-1 text-[11px] text-amber-200 focus:outline-none">
+                <option value="">-- New Session --</option>
+              </select>
+            </div>
           </div>
+        </div>
 
-          <!-- Game Selector and Seat Player -->
-          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 min-w-0">
+        <!-- SESSION DATE & GAME SELECTOR (NARROWED, ZERO HORIZONTAL SCROLL) -->
+        <div class="rounded-xl border border-slate-800 bg-slate-900/90 p-2.5 space-y-2.5">
+          <div class="grid grid-cols-2 gap-2">
             <div class="min-w-0">
-              <label class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-400">
-                Game Selector
-              </label>
-              <div class="grid grid-cols-2 gap-2 rounded-xl bg-slate-950 p-1 border border-slate-800">
-                <button
-                  id="game-slot-1"
-                  type="button"
-                  data-action="select-game-slot"
-                  data-slot="1"
-                  class="rounded-lg py-2 text-xs sm:text-sm font-bold transition bg-emerald-600 text-white shadow truncate"
-                >
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Session Date</label>
+              <input type="date" id="session-date-input"
+                class="w-full rounded-lg border border-slate-700 bg-slate-950 px-2 py-1.5 text-xs font-semibold text-white focus:border-amber-400 focus:outline-none" />
+            </div>
+            <div class="min-w-0">
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Game</label>
+              <div class="grid grid-cols-2 gap-1 rounded-lg bg-slate-950 p-0.5 border border-slate-700">
+                <button type="button" data-game="1"
+                  class="game-select-btn rounded-md py-1 text-xs font-extrabold bg-amber-500 text-slate-950">
                   Game 1
                 </button>
-                <button
-                  id="game-slot-2"
-                  type="button"
-                  data-action="select-game-slot"
-                  data-slot="2"
-                  class="rounded-lg py-2 text-xs sm:text-sm font-bold transition text-slate-400 hover:text-white flex items-center justify-center gap-1 truncate"
-                >
-                  <span id="game-slot-2-label" class="truncate">Game 2</span>
-                </button>
-              </div>
-              <p id="game-slot-lock-hint" class="mt-1 text-[11px] text-amber-300/90 hidden">
-                Game 2 is locked for this date until Game 1 is finalized.
-              </p>
-            </div>
-
-            <div class="min-w-0">
-              <label for="add-player-select" class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-400">
-                Seat Player
-              </label>
-              <div class="flex gap-2 min-w-0">
-                <select
-                  id="add-player-select"
-                  class="min-w-0 flex-1 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm font-medium text-white focus:border-emerald-500 focus:outline-none disabled:opacity-60"
-                >
-                  <option value="">Select player...</option>
-                </select>
-                <button
-                  id="add-player-btn"
-                  type="button"
-                  data-action="add-player-to-draft"
-                  class="shrink-0 rounded-xl bg-emerald-600 px-3.5 py-2.5 text-sm font-bold text-white shadow-md transition hover:bg-emerald-500 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  + Seat
+                <button type="button" data-game="2"
+                  class="game-select-btn rounded-md py-1 text-xs font-extrabold text-slate-400 hover:text-white">
+                  Game 2
                 </button>
               </div>
             </div>
           </div>
 
-          <!-- Only shown when a previous game is loaded AND control is held -->
-          <div id="existing-session-banner" class="hidden rounded-xl border border-amber-500/35 bg-amber-500/15 px-3 py-2 text-xs text-amber-200 flex items-center justify-between gap-2 min-w-0">
-            <span class="min-w-0">
-              <strong class="text-amber-300">Corrections Mode:</strong> Editing posted game. Adjust entries and tap <strong>Post Updates and Release Control</strong>.
-            </span>
-            <button type="button" data-action="load-saved-session" class="font-bold underline text-amber-300 shrink-0">
-              Reload
+          <!-- QUICK SEAT PLAYER FROM ROSTER -->
+          <div class="pt-1 border-t border-slate-800/80">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Tap Roster to Seat / Unseat</span>
+              <span id="roster-seated-count" class="text-[10px] font-bold text-amber-400">0 Seated</span>
+            </div>
+            <div id="roster-seat-chips" class="flex flex-wrap gap-1.5">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <!-- SEATED PLAYERS LIST (20-CHAR NAME + COMPACT CONTROLS, ZERO HORIZONTAL SCROLL) -->
+        <div class="rounded-xl border border-slate-800 bg-slate-900/90 p-2.5">
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-200">Seated Players</h2>
+            <div class="text-[11px] font-bold text-emerald-400">
+              Pot: <span id="live-pot-total">$0</span>
+              <span id="payout-tier-badge" class="ml-1 rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-amber-300">4-2-1</span>
+            </div>
+          </div>
+
+          <!-- Column Header aligned with row items -->
+          <div class="flex items-center gap-1.5 px-1.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-800">
+            <div class="w-[148px] shrink-0">Player (20 max)</div>
+            <div class="w-[54px] text-center shrink-0">Buy-In</div>
+            <div class="w-[62px] text-center shrink-0">Place</div>
+            <div class="w-[24px] text-center shrink-0"></div>
+          </div>
+
+          <div id="seated-players-list" class="divide-y divide-slate-800/70">
+            <!-- Seated rows injected here -->
+          </div>
+
+          <p id="no-seated-msg" class="py-4 text-center text-xs text-slate-500">
+            No players seated yet. Tap players above to add them to this game.
+          </p>
+        </div>
+
+        <!-- LIVE PAYOUT & POINTS PREVIEW (8 / 5 / 3 / 1 RULES) -->
+        <div class="rounded-xl border border-slate-800 bg-slate-900/90 p-2.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-200">Payout &amp; Points Breakdown</h3>
+            <span class="text-[10px] text-slate-400">4th pays/scores at $150+ pot</span>
+          </div>
+
+          <div id="payout-preview-grid" class="grid grid-cols-4 gap-1.5 text-center">
+            <!-- 1st - 4th cards injected dynamically -->
+          </div>
+
+          <div class="pt-1 flex items-center gap-2">
+            <button type="button" id="btn-save-game" data-action="save-game"
+              class="flex-1 rounded-lg bg-emerald-500 py-2.5 text-xs font-extrabold text-slate-950 shadow hover:bg-emerald-400 disabled:opacity-40 disabled:pointer-events-none transition">
+              Save Game Results
+            </button>
+            <button type="button" id="btn-delete-game" data-action="delete-game"
+              class="hidden rounded-lg border border-rose-500/40 bg-rose-950/50 px-3 py-2.5 text-xs font-bold text-rose-300 hover:bg-rose-900/60">
+              Delete
             </button>
           </div>
+          <p id="save-status-msg" class="text-center text-[11px] font-semibold text-amber-300 hidden"></p>
         </div>
+      </section>
 
-        <!-- Pot & Place Payouts Card -->
-        <div class="rounded-2xl border border-slate-800 bg-slate-900/95 p-3.5 shadow-xl max-w-full overflow-hidden">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex flex-wrap items-center gap-2 min-w-0">
-              <span id="pot-amount-heading" class="text-base sm:text-lg font-extrabold text-emerald-400">Pot $0</span>
-              <span id="summary-player-count" class="text-xs text-slate-400">(0 seated)</span>
-              <span id="summary-payout-tier" class="text-xs font-semibold text-amber-300">4-2-1 (&lt;$150)</span>
-            </div>
-            <span id="summary-fourth-badge" class="rounded-full bg-slate-800 px-2.5 py-0.5 text-[10px] font-semibold text-slate-400 shrink-0">
-              4th Unlocks at $150
-            </span>
+      <!-- ==================== TAB 2: STATS & STANDINGS ==================== -->
+      <section id="tab-stats" class="hidden space-y-3">
+        <div class="rounded-xl border border-slate-800 bg-slate-900/90 p-2.5">
+          <div class="flex items-center justify-between gap-2 mb-2.5">
+            <h2 class="text-xs font-extrabold uppercase tracking-wider text-amber-400">League Standings</h2>
+            <select id="stats-period-select"
+              class="rounded-lg border border-slate-700 bg-slate-950 px-2 py-1 text-xs font-bold text-slate-200 focus:outline-none">
+              <option value="current-year">Current Year</option>
+              <option value="all-time">All-Time</option>
+            </select>
           </div>
-          <div id="payout-schedule-pills" class="mt-2.5 grid grid-cols-4 gap-1.5 text-center"></div>
-        </div>
 
-        <!-- Compact Seated Players Section -->
-        <div class="space-y-2 max-w-full overflow-hidden">
-          <div class="flex items-center justify-between px-1">
-            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">Seated Players</h2>
-            <button
-              id="clear-draft-btn"
-              type="button"
-              data-action="clear-draft"
-              class="text-xs font-semibold text-rose-400 hover:text-rose-300 transition disabled:opacity-40 disabled:cursor-not-allowed"
-            >
-              Clear Table
-            </button>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-[11px]">
+              <thead>
+                <tr class="border-b border-slate-800 text-[10px] uppercase text-slate-400">
+                  <th class="py-1.5 pr-1">#</th>
+                  <th class="py-1.5 px-1">Player</th>
+                  <th class="py-1.5 px-1 text-right">Pts</th>
+                  <th class="py-1.5 px-1 text-right">Avg</th>
+                  <th class="py-1.5 px-1 text-right">GP</th>
+                  <th class="py-1.5 px-1 text-right">In</th>
+                  <th class="py-1.5 pl-1 text-right">Net</th>
+                </tr>
+              </thead>
+              <tbody id="standings-tbody" class="divide-y divide-slate-800/60">
+                <!-- Standings rows -->
+              </tbody>
+            </table>
           </div>
-          <div id="draft-players-container" class="space-y-2 max-w-full"></div>
+          <p class="mt-2 text-[10px] text-slate-500">
+            Points: 1st = 8, 2nd = 5, 3rd = 3, 4th = 1 (pot &ge; $150). Avg ties broken by lower total buy-in $.
+          </p>
         </div>
 
-        <!-- Finalize Box -->
-        <div class="rounded-2xl border border-emerald-500/35 bg-gradient-to-r from-felt-900 via-slate-900 to-slate-900 p-4 shadow-2xl max-w-full overflow-hidden">
-          <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div class="min-w-0">
-              <div id="finalize-box-title" class="text-sm font-bold text-white">Finalize Game Results</div>
-              <p id="save-validation-hint" class="text-xs text-slate-400">
-                Click "Take Control" above to unlock editing and saving games.
-              </p>
-            </div>
-            <button
-              id="finalize-game-btn"
-              type="button"
-              data-action="finalize-game"
-              class="w-full sm:w-auto shrink-0 rounded-xl bg-slate-800 border border-slate-700 px-6 py-3 text-sm font-bold text-slate-500 cursor-not-allowed"
-            >
-              Finalize Game
-            </button>
-          </div>
-        </div>
-
-        <!-- Corrections Bar (moved below Save / Finalize box) -->
-        <div class="rounded-2xl border border-slate-800 bg-slate-900/95 p-3.5 shadow-xl max-w-full overflow-hidden">
-          <div class="flex flex-col gap-2 rounded-xl border border-cyan-500/25 bg-slate-950/85 p-3 sm:flex-row sm:items-center sm:justify-between min-w-0">
-            <div class="flex items-center gap-2 min-w-0">
-              <button
-                id="toggle-corrections-btn"
-                type="button"
-                data-action="toggle-corrections-picker"
-                class="shrink-0 rounded-lg border border-cyan-500/40 bg-cyan-500/15 px-3 py-1.5 text-xs font-extrabold text-cyan-300 transition hover:bg-cyan-500/25 active:scale-95"
-              >
-                Corrections
-              </button>
-              <span class="text-xs text-slate-400 truncate">Load any previously posted game to edit.</span>
-            </div>
-
-            <div id="corrections-picker-row" class="flex items-center gap-2 min-w-0 sm:max-w-sm">
-              <select
-                id="corrections-session-select"
-                class="min-w-0 flex-1 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs font-semibold text-white focus:border-cyan-500 focus:outline-none"
-              >
-                <option value="">Select posted game to edit...</option>
-              </select>
-              <button
-                type="button"
-                data-action="load-correction-session"
-                class="shrink-0 rounded-lg bg-cyan-500 px-3 py-1.5 text-xs font-extrabold text-slate-950 hover:bg-cyan-400 active:scale-95"
-              >
-                Load
-              </button>
-            </div>
+        <!-- RECENT SESSIONS LOG -->
+        <div class="rounded-xl border border-slate-800 bg-slate-900/90 p-2.5">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-300 mb-2">Recent Games</h3>
+          <div id="recent-games-list" class="space-y-2">
+            <!-- Game cards -->
           </div>
         </div>
       </section>
 
-      <!-- ==================== TAB 2: STATS ==================== -->
-      <section id="view-history" class="hidden space-y-4">
-        <div class="rounded-2xl border border-slate-800 bg-slate-900/95 p-4 shadow-xl">
-          <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div class="flex flex-wrap items-center gap-3">
+      <!-- ==================== TAB 3: ROSTER MANAGEMENT ==================== -->
+      <section id="tab-roster" class="hidden space-y-3">
+        <div class="rounded-xl border border-slate-800 bg-slate-900/90 p-2.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-extrabold uppercase tracking-wider text-amber-400">Club Roster &amp; Login Mapping</h2>
+            <span class="text-[10px] text-slate-400">1 email per player</span>
+          </div>
+
+          <!-- ADD PLAYER FORM -->
+          <form id="add-roster-form" class="space-y-2 border-b border-slate-800 pb-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <div>
-                <label for="history-year-select" class="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                  Year Selector
-                </label>
-                <select
-                  id="history-year-select"
-                  class="rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2 text-sm font-bold text-white focus:border-emerald-500 focus:outline-none"
-                >
-                  <option value="All-Time">All-Time</option>
-                </select>
+                <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Player Name (max 20)</label>
+                <input id="new-player-name" type="text" maxlength="20" required placeholder="e.g. Mike S."
+                  class="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-white focus:border-amber-400 focus:outline-none" />
               </div>
-
-              <div class="rounded-xl border border-slate-800 bg-slate-950/90 px-3.5 py-2">
-                <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Games Played</div>
-                <div id="history-games-count" class="text-sm font-extrabold text-emerald-400">0</div>
-              </div>
-
-              <div class="rounded-xl border border-slate-800 bg-slate-950/90 px-3.5 py-2">
-                <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Total Buy-Ins</div>
-                <div id="history-pot-total" class="text-sm font-extrabold text-white">$0</div>
+              <div>
+                <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Associated Login Email</label>
+                <input id="new-player-email" type="email" placeholder="optional@email.com"
+                  class="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-white focus:border-amber-400 focus:outline-none" />
               </div>
             </div>
-
-            <div class="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                data-action="open-backup-modal"
-                class="rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3 py-2 text-xs font-bold text-emerald-200 hover:bg-emerald-500/25 active:scale-95"
-              >
-                Export / Data
-              </button>
-              <button
-                type="button"
-                data-action="export-csv"
-                class="rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-700 active:scale-95"
-              >
-                Export CSV
-              </button>
-              <button
-                type="button"
-                data-action="export-json"
-                class="rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-700 active:scale-95"
-              >
-                Export JSON
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div class="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/95 shadow-xl">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-slate-900 px-4 py-2.5 text-xs text-slate-400">
-            <span>Sorted by <strong class="text-emerald-400">Rank (Avg Pts, Low Buy-In)</strong> then <strong class="text-slate-200">Total Buy-In ($)</strong></span>
-            <span id="attendance-qualifier-badge" class="hidden inline-flex items-center gap-1.5 rounded-full border border-indigo-400/40 bg-indigo-500/20 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-200">
-              <span class="h-2 w-2 rounded-full bg-indigo-400"></span>
-              <span id="attendance-qualifier-text">Row Highlight: GP / Week &gt; 0.67</span>
-            </span>
-          </div>
-          <div id="history-matrix-container" class="matrix-scroll overflow-x-auto"></div>
-        </div>
-      </section>
-
-      <!-- ==================== TAB 3: ROSTER ==================== -->
-      <section id="view-roster" class="hidden space-y-4">
-        <div class="rounded-2xl border border-slate-800 bg-slate-900/95 p-4 shadow-xl space-y-4">
-          <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <h2 class="text-base font-bold text-white">Player Roster</h2>
-              <p class="text-xs text-slate-400">
-                Free to view anytime. Adding, editing, hiding, deleting stats, or deleting a user prompts for the club passcode if locked.
-              </p>
-            </div>
-          </div>
-
-          <div class="flex gap-2">
-            <input
-              id="new-roster-player-input"
-              type="text"
-              placeholder="New player name..."
-              class="min-w-0 flex-1 rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
-            />
-            <button
-              type="button"
-              data-action="add-roster-player"
-              class="shrink-0 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-500 active:scale-95"
-            >
-              Add Player
+            <p id="roster-form-error" class="hidden text-[11px] font-semibold text-rose-400"></p>
+            <button type="submit"
+              class="w-full rounded-lg bg-amber-500 py-2 text-xs font-extrabold text-slate-950 hover:bg-amber-400">
+              + Add Player to Roster
             </button>
-          </div>
+          </form>
 
-          <div id="roster-list-container" class="space-y-2.5"></div>
+          <!-- ROSTER LIST -->
+          <div id="roster-list-container" class="divide-y divide-slate-800/70">
+            <!-- Roster items -->
+          </div>
         </div>
       </section>
     </main>
   </div>
 
-  <!-- ==================== MODAL: CLUB PASSCODE ==================== -->
-  <div id="passcode-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-    <div class="w-full max-w-md rounded-2xl border border-slate-700 bg-slate-900 p-5 shadow-2xl space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-        <div>
-          <h3 class="text-base font-bold text-white">Club Passcode</h3>
-          <p id="passcode-modal-subtitle" class="text-xs text-slate-400">Enter club passcode to continue.</p>
-        </div>
-        <button type="button" data-action="close-passcode-modal" class="rounded-lg px-2.5 py-1 text-sm font-bold text-slate-400 hover:bg-slate-800 hover:text-white">
-          &#10005;
+  <!-- PASSCODE MODAL -->
+  <div id="passcode-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 px-4">
+    <div class="w-full max-w-xs rounded-2xl border border-slate-800 bg-slate-900 p-4 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-extrabold text-amber-400">Scorekeeper Passcode</h3>
+        <button type="button" data-action="close-modals" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+      <p id="passcode-modal-desc" class="text-xs text-slate-300">
+        Enter club scorekeeper passcode to take control of live entry.
+      </p>
+      <input id="passcode-modal-input" type="password" inputmode="numeric" placeholder="Enter passcode"
+        class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-amber-400 focus:outline-none" />
+      <p id="passcode-modal-error" class="hidden text-xs font-semibold text-rose-400"></p>
+      <div class="flex gap-2">
+        <button type="button" id="passcode-modal-confirm"
+          class="flex-1 rounded-lg bg-amber-500 py-2 text-xs font-extrabold text-slate-950 hover:bg-amber-400">
+          Confirm
         </button>
-      </div>
-
-      <div>
-        <label for="scorekeeper-name-input" class="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-400">
-          Scorekeeper / Session Label
-        </label>
-        <input
-          id="scorekeeper-name-input"
-          type="text"
-          placeholder="e.g. Mike (Table 1)"
-          class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2 text-sm text-white focus:border-amber-500 focus:outline-none"
-        />
-      </div>
-
-      <div id="passcode-unlock-box" class="rounded-xl border border-slate-800 bg-slate-950 p-3.5 space-y-2">
-        <label for="passcode-input" class="block text-xs font-semibold uppercase tracking-wider text-slate-400">
-          Passcode
-        </label>
-        <div class="flex gap-2">
-          <input
-            id="passcode-input"
-            type="password"
-            inputmode="numeric"
-            placeholder="Passcode"
-            class="min-w-0 flex-1 rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2 text-sm text-white focus:border-amber-500 focus:outline-none"
-          />
-          <button
-            type="button"
-            data-action="unlock-passcode"
-            class="rounded-xl bg-amber-500 px-4 py-2 text-sm font-extrabold text-slate-950 hover:bg-amber-400 active:scale-95"
-          >
-            Submit
-          </button>
-        </div>
-        <p id="passcode-modal-error" class="text-xs font-semibold text-rose-400 min-h-[16px]"></p>
-      </div>
-
-      <div id="change-passcode-panel" class="hidden rounded-xl border border-slate-800 bg-slate-950/60 p-3.5 space-y-2">
-        <div class="text-xs font-bold text-slate-200">Change Passcode</div>
-        <input
-          id="current-passcode-input"
-          type="password"
-          inputmode="numeric"
-          placeholder="Current passcode"
-          class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs text-white focus:border-amber-500 focus:outline-none"
-        />
-        <input
-          id="new-passcode-input"
-          type="password"
-          inputmode="numeric"
-          placeholder="New passcode (at least 4 characters)"
-          class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs text-white focus:border-amber-500 focus:outline-none"
-        />
-        <button
-          type="button"
-          data-action="change-passcode"
-          class="w-full rounded-lg border border-emerald-500/40 bg-emerald-500/15 py-2 text-xs font-bold text-emerald-300 hover:bg-emerald-500/25"
-        >
-          Save New Passcode
+        <button type="button" id="passcode-modal-change-mode"
+          class="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-2 text-[11px] font-bold text-slate-300 hover:text-white">
+          Change PIN
         </button>
       </div>
     </div>
   </div>
 
-  <!-- ==================== MODAL: EXPORT & RESET DATA ==================== -->
-  <div id="backup-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-    <div class="w-full max-w-md rounded-2xl border border-slate-700 bg-slate-900 p-5 shadow-2xl space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-        <div>
-          <h3 class="text-base font-bold text-white">Data Export &amp; Reset</h3>
-          <p class="text-xs text-slate-400">Download CSV/JSON backups or restore sample league data.</p>
-        </div>
-        <button type="button" data-action="close-backup-modal" class="rounded-lg px-2.5 py-1 text-sm font-bold text-slate-400 hover:bg-slate-800 hover:text-white">
-          &#10005;
-        </button>
+  <!-- EXPORT MODAL -->
+  <div id="export-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 px-4">
+    <div class="w-full max-w-sm rounded-2xl border border-slate-800 bg-slate-900 p-4 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-extrabold text-amber-400">Export League Data</h3>
+        <button type="button" data-action="close-modals" class="text-slate-400 hover:text-white">✕</button>
       </div>
-
-      <div class="grid grid-cols-2 gap-2.5">
-        <button
-          type="button"
-          data-action="export-csv"
-          class="rounded-xl border border-slate-700 bg-slate-800 py-2.5 text-xs font-bold text-white hover:bg-slate-700"
-        >
+      <p class="text-xs text-slate-400">Download a backup JSON or CSV summary of all Abington Poker Crew sessions.</p>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" data-action="export-csv"
+          class="rounded-lg bg-emerald-500 py-2 text-xs font-extrabold text-slate-950 hover:bg-emerald-400">
           Download CSV
         </button>
-        <button
-          type="button"
-          data-action="export-json"
-          class="rounded-xl border border-slate-700 bg-slate-800 py-2.5 text-xs font-bold text-white hover:bg-slate-700"
-        >
-          Download JSON
-        </button>
-      </div>
-
-      <div class="rounded-xl border border-amber-500/30 bg-amber-950/30 p-3.5 space-y-2">
-        <div class="text-xs font-bold text-amber-200">Reset Sample / Cloud Data</div>
-        <p class="text-[11px] text-amber-200/80">
-          Restores the initial sample players and 2025–2026 games in Firebase and clears active control leases.
-        </p>
-        <button
-          type="button"
-          data-action="reset-sample-data"
-          class="w-full rounded-xl bg-amber-500 py-2 text-xs font-extrabold text-slate-950 hover:bg-amber-400"
-        >
-          Reset Sample Data
+        <button type="button" data-action="export-json"
+          class="rounded-lg border border-slate-700 bg-slate-800 py-2 text-xs font-extrabold text-white hover:bg-slate-700">
+          Backup JSON
         </button>
       </div>
     </div>
   </div>
 
-  <script>
-    (function () {
-      'use strict';
+  <!-- FIREBASE SDK & APP LOGIC -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth,
+      onAuthStateChanged,
+      signInWithEmailAndPassword,
+      signOut,
+      sendPasswordResetEmail,
+      updatePassword
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getDatabase,
+      ref,
+      onValue,
+      set,
+      update,
+      remove,
+      get
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-      var firebaseConfig = {
-        apiKey: 'AIzaSyCCWnPMoYJLhjmfVdxgu2cLKVNUkyKbvPc',
-        authDomain: 'apc-fbp.firebaseapp.com',
-        databaseURL: 'https://apc-fbp-default-rtdb.firebaseio.com',
-        projectId: 'apc-fbp',
-        storageBucket: 'apc-fbp.firebasestorage.app',
-        messagingSenderId: '1008235594025',
-        appId: '1:1008235594025:web:78e6beca91154bdf89f738',
-        measurementId: 'G-HC126T3X2Z',
-      };
+    const firebaseConfig = {
+      apiKey: "AIzaSyCCWnPMoYJLhjmfVdxgu2cLKVNUkyKbvPc",
+      authDomain: "apc-fbp.firebaseapp.com",
+      databaseURL: "https://apc-fbp-default-rtdb.firebaseio.com",
+      projectId: "apc-fbp",
+      appId: "1:1008235594025:web:78e6beca91154bdf89f738"
+    };
 
-      var STORAGE_KEYS = {
-        ROSTER: 'apc_roster_v4',
-        SESSIONS: 'apc_sessions_v4',
-        PASSCODE: 'apc_passcode_v4',
-        UNLOCKED: 'apc_passcode_unlocked_v4',
-        LEASE: 'apc_control_lease_v4',
-        SESSION_ID: 'apc_session_id_v4',
-        SCOREKEEPER: 'apc_scorekeeper_label_v4',
-      };
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
 
-      var DB_PATHS = {
-        ROOT: 'apc_club_v1',
-        ROSTER: 'apc_club_v1/roster',
-        SESSIONS: 'apc_club_v1/sessions',
-        PASSCODE: 'apc_club_v1/passcode',
-        LEASE: 'apc_club_v1/lease',
-      };
+    const ROOT_PATH = "apc_club_v1";
+    const LEASE_DURATION_MS = 5 * 60 * 1000;     // 5-minute lease
+    const CONFLICT_WINDOW_MS = 6 * 60 * 1000;    // 6-minute conflict window
+    const BUYIN_LEVELS = [
+      { count: 1, cost: 10, label: "$10" },
+      { count: 2, cost: 20, label: "$20" },
+      { count: 3, cost: 35, label: "$35" }
+    ];
+    // Updated points schedule: 8 for 1st, 5 for 2nd, 3 for 3rd, 1 for 4th (at $150+ pot)
+    const POINTS_TABLE = { 1: 8, 2: 5, 3: 3, 4: 1 };
 
-      var DEFAULT_PASSCODE = '2468';
-      var CONTROL_LEASE_MS = 5 * 60 * 1000;
-      var RECENT_TAKEOVER_WINDOW_MS = 6 * 60 * 1000;
-      var BUY_IN_VALUES = { b1: 10, b2: 10, b3: 15 };
+    const state = {
+      user: null,
+      roster: {},        // { playerId: { name, email, active } }
+      sessions: {},      // { "YYYY-MM-DD_g1": { date, game, pot, players: [...], updatedBy, updatedAt } }
+      lease: null,       // { holderEmail, holderName, expiresAt, updatedAt }
+      passcode: "1234",
+      activeTab: "entry",
+      selectedDate: new Date().toISOString().slice(0, 10),
+      selectedGame: 1,
+      correctionsMode: false,
+      seated: [],        // [{ playerId, name, buyins: 1|2|3, place: 0|1|2|3|4 }]
+      passcodeModalMode: "unlock",
+      pendingDeletePlayerId: null
+    };
 
-      var memoryStorage = new Map();
+    // --- HELPERS ---
+    const $ = (id) => document.getElementById(id);
+    const normalizeEmail = (e) => (e || "").trim().toLowerCase();
 
-      function safeGetStorage(key) {
-        try {
-          if (typeof window !== 'undefined' && window.localStorage) {
-            return window.localStorage.getItem(key);
-          }
-        } catch (err) {}
-        return memoryStorage.has(key) ? memoryStorage.get(key) : null;
-      }
+    function getUserDisplayIdentity(email) {
+      const norm = normalizeEmail(email);
+      if (!norm) return "Unknown";
+      const match = Object.values(state.roster).find(
+        (p) => normalizeEmail(p.email) === norm
+      );
+      if (match && match.name) return match.name;
+      return norm.split("@")[0];
+    }
 
-      function safeSetStorage(key, value) {
-        memoryStorage.set(key, String(value));
-        try {
-          if (typeof window !== 'undefined' && window.localStorage) {
-            window.localStorage.setItem(key, String(value));
-          }
-        } catch (err) {}
-      }
+    function hasActiveLease() {
+      if (!state.user || !state.lease) return false;
+      return (
+        normalizeEmail(state.lease.holderEmail) === normalizeEmail(state.user.email) &&
+        Number(state.lease.expiresAt) > Date.now()
+      );
+    }
 
-      function safeRemoveStorage(key) {
-        memoryStorage.delete(key);
-        try {
-          if (typeof window !== 'undefined' && window.localStorage) {
-            window.localStorage.removeItem(key);
-          }
-        } catch (err) {}
-      }
+    function isLockedByOther() {
+      if (!state.lease) return false;
+      const now = Date.now();
+      const holderNorm = normalizeEmail(state.lease.holderEmail);
+      const meNorm = normalizeEmail(state.user?.email);
+      if (holderNorm === meNorm) return false;
+      return Number(state.lease.expiresAt) > now || (now - Number(state.lease.updatedAt || 0)) < CONFLICT_WINDOW_MS;
+    }
 
-      var INITIAL_ROSTER = [
-        { id: 'plr_1', name: 'Alex Rivera', hidden: false },
-        { id: 'plr_2', name: 'Ben Carter', hidden: false },
-        { id: 'plr_3', name: 'Chris Patel', hidden: false },
-        { id: 'plr_4', name: 'Dana Morales', hidden: false },
-        { id: 'plr_5', name: 'Elena Vance', hidden: false },
-        { id: 'plr_6', name: 'Frank Miller', hidden: false },
-        { id: 'plr_7', name: 'Grace Kim', hidden: false },
-        { id: 'plr_8', name: 'Hannah Brooks', hidden: false },
-      ];
+    function formatMMSS(ms) {
+      const totalSec = Math.max(0, Math.ceil(ms / 1000));
+      const m = String(Math.floor(totalSec / 60)).padStart(2, "0");
+      const s = String(totalSec % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
 
-      function buildInitialSessions() {
-        return [
-          {
-            id: '2026-12-11_1',
-            date: '2026-12-11',
-            gameNum: 1,
-            entries: [
-              { playerId: 'plr_1', b1: true, b2: true, b3: true, place: 1 },
-              { playerId: 'plr_2', b1: true, b2: true, b3: false, place: 2 },
-              { playerId: 'plr_3', b1: true, b2: true, b3: true, place: 3 },
-              { playerId: 'plr_4', b1: true, b2: true, b3: false, place: 4 },
-              { playerId: 'plr_5', b1: true, b2: false, b3: false, place: null },
-              { playerId: 'plr_6', b1: true, b2: true, b3: false, place: null },
-              { playerId: 'plr_7', b1: true, b2: false, b3: false, place: null },
-              { playerId: 'plr_8', b1: true, b2: false, b3: false, place: null },
-            ],
-          },
-          {
-            id: '2026-12-11_2',
-            date: '2026-12-11',
-            gameNum: 2,
-            entries: [
-              { playerId: 'plr_3', b1: true, b2: true, b3: false, place: 1 },
-              { playerId: 'plr_5', b1: true, b2: false, b3: false, place: 2 },
-              { playerId: 'plr_1', b1: true, b2: true, b3: false, place: 3 },
-              { playerId: 'plr_2', b1: true, b2: false, b3: false, place: 4 },
-              { playerId: 'plr_7', b1: true, b2: false, b3: false, place: null },
-              { playerId: 'plr_8', b1: true, b2: false, b3: false, place: null },
-            ],
-          },
-          {
-            id: '2026-11-20_1',
-            date: '2026-11-20',
-            gameNum: 1,
-            entries: [
-              { playerId: 'plr_4', b1: true, b2: true, b3: true, place: 1 },
-              { playerId: 'plr_1', b1: true, b2: true, b3: false, place: 2 },
-              { playerId: 'plr_6', b1: true, b2: true, b3: true, place: 3 },
-              { playerId: 'plr_8', b1: true, b2: true, b3: false, place: 4 },
-              { playerId: 'plr_2', b1: true, b2: false, b3: false, place: null },
-              { playerId: 'plr_3', b1: true, b2: true, b3: false, place: null },
-            ],
-          },
-          {
-            id: '2025-12-18_1',
-            date: '2025-12-18',
-            gameNum: 1,
-            entries: [
-              { playerId: 'plr_5', b1: true, b2: true, b3: false, place: 1 },
-              { playerId: 'plr_1', b1: true, b2: false, b3: false, place: 2 },
-              { playerId: 'plr_2', b1: true, b2: true, b3: false, place: 3 },
-              { playerId: 'plr_3', b1: true, b2: false, b3: false, place: null },
-            ],
-          },
-        ];
-      }
+    function computePayoutsAndPoints(seatedList) {
+      const pot = seatedList.reduce((sum, p) => {
+        const lvl = BUYIN_LEVELS.find((b) => b.count === p.buyins) || BUYIN_LEVELS[0];
+        return sum + lvl.cost;
+      }, 0);
 
-      var fbAuth = null;
-      var fbDb = null;
-      var currentAuthUser = null;
-      var dbListenerAttached = false;
-      var currentConnStatus = 'connecting';
-      var currentConnLabel = 'Connecting';
-      var roster = [];
-      var sessions = [];
-      var cloudPasscode = DEFAULT_PASSCODE;
-      var cloudLease = null;
-      var activeTab = 'entry';
-      var currentGameSlot = 1;
-      var draftEntries = [];
-      var sessionId = '';
-      var isPasscodeUnlocked = false;
-      var pendingActionAfterUnlock = null;
-      var editingRosterId = null;
-      var confirmDeleteStatsId = null;
-      var confirmDeleteUserId = null;
-      var timerInterval = null;
-      var controlHelpTimeout = null;
+      const fourPaid = pot >= 150;
+      const weights = fourPaid ? [8, 4, 2, 1] : [4, 2, 1];
+      const weightSum = weights.reduce((a, b) => a + b, 0);
 
-      function revealControlHelpTemporarily() {
-        var helpEl = document.getElementById('control-lease-help');
-        if (!helpEl) return;
-        helpEl.classList.remove('hidden');
-        if (controlHelpTimeout) {
-          clearTimeout(controlHelpTimeout);
-        }
-        controlHelpTimeout = setTimeout(function () {
-          helpEl.classList.add('hidden');
-        }, 8000);
-      }
-
-      function updateSyncBadge(status, label) {
-        currentConnStatus = status;
-        currentConnLabel = label;
-
-        var statusEl = document.getElementById('fb-sync-status');
-        var authBtn = document.getElementById('header-auth-action-btn');
-
-        if (statusEl) {
-          statusEl.textContent = label;
-          if (status === 'live') {
-            statusEl.className = 'font-bold text-emerald-400';
-          } else if (status === 'error') {
-            statusEl.className = 'font-bold text-rose-400';
-          } else {
-            statusEl.className = 'font-bold text-amber-300';
-          }
-        }
-
-        if (authBtn) {
-          if (currentAuthUser) {
-            authBtn.textContent = 'Sign Out';
-            authBtn.setAttribute('data-action', 'auth-sign-out');
-            authBtn.className = 'font-bold text-rose-300 underline decoration-rose-500/50 underline-offset-2 hover:text-rose-200';
-          } else {
-            authBtn.textContent = 'Sign in';
-            authBtn.setAttribute('data-action', 'show-auth-gate');
-            authBtn.className = 'font-bold text-emerald-300 underline decoration-emerald-500/50 underline-offset-2 hover:text-emerald-200';
-          }
-        }
-      }
-
-      function setAuthGateMessage(msg, isError) {
-        var el = document.getElementById('auth-gate-message');
-        if (!el) return;
-        el.textContent = msg || '';
-        el.className = 'min-h-[18px] text-xs font-semibold ' + (isError ? 'text-rose-400' : 'text-emerald-300');
-      }
-
-      function setAccountPwStatus(msg, isError) {
-        var el = document.getElementById('account-change-pw-status');
-        if (!el) return;
-        el.textContent = msg || '';
-        el.className = 'mt-2 min-h-[16px] text-xs font-semibold ' + (isError ? 'text-rose-400' : 'text-emerald-300');
-      }
-
-      function friendlyAuthError(err) {
-        var code = err && err.code ? String(err.code) : '';
-        switch (code) {
-          case 'auth/invalid-credential':
-          case 'auth/wrong-password':
-          case 'auth/user-not-found':
-            return 'Invalid email or password.';
-          case 'auth/invalid-email':
-            return 'Enter a valid email address.';
-          case 'auth/weak-password':
-            return 'Password must be at least 6 characters.';
-          case 'auth/too-many-requests':
-            return 'Too many attempts. Wait a few minutes and try again.';
-          case 'auth/network-request-failed':
-            return 'Network error while contacting Firebase Authentication.';
-          default:
-            return (err && err.message) || 'Authentication error.';
-        }
-      }
-
-      function syncAuthVisibility(user) {
-        var gate = document.getElementById('auth-gate');
-        var appWrap = document.getElementById('authenticated-app');
-        var emailLbl = document.getElementById('signed-in-email-label');
-        var hintInput = document.getElementById('account-pw-username-hint');
-
-        if (user) {
-          if (gate) gate.classList.add('hidden');
-          if (appWrap) appWrap.classList.remove('hidden');
-          if (emailLbl) emailLbl.textContent = user.email || 'crew';
-          if (hintInput) hintInput.value = user.email || '';
+      // Round up to nearest dollar in favor of lower-paid finishers, deduct from 1st so sum == pot
+      const payouts = { 1: 0, 2: 0, 3: 0, 4: 0 };
+      if (pot > 0) {
+        if (fourPaid) {
+          payouts[4] = Math.ceil((pot * 1) / weightSum);
+          payouts[3] = Math.ceil((pot * 2) / weightSum);
+          payouts[2] = Math.ceil((pot * 4) / weightSum);
+          payouts[1] = Math.max(0, pot - (payouts[2] + payouts[3] + payouts[4]));
         } else {
-          if (appWrap) appWrap.classList.add('hidden');
-          if (gate) gate.classList.remove('hidden');
-          var pwPanel = document.getElementById('account-change-pw-panel');
-          if (pwPanel) pwPanel.classList.add('hidden');
-          setAccountPwStatus('', false);
-        }
-
-        updateSyncBadge(currentConnStatus, currentConnLabel);
-      }
-
-      function normalizeArrayFromFirebase(val) {
-        if (!val) return [];
-        if (Array.isArray(val)) return val.filter(Boolean);
-        if (typeof val === 'object') return Object.values(val).filter(Boolean);
-        return [];
-      }
-
-      function normalizeSessionsFromFirebase(val) {
-        var list = normalizeArrayFromFirebase(val);
-        return list.map(function (s) {
-          return {
-            id: s.id,
-            date: s.date,
-            gameNum: Number(s.gameNum) || 1,
-            updatedAt: s.updatedAt || null,
-            updatedBy: s.updatedBy || null,
-            entries: normalizeArrayFromFirebase(s.entries).map(function (e) {
-              return {
-                playerId: e.playerId,
-                b1: Boolean(e.b1),
-                b2: Boolean(e.b2),
-                b3: Boolean(e.b3),
-                place: e.place ? Number(e.place) : null,
-              };
-            }),
-          };
-        });
-      }
-
-      function getSessionId() {
-        try {
-          if (typeof window !== 'undefined' && window.sessionStorage) {
-            var id = window.sessionStorage.getItem(STORAGE_KEYS.SESSION_ID);
-            if (!id) {
-              id = 's_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
-              window.sessionStorage.setItem(STORAGE_KEYS.SESSION_ID, id);
-            }
-            return id;
-          }
-        } catch (err) {}
-        if (!memoryStorage.has('__apc_sid__')) {
-          memoryStorage.set('__apc_sid__', 's_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6));
-        }
-        return memoryStorage.get('__apc_sid__');
-      }
-
-      function getClubPasscode() {
-        if (cloudPasscode && String(cloudPasscode).trim()) {
-          return String(cloudPasscode).trim();
-        }
-        var stored = safeGetStorage(STORAGE_KEYS.PASSCODE);
-        return stored && String(stored).trim() ? String(stored).trim() : DEFAULT_PASSCODE;
-      }
-
-      function getScorekeeperLabel() {
-        var val = safeGetStorage(STORAGE_KEYS.SCOREKEEPER);
-        if (val && String(val).trim()) return String(val).trim();
-        if (currentAuthUser && currentAuthUser.email) {
-          return currentAuthUser.email.split('@')[0];
-        }
-        return 'Scorekeeper (' + sessionId.slice(-4) + ')';
-      }
-
-      function loadLocalCacheData() {
-        try {
-          var rawRoster = safeGetStorage(STORAGE_KEYS.ROSTER);
-          var rawSessions = safeGetStorage(STORAGE_KEYS.SESSIONS);
-          var rawPass = safeGetStorage(STORAGE_KEYS.PASSCODE);
-          var rawLease = safeGetStorage(STORAGE_KEYS.LEASE);
-
-          roster = rawRoster ? JSON.parse(rawRoster) : INITIAL_ROSTER.map(function (p) { return Object.assign({}, p); });
-          sessions = rawSessions ? JSON.parse(rawSessions) : buildInitialSessions();
-          if (rawPass && rawPass.trim()) cloudPasscode = rawPass.trim();
-          if (rawLease) cloudLease = JSON.parse(rawLease);
-
-          if (!Array.isArray(roster) || roster.length === 0) {
-            roster = INITIAL_ROSTER.map(function (p) { return Object.assign({}, p); });
-          }
-          if (!Array.isArray(sessions)) {
-            sessions = buildInitialSessions();
-          }
-        } catch (err) {
-          roster = INITIAL_ROSTER.map(function (p) { return Object.assign({}, p); });
-          sessions = buildInitialSessions();
+          payouts[3] = Math.ceil((pot * 1) / weightSum);
+          payouts[2] = Math.ceil((pot * 2) / weightSum);
+          payouts[1] = Math.max(0, pot - (payouts[2] + payouts[3]));
+          payouts[4] = 0;
         }
       }
 
-      function persistRoster() {
-        safeSetStorage(STORAGE_KEYS.ROSTER, JSON.stringify(roster));
-        if (fbDb && currentAuthUser) {
-          fbDb.ref(DB_PATHS.ROSTER).set(roster).catch(function (err) {
-            console.error('Firebase roster write failed:', err);
-            showToast('Saved locally; Firebase sync failed.', 'warn');
-          });
-        }
-      }
+      const points = {
+        1: POINTS_TABLE[1],
+        2: POINTS_TABLE[2],
+        3: POINTS_TABLE[3],
+        4: fourPaid ? POINTS_TABLE[4] : 0
+      };
 
-      function persistSessions() {
-        safeSetStorage(STORAGE_KEYS.SESSIONS, JSON.stringify(sessions));
-        if (fbDb && currentAuthUser) {
-          fbDb.ref(DB_PATHS.SESSIONS).set(sessions).catch(function (err) {
-            console.error('Firebase sessions write failed:', err);
-            showToast('Saved locally; Firebase sync failed.', 'warn');
-          });
-        }
-      }
+      return { pot, fourPaid, payouts, points };
+    }
 
-      function persistPasscode(nextCode) {
-        cloudPasscode = nextCode;
-        safeSetStorage(STORAGE_KEYS.PASSCODE, nextCode);
-        if (fbDb && currentAuthUser) {
-          fbDb.ref(DB_PATHS.PASSCODE).set(nextCode).catch(function (err) {
-            console.error('Firebase passcode write failed:', err);
-          });
-        }
-      }
-
-      function writeLease(leaseObj) {
-        cloudLease = leaseObj || null;
-        if (!leaseObj) {
-          safeRemoveStorage(STORAGE_KEYS.LEASE);
-        } else {
-          safeSetStorage(STORAGE_KEYS.LEASE, JSON.stringify(leaseObj));
-        }
-        if (fbDb && currentAuthUser) {
-          fbDb.ref(DB_PATHS.LEASE).set(leaseObj || null).catch(function (err) {
-            console.error('Firebase lease write failed:', err);
-          });
-        }
-      }
-
-      function getPlayerById(id) {
-        return roster.find(function (p) { return p.id === id; }) || null;
-      }
-
-      function getPlayerName(id) {
-        var p = getPlayerById(id);
-        return p ? p.name : 'Unknown Player';
-      }
-
-      function getDefaultDate() {
-        var now = new Date();
-        var y = now.getFullYear();
-        var m = String(now.getMonth() + 1).padStart(2, '0');
-        var d = String(now.getDate()).padStart(2, '0');
-        return y + '-' + m + '-' + d;
-      }
-
-      function formatMoney(num) {
-        return '$' + Math.round(Number(num) || 0).toLocaleString('en-US');
-      }
-
-      function formatMMSS(ms) {
-        var totalSec = Math.max(0, Math.ceil(ms / 1000));
-        var m = Math.floor(totalSec / 60);
-        var s = totalSec % 60;
-        return m + ':' + String(s).padStart(2, '0');
-      }
-
-      function escapeHtml(str) {
-        return String(str)
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;');
-      }
-
-      function showToast(msg, variant) {
-        if (!variant) variant = 'success';
-        try {
-          var container = document.getElementById('toast-container');
-          if (!container) return;
-          var el = document.createElement('div');
-          var styles =
-            variant === 'error'
-              ? 'border-rose-500/40 bg-rose-950/95 text-rose-100'
-              : variant === 'warn'
-              ? 'border-amber-500/40 bg-amber-950/95 text-amber-100'
-              : 'border-emerald-500/40 bg-emerald-950/95 text-emerald-100';
-          el.className = 'rounded-xl border px-4 py-3 text-xs sm:text-sm font-semibold shadow-2xl backdrop-blur-md transition-opacity duration-200 ' + styles;
-          el.textContent = msg;
-          container.appendChild(el);
-          setTimeout(function () {
-            el.style.opacity = '0';
-            setTimeout(function () { el.remove(); }, 220);
-          }, 2800);
-        } catch (err) {}
-      }
-
-      /* =====================================================================
-       * FIREBASE AUTHENTICATION & REALTIME DATABASE SYNC
-       * ===================================================================== */
-      function attachDatabaseListenersOnce() {
-        if (dbListenerAttached || !fbDb || !currentAuthUser) return;
-        dbListenerAttached = true;
-
-        fbDb.ref('.info/connected').on('value', function (snap) {
-          if (!currentAuthUser) return;
-          if (snap.val() === true) {
-            updateSyncBadge('live', 'Live');
-          } else {
-            updateSyncBadge('connecting', 'Connecting');
-          }
-        });
-
-        var rootRef = fbDb.ref(DB_PATHS.ROOT);
-
-        rootRef.once('value').then(function (initialSnap) {
-          if (!currentAuthUser) return;
-          if (!initialSnap.exists()) {
-            return rootRef.set({
-              roster: roster,
-              sessions: sessions,
-              passcode: getClubPasscode(),
-              lease: null,
-            });
-          }
-        }).catch(function (err) {
-          console.error('Initial Firebase check error:', err);
-        });
-
-        rootRef.on(
-          'value',
-          function (snapshot) {
-            if (!currentAuthUser) return;
-            var data = snapshot.val();
-            if (!data) return;
-
-            var nextRoster = normalizeArrayFromFirebase(data.roster);
-            if (nextRoster.length > 0) {
-              roster = nextRoster;
-              safeSetStorage(STORAGE_KEYS.ROSTER, JSON.stringify(roster));
-            }
-
-            sessions = normalizeSessionsFromFirebase(data.sessions);
-            safeSetStorage(STORAGE_KEYS.SESSIONS, JSON.stringify(sessions));
-
-            if (data.passcode && String(data.passcode).trim()) {
-              cloudPasscode = String(data.passcode).trim();
-              safeSetStorage(STORAGE_KEYS.PASSCODE, cloudPasscode);
-            }
-
-            cloudLease = data.lease && typeof data.lease === 'object' ? data.lease : null;
-            if (cloudLease) {
-              safeSetStorage(STORAGE_KEYS.LEASE, JSON.stringify(cloudLease));
-            } else {
-              safeRemoveStorage(STORAGE_KEYS.LEASE);
-            }
-
-            populateCorrectionsDropdown();
-            if (!hasControlNow()) {
-              var dateEl = document.getElementById('entry-date');
-              var dateVal = (dateEl && dateEl.value) || getDefaultDate();
-              if (!loadSessionIntoDraft(dateVal, currentGameSlot) && currentGameSlot === 1 && draftEntries.length === 0) {
-                draftEntries = createStarterDraft();
-              }
-            }
-            renderEntryView();
-            renderHistoryAndStandings();
-            renderRosterView();
-            updateControlUI();
-          },
-          function (error) {
-            console.error('Firebase listener error:', error);
-            updateSyncBadge('error', 'Error');
-            showToast('Firebase read error—check Realtime Database rules or account access.', 'error');
-          }
+    // --- AUTH FLOW ---
+    $("auth-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      $("auth-error").classList.add("hidden");
+      $("auth-info").classList.add("hidden");
+      try {
+        await signInWithEmailAndPassword(
+          auth,
+          $("auth-email").value.trim(),
+          $("auth-password").value
         );
+      } catch (err) {
+        $("auth-error").textContent = err.message || "Sign-in failed.";
+        $("auth-error").classList.remove("hidden");
       }
+    });
 
-      function initFirebaseAndAuth() {
-        try {
-          if (typeof window.firebase === 'undefined') {
-            updateSyncBadge('error', 'Offline');
-            setAuthGateMessage('Firebase SDK failed to load. Check your connection.', true);
-            return;
-          }
-
-          if (!window.firebase.apps.length) {
-            window.firebase.initializeApp(firebaseConfig);
-          }
-
-          fbAuth = window.firebase.auth();
-          fbDb = window.firebase.database();
-
-          fbAuth.onAuthStateChanged(function (user) {
-            currentAuthUser = user || null;
-            if (!currentAuthUser) {
-              currentConnStatus = 'error';
-              currentConnLabel = 'Signed Out';
-            } else if (currentConnLabel === 'Signed Out' || currentConnLabel === 'Error') {
-              currentConnStatus = 'connecting';
-              currentConnLabel = 'Connecting';
-            }
-            syncAuthVisibility(currentAuthUser);
-
-            if (currentAuthUser) {
-              setAuthGateMessage('', false);
-              attachDatabaseListenersOnce();
-              renderEntryView();
-              renderHistoryAndStandings();
-              renderRosterView();
-              updateControlUI();
-            }
-          });
-        } catch (err) {
-          console.error('Firebase init error:', err);
-          updateSyncBadge('error', 'Error');
-          setAuthGateMessage('Could not initialize Firebase Authentication.', true);
-        }
+    $("auth-reset-btn").addEventListener("click", async () => {
+      const email = $("auth-email").value.trim();
+      $("auth-error").classList.add("hidden");
+      $("auth-info").classList.add("hidden");
+      if (!email) {
+        $("auth-error").textContent = "Enter your email address first.";
+        $("auth-error").classList.remove("hidden");
+        return;
       }
-
-      async function handleEmailSignIn(event) {
-        event.preventDefault();
-        if (!fbAuth) return;
-
-        var emailEl = document.getElementById('auth-email-input');
-        var pwEl = document.getElementById('auth-password-input');
-        var submitBtn = document.getElementById('auth-login-submit-btn');
-
-        var email = (emailEl ? emailEl.value : '').trim();
-        var password = pwEl ? pwEl.value : '';
-
-        if (!email || !password) {
-          setAuthGateMessage('Enter both email and password.', true);
-          return;
-        }
-
-        if (submitBtn) submitBtn.disabled = true;
-        setAuthGateMessage('Signing in...', false);
-
-        try {
-          await fbAuth.signInWithEmailAndPassword(email, password);
-          if (pwEl) pwEl.value = '';
-          setAuthGateMessage('', false);
-          showToast('Signed in as ' + email);
-        } catch (err) {
-          setAuthGateMessage(friendlyAuthError(err), true);
-        } finally {
-          if (submitBtn) submitBtn.disabled = false;
-        }
+      try {
+        await sendPasswordResetEmail(auth, email);
+        $("auth-info").textContent = "Password reset email sent.";
+        $("auth-info").classList.remove("hidden");
+      } catch (err) {
+        $("auth-error").textContent = err.message;
+        $("auth-error").classList.remove("hidden");
       }
-
-      async function handleForgotPassword() {
-        if (!fbAuth) return;
-        var emailEl = document.getElementById('auth-email-input');
-        var email = (emailEl ? emailEl.value : '').trim();
-
-        if (!email) {
-          setAuthGateMessage('Enter your email address above first, then click Forgot Password?.', true);
-          if (emailEl) emailEl.focus();
-          return;
-        }
-
-        setAuthGateMessage('Sending reset email...', false);
-        try {
-          await fbAuth.sendPasswordResetEmail(email);
-          setAuthGateMessage('Password reset email sent to ' + email + '. Check inbox or spam.', false);
-        } catch (err) {
-          setAuthGateMessage(friendlyAuthError(err), true);
-        }
-      }
-
-      async function handleAccountPasswordUpdate(event) {
-        event.preventDefault();
-        if (!fbAuth || !currentAuthUser || !currentAuthUser.email) return;
-
-        var curEl = document.getElementById('account-current-pw');
-        var nextEl = document.getElementById('account-new-pw');
-        var currentPw = curEl ? curEl.value : '';
-        var newPw = nextEl ? nextEl.value : '';
-
-        if (newPw.length < 6) {
-          setAccountPwStatus('New password must be at least 6 characters.', true);
-          return;
-        }
-
-        setAccountPwStatus('Re-authenticating and updating password...', false);
-        try {
-          var credential = window.firebase.auth.EmailAuthProvider.credential(currentAuthUser.email, currentPw);
-          await currentAuthUser.reauthenticateWithCredential(credential);
-          await currentAuthUser.updatePassword(newPw);
-          if (curEl) curEl.value = '';
-          if (nextEl) nextEl.value = '';
-          setAccountPwStatus('Password updated! Save it in your password manager if prompted.', false);
-          showToast('Account password updated.');
-        } catch (err) {
-          setAccountPwStatus(friendlyAuthError(err), true);
-        }
-      }
-
-      async function handleSendSelfResetEmail() {
-        if (!fbAuth || !currentAuthUser || !currentAuthUser.email) return;
-        setAccountPwStatus('Sending password reset link...', false);
-        try {
-          await fbAuth.sendPasswordResetEmail(currentAuthUser.email);
-          setAccountPwStatus('Reset link sent to ' + currentAuthUser.email + '.', false);
-        } catch (err) {
-          setAccountPwStatus(friendlyAuthError(err), true);
-        }
-      }
-
-      async function handleAuthSignOut() {
-        if (!fbAuth) return;
-        try {
-          if (hasControlNow()) {
-            writeLease(null);
-          }
-          await fbAuth.signOut();
-          showToast('Signed out.');
-        } catch (err) {
-          showToast('Sign out failed.', 'error');
-        }
-      }
-
-      /* =====================================================================
-       * PASSCODE MODAL & TAKE CONTROL LEASE
-       * ===================================================================== */
-      function readLease() {
-        if (cloudLease && typeof cloudLease === 'object') {
-          return cloudLease;
-        }
-        try {
-          var raw = safeGetStorage(STORAGE_KEYS.LEASE);
-          if (!raw) return null;
-          var parsed = JSON.parse(raw);
-          return parsed && typeof parsed === 'object' ? parsed : null;
-        } catch (err) {
-          return null;
-        }
-      }
-
-      function inspectLease() {
-        var now = Date.now();
-        var lease = readLease();
-        if (!lease) {
-          return {
-            lease: null,
-            active: false,
-            ownedByMe: false,
-            recentOtherSession: false,
-            remainingActiveMs: 0,
-            remainingWindowMs: 0,
-            elapsedWindowMs: 0,
-          };
-        }
-        var takenAt = Number(lease.takenAt) || 0;
-        var expiresAt = Number(lease.expiresAt) || 0;
-        var remainingActiveMs = Math.max(0, expiresAt - now);
-        var windowEndAt = takenAt + RECENT_TAKEOVER_WINDOW_MS;
-        var remainingWindowMs = Math.max(0, windowEndAt - now);
-        var elapsedWindowMs = Math.max(0, now - takenAt);
-        var active = remainingActiveMs > 0;
-        var ownedByMe = active && lease.holderSessionId === sessionId;
-        var recentOtherSession = lease.holderSessionId !== sessionId && remainingWindowMs > 0;
-
-        return {
-          lease: lease,
-          active: active,
-          ownedByMe: ownedByMe,
-          recentOtherSession: recentOtherSession,
-          remainingActiveMs: remainingActiveMs,
-          remainingWindowMs: remainingWindowMs,
-          elapsedWindowMs: elapsedWindowMs,
-        };
-      }
-
-      function hasControlNow() {
-        var info = inspectLease();
-        return info.active && info.ownedByMe;
-      }
-
-      function openPasscodeModal(subtitleText, afterUnlockFn) {
-        pendingActionAfterUnlock = typeof afterUnlockFn === 'function' ? afterUnlockFn : null;
-        var modal = document.getElementById('passcode-modal');
-        var subtitleEl = document.getElementById('passcode-modal-subtitle');
-        var nameInput = document.getElementById('scorekeeper-name-input');
-        var passInput = document.getElementById('passcode-input');
-        var errEl = document.getElementById('passcode-modal-error');
-        var unlockBox = document.getElementById('passcode-unlock-box');
-        var changePanel = document.getElementById('change-passcode-panel');
-
-        if (subtitleEl) subtitleEl.textContent = subtitleText || 'Enter club passcode to continue.';
-        if (nameInput) nameInput.value = getScorekeeperLabel();
-        if (passInput) passInput.value = '';
-        if (errEl) errEl.textContent = '';
-
-        if (isPasscodeUnlocked) {
-          unlockBox.classList.add('hidden');
-          changePanel.classList.remove('hidden');
-        } else {
-          unlockBox.classList.remove('hidden');
-          changePanel.classList.add('hidden');
-        }
-
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-        if (!isPasscodeUnlocked && passInput) {
-          setTimeout(function () { passInput.focus(); }, 40);
-        }
-      }
-
-      function closePasscodeModal(clearPending) {
-        if (clearPending === undefined) clearPending = true;
-        var modal = document.getElementById('passcode-modal');
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-        if (clearPending) {
-          pendingActionAfterUnlock = null;
-        }
-        updateControlUI();
-      }
-
-      function handleSubmitPasscode() {
-        var labelInput = document.getElementById('scorekeeper-name-input');
-        if (labelInput && labelInput.value.trim()) {
-          safeSetStorage(STORAGE_KEYS.SCOREKEEPER, labelInput.value.trim());
-        }
-        var passInput = document.getElementById('passcode-input');
-        var errEl = document.getElementById('passcode-modal-error');
-        var entered = (passInput ? passInput.value : '').trim();
-
-        if (entered !== getClubPasscode()) {
-          if (errEl) errEl.textContent = 'Invalid passcode. Please try again.';
-          showToast('Invalid passcode.', 'error');
-          return;
-        }
-
-        isPasscodeUnlocked = true;
-        try {
-          if (typeof window !== 'undefined' && window.sessionStorage) {
-            window.sessionStorage.setItem(STORAGE_KEYS.UNLOCKED, '1');
-          }
-        } catch (err) {}
-
-        var callback = pendingActionAfterUnlock;
-        pendingActionAfterUnlock = null;
-        closePasscodeModal(false);
-        showToast('Passcode verified.');
-        if (callback) {
-          callback();
-        }
-      }
-
-      function handleChangePasscode() {
-        var currVal = (document.getElementById('current-passcode-input').value || '').trim();
-        var nextVal = (document.getElementById('new-passcode-input').value || '').trim();
-        if (currVal !== getClubPasscode()) {
-          showToast('Current passcode is incorrect.', 'error');
-          return;
-        }
-        if (nextVal.length < 4) {
-          showToast('New passcode must be at least 4 characters.', 'warn');
-          return;
-        }
-        persistPasscode(nextVal);
-        document.getElementById('current-passcode-input').value = '';
-        document.getElementById('new-passcode-input').value = '';
-        showToast('Club passcode updated across all devices.');
-      }
-
-      function initiateTakeControl(forceOverride) {
-        revealControlHelpTemporarily();
-
-        if (!isPasscodeUnlocked) {
-          openPasscodeModal('Enter club passcode to take control.', function () {
-            initiateTakeControl(forceOverride);
-          });
-          return;
-        }
-
-        var labelInput = document.getElementById('scorekeeper-name-input');
-        if (labelInput && labelInput.value.trim()) {
-          safeSetStorage(STORAGE_KEYS.SCOREKEEPER, labelInput.value.trim());
-        }
-
-        var proceed = function () {
-          var info = inspectLease();
-          if (!forceOverride && info.recentOtherSession) {
-            var holder = (info.lease && info.lease.holderLabel) || 'Another session';
-            var banner = document.getElementById('control-conflict-banner');
-            var textEl = document.getElementById('control-conflict-text');
-            textEl.textContent =
-              holder + ' took control ' + formatMMSS(info.elapsedWindowMs) + ' ago (within the 6-minute check window; ' + formatMMSS(info.remainingWindowMs) + ' remaining). Choose Override Control or Cancel.';
-            banner.classList.remove('hidden');
-            showToast('Another session took control within the last 6 minutes.', 'warn');
-            updateControlUI();
-            return;
-          }
-
-          document.getElementById('control-conflict-banner').classList.add('hidden');
-
-          var dateEl = document.getElementById('entry-date');
-          var dateVal = (dateEl && dateEl.value) || getDefaultDate();
-          if (!loadSessionIntoDraft(dateVal, currentGameSlot) && currentGameSlot === 1 && draftEntries.length === 0) {
-            draftEntries = createStarterDraft();
-          }
-
-          var now = Date.now();
-          var holderLabel = getScorekeeperLabel();
-          writeLease({
-            holderSessionId: sessionId,
-            holderLabel: holderLabel,
-            takenAt: now,
-            expiresAt: now + CONTROL_LEASE_MS,
-          });
-
-          updateControlUI();
-          renderEntryView();
-          renderHistoryAndStandings();
-          renderRosterView();
-          showToast('Control active for 5:00 (' + holderLabel + ').');
-        };
-
-        if (fbDb && currentAuthUser) {
-          fbDb.ref(DB_PATHS.ROOT).once('value').then(function (snap) {
-            if (snap.exists()) {
-              var data = snap.val();
-              var nextRoster = normalizeArrayFromFirebase(data.roster);
-              if (nextRoster.length > 0) roster = nextRoster;
-              sessions = normalizeSessionsFromFirebase(data.sessions);
-              cloudLease = data.lease && typeof data.lease === 'object' ? data.lease : null;
-            }
-            proceed();
-          }).catch(function () {
-            proceed();
-          });
-        } else {
-          proceed();
-        }
-      }
-
-      function releaseControlLease(toastMsg) {
-        var lease = readLease();
-        if (lease && lease.holderSessionId === sessionId) {
-          writeLease(null);
-        }
-        document.getElementById('control-conflict-banner').classList.add('hidden');
-        updateControlUI();
-        renderEntryView();
-        if (toastMsg) {
-          showToast(toastMsg, 'warn');
-        }
-      }
-
-      function updateControlUI() {
-        var info = inspectLease();
-        var activeMine = info.active && info.ownedByMe;
-        var statusTag = document.getElementById('control-status-tag');
-        var timerEl = document.getElementById('control-timer-readout');
-        var takeBtn = document.getElementById('take-control-btn');
-        var releaseBtn = document.getElementById('release-control-btn');
-        var finalizeBtn = document.getElementById('finalize-game-btn');
-        var finalizeTitle = document.getElementById('finalize-box-title');
-
-        if (statusTag && timerEl && takeBtn && releaseBtn) {
-          if (activeMine) {
-            statusTag.className = 'truncate text-xs font-bold text-emerald-400';
-            statusTag.textContent = 'Active (' + info.lease.holderLabel + ')';
-            timerEl.textContent = formatMMSS(info.remainingActiveMs);
-            takeBtn.textContent = 'Renew Control';
-            releaseBtn.classList.remove('hidden');
-          } else if (info.active) {
-            var holder = (info.lease && info.lease.holderLabel) || 'Another Session';
-            statusTag.className = 'truncate text-xs font-bold text-rose-400';
-            statusTag.textContent = 'Held by ' + holder;
-            timerEl.textContent = info.recentOtherSession
-              ? formatMMSS(info.remainingWindowMs)
-              : formatMMSS(info.remainingActiveMs);
-            takeBtn.textContent = 'Take Control';
-            releaseBtn.classList.add('hidden');
-          } else {
-            statusTag.className = 'truncate text-xs font-bold text-amber-300';
-            statusTag.textContent = info.recentOtherSession ? '6m Window' : 'Locked';
-            timerEl.textContent = info.recentOtherSession ? formatMMSS(info.remainingWindowMs) : '';
-            takeBtn.textContent = 'Take Control';
-            releaseBtn.classList.add('hidden');
-          }
-        }
-
-        var addSelectEl = document.getElementById('add-player-select');
-        var addBtnEl = document.getElementById('add-player-btn');
-        var clearBtnEl = document.getElementById('clear-draft-btn');
-
-        if (addSelectEl) addSelectEl.disabled = !activeMine;
-        if (addBtnEl) addBtnEl.disabled = !activeMine;
-        if (clearBtnEl) clearBtnEl.disabled = !activeMine;
-
-        document.querySelectorAll('#draft-players-container button, #draft-players-container select').forEach(function (ctrl) {
-          ctrl.disabled = !activeMine;
-          if (!activeMine) {
-            ctrl.classList.add('opacity-50', 'cursor-not-allowed');
-          } else {
-            ctrl.classList.remove('opacity-50', 'cursor-not-allowed');
-          }
-        });
-
-        var dateEl = document.getElementById('entry-date');
-        var dateVal = (dateEl && dateEl.value) || getDefaultDate();
-        var isEditingExisting = sessions.some(function (s) { return s.id === dateVal + '_' + currentGameSlot; });
-
-        if (finalizeTitle) {
-          finalizeTitle.textContent = isEditingExisting
-            ? 'Post Updates and Release Control'
-            : 'Finalize Game Results';
-        }
-
-        if (finalizeBtn) {
-          finalizeBtn.textContent = isEditingExisting ? 'Post Updates' : 'Finalize Game';
-          if (activeMine) {
-            finalizeBtn.disabled = false;
-            finalizeBtn.className = isEditingExisting
-              ? 'w-full sm:w-auto shrink-0 rounded-xl bg-cyan-400 px-6 py-3 text-sm font-extrabold text-slate-950 shadow-lg transition hover:bg-cyan-300 active:scale-[0.98]'
-              : 'w-full sm:w-auto shrink-0 rounded-xl bg-emerald-500 px-6 py-3 text-sm font-extrabold text-slate-950 shadow-lg transition hover:bg-emerald-400 active:scale-[0.98]';
-          } else {
-            finalizeBtn.disabled = true;
-            finalizeBtn.className = 'w-full sm:w-auto shrink-0 rounded-xl bg-slate-800 border border-slate-700 px-6 py-3 text-sm font-bold text-slate-500 cursor-not-allowed';
-          }
-        }
-      }
-
-      function startTimerLoop() {
-        if (timerInterval) clearInterval(timerInterval);
-        var prevOwned = hasControlNow();
-        timerInterval = setInterval(function () {
-          if (!currentAuthUser) return;
-          var nowOwned = hasControlNow();
-          if (prevOwned && !nowOwned) {
-            prevOwned = false;
-            showToast('5-minute control lease expired. Data entry is now locked.', 'warn');
-            renderEntryView();
-          } else {
-            prevOwned = nowOwned;
-          }
-          updateControlUI();
-        }, 1000);
-      }
-
-      /* =====================================================================
-       * PAYOUT & POINTS ENGINE
-       * ===================================================================== */
-      function getBuyInLevel(entry) {
-        if (entry.b3) return 3;
-        if (entry.b2) return 2;
-        if (entry.b1) return 1;
-        return 1;
-      }
-
-      function setBuyInLevel(entry, level) {
-        entry.b1 = level >= 1;
-        entry.b2 = level >= 2;
-        entry.b3 = level >= 3;
-      }
-
-      function calcEntryBuyIn(entry) {
-        var lvl = getBuyInLevel(entry);
-        if (lvl === 1) return BUY_IN_VALUES.b1;
-        if (lvl === 2) return BUY_IN_VALUES.b1 + BUY_IN_VALUES.b2;
-        return BUY_IN_VALUES.b1 + BUY_IN_VALUES.b2 + BUY_IN_VALUES.b3;
-      }
-
-      function evaluateGame(entries) {
-        var rows = (entries || []).map(function (e) {
-          var lvl = getBuyInLevel(e);
-          return Object.assign({}, e, {
-            b1: lvl >= 1,
-            b2: lvl >= 2,
-            b3: lvl >= 3,
-            buyInLevel: lvl,
-            playerName: getPlayerName(e.playerId),
-            buyIn: calcEntryBuyIn(e),
-            won: 0,
-            points: 0,
-          });
-        });
-
-        var totalBuyIn = rows.reduce(function (sum, r) { return sum + r.buyIn; }, 0);
-        var fourthUnlocked = totalBuyIn >= 150;
-        var pointsMap = {
-          1: 8,
-          2: 4,
-          3: 2,
-          4: fourthUnlocked ? 1 : 0,
-        };
-        var payoutsMap = { 1: 0, 2: 0, 3: 0, 4: 0 };
-
-        if (totalBuyIn > 0) {
-          var lowerToHigher = fourthUnlocked
-            ? [
-                { place: 4, weight: 1 },
-                { place: 3, weight: 2 },
-                { place: 2, weight: 4 },
-              ]
-            : [
-                { place: 3, weight: 1 },
-                { place: 2, weight: 2 },
-              ];
-          var shares = fourthUnlocked ? 15 : 7;
-          var rem = totalBuyIn;
-
-          for (var i = 0; i < lowerToHigher.length; i++) {
-            var item = lowerToHigher[i];
-            var exact = (totalBuyIn * item.weight) / shares;
-            var roundedUp = Math.min(Math.ceil(exact), rem);
-            payoutsMap[item.place] = roundedUp;
-            rem -= roundedUp;
-          }
-          payoutsMap[1] = rem;
-        }
-
-        for (var j = 0; j < rows.length; j++) {
-          var r = rows[j];
-          var pl = Number(r.place);
-          if (pl >= 1 && pl <= 4) {
-            r.points = pointsMap[pl] || 0;
-            r.won = payoutsMap[pl] || 0;
-          }
-        }
-
-        var totalPayout = payoutsMap[1] + payoutsMap[2] + payoutsMap[3] + payoutsMap[4];
-
-        return {
-          rows: rows,
-          totalBuyIn: totalBuyIn,
-          totalPayout: totalPayout,
-          fourthUnlocked: fourthUnlocked,
-          ratioLabel: fourthUnlocked ? '8-4-2-1 (≥$150)' : '4-2-1 (<$150)',
-          payoutsMap: payoutsMap,
-          pointsMap: pointsMap,
-        };
-      }
-
-      /* =====================================================================
-       * CORRECTIONS SELECTOR & TAB SWITCHING
-       * ===================================================================== */
-      function populateCorrectionsDropdown() {
-        var sel = document.getElementById('corrections-session-select');
-        if (!sel) return;
-        var prev = sel.value;
-        var sorted = sessions.slice().sort(function (a, b) {
-          if (a.date !== b.date) return b.date.localeCompare(a.date);
-          return Number(b.gameNum) - Number(a.gameNum);
-        });
-
-        sel.innerHTML =
-          '<option value="">Select posted game (' + sorted.length + ')...</option>' +
-          sorted
-            .map(function (s) {
-              var ev = evaluateGame(s.entries || []);
-              return '<option value="' + escapeHtml(s.id) + '">' + escapeHtml(s.date) + ' — Game ' + s.gameNum + ' (' + ev.rows.length + 'p, ' + formatMoney(ev.totalBuyIn) + ')</option>';
-            })
-            .join('');
-
-        if (prev && sorted.some(function (s) { return s.id === prev; })) {
-          sel.value = prev;
-        }
-      }
-
-      function loadCorrectionSessionById(targetId) {
-        var found = sessions.find(function (s) { return s.id === targetId; });
-        if (!found) {
-          showToast('Select a posted game first.', 'warn');
-          return;
-        }
-        var dateEl = document.getElementById('entry-date');
-        if (dateEl) dateEl.value = found.date;
-        currentGameSlot = Number(found.gameNum) || 1;
-        loadSessionIntoDraft(found.date, currentGameSlot);
-        renderEntryView();
-
-        if (!hasControlNow()) {
-          showToast('Loaded ' + found.date + ' Game ' + currentGameSlot + '. Click "Take Control" to save edits.', 'warn');
-        } else {
-          showToast('Loaded ' + found.date + ' Game ' + currentGameSlot + ' into Corrections mode.');
-        }
-      }
-
-      function setActiveTab(tabKey) {
-        activeTab = tabKey;
-        var entrySec = document.getElementById('view-entry');
-        var historySec = document.getElementById('view-history');
-        var rosterSec = document.getElementById('view-roster');
-
-        if (entrySec) entrySec.classList.toggle('hidden', tabKey !== 'entry');
-        if (historySec) historySec.classList.toggle('hidden', tabKey !== 'history');
-        if (rosterSec) rosterSec.classList.toggle('hidden', tabKey !== 'roster');
-
-        var map = {
-          entry: document.getElementById('tab-btn-entry'),
-          history: document.getElementById('tab-btn-history'),
-          roster: document.getElementById('tab-btn-roster'),
-        };
-
-        Object.keys(map).forEach(function (k) {
-          var btn = map[k];
-          if (!btn) return;
-          btn.className =
-            k === tabKey
-              ? 'rounded-xl py-2.5 text-xs sm:text-sm font-bold transition-all bg-emerald-600 text-white shadow-sm'
-              : 'rounded-xl py-2.5 text-xs sm:text-sm font-bold transition-all text-slate-400 hover:text-white';
-        });
-
-        try {
-          if (tabKey === 'entry') renderEntryView();
-          if (tabKey === 'history') renderHistoryAndStandings();
-          if (tabKey === 'roster') renderRosterView();
-        } catch (err) {
-          console.error('Tab render error:', err);
-        }
-      }
-
-      function isGame1Finalized(dateStr) {
-        if (!dateStr) return false;
-        return sessions.some(function (s) { return s.id === dateStr + '_1'; });
-      }
-
-      function loadSessionIntoDraft(dateStr, slot) {
-        var found = sessions.find(function (s) { return s.id === dateStr + '_' + slot; });
-        if (!found) return false;
-        draftEntries = (found.entries || []).map(function (e) {
-          var lvl = getBuyInLevel(e);
-          return {
-            playerId: e.playerId,
-            b1: lvl >= 1,
-            b2: lvl >= 2,
-            b3: lvl >= 3,
-            place: e.place ? Number(e.place) : null,
-          };
-        });
-        return true;
-      }
-
-      function createStarterDraft() {
-        var visible = roster.filter(function (p) { return !p.hidden; });
-        return visible.slice(0, 3).map(function (p, idx) {
-          return {
-            playerId: p.id,
-            b1: true,
-            b2: false,
-            b3: false,
-            place: idx + 1,
-          };
-        });
-      }
-
-      function handleDateOrSlotChange(nextSlot) {
-        var dateEl = document.getElementById('entry-date');
-        var dateVal = (dateEl && dateEl.value) || getDefaultDate();
-        var g1Done = isGame1Finalized(dateVal);
-
-        if (nextSlot === 2 && !g1Done) {
-          showToast('Game 2 is locked for this date until Game 1 is finalized.', 'warn');
-          currentGameSlot = 1;
-        } else if (nextSlot === 1 || nextSlot === 2) {
-          currentGameSlot = nextSlot;
-        }
-
-        if (currentGameSlot === 2 && !g1Done) {
-          currentGameSlot = 1;
-        }
-
-        var loaded = loadSessionIntoDraft(dateVal, currentGameSlot);
-        if (!loaded) {
-          draftEntries = [];
-        }
-        renderEntryView();
-      }
-
-      function renderEntryView() {
-        populateCorrectionsDropdown();
-
-        var dateEl = document.getElementById('entry-date');
-        var dateVal = (dateEl && dateEl.value) || getDefaultDate();
-        var g1Done = isGame1Finalized(dateVal);
-        if (currentGameSlot === 2 && !g1Done) {
-          currentGameSlot = 1;
-        }
-
-        var g1Btn = document.getElementById('game-slot-1');
-        var g2Btn = document.getElementById('game-slot-2');
-        var g2Label = document.getElementById('game-slot-2-label');
-        var lockHint = document.getElementById('game-slot-lock-hint');
-
-        if (g1Btn) {
-          g1Btn.className =
-            currentGameSlot === 1
-              ? 'rounded-lg py-2 text-xs sm:text-sm font-bold transition bg-emerald-600 text-white shadow truncate'
-              : 'rounded-lg py-2 text-xs sm:text-sm font-bold transition text-slate-300 hover:bg-slate-800 hover:text-white truncate';
-        }
-
-        if (g2Btn && g2Label && lockHint) {
-          if (!g1Done) {
-            g2Btn.disabled = true;
-            g2Btn.className = 'rounded-lg py-2 text-xs sm:text-sm font-bold transition bg-slate-900/60 text-slate-600 cursor-not-allowed flex items-center justify-center gap-1 truncate';
-            g2Label.textContent = 'Locked: Game 2';
-            lockHint.classList.remove('hidden');
-          } else {
-            g2Btn.disabled = false;
-            lockHint.classList.add('hidden');
-            g2Btn.className =
-              currentGameSlot === 2
-                ? 'rounded-lg py-2 text-xs sm:text-sm font-bold transition bg-emerald-600 text-white shadow flex items-center justify-center gap-1 truncate'
-                : 'rounded-lg py-2 text-xs sm:text-sm font-bold transition text-emerald-300 hover:bg-slate-800 hover:text-white flex items-center justify-center gap-1 truncate';
-            g2Label.textContent = 'Game 2';
-          }
-        }
-
-        var sessionIdForSlot = dateVal + '_' + currentGameSlot;
-        var sessionExists = sessions.some(function (s) { return s.id === sessionIdForSlot; });
-        var existingBanner = document.getElementById('existing-session-banner');
-        if (existingBanner) {
-          existingBanner.classList.toggle('hidden', !(sessionExists && hasControlNow()));
-        }
-
-        var corrSelect = document.getElementById('corrections-session-select');
-        if (corrSelect && sessionExists) {
-          corrSelect.value = sessionIdForSlot;
-        }
-
-        var evalRes = evaluateGame(draftEntries);
-        var seatedCount = evalRes.rows.length;
-
-        draftEntries.forEach(function (entry) {
-          if (entry.place != null && Number(entry.place) > seatedCount) {
-            entry.place = null;
-          }
-        });
-        evalRes = evaluateGame(draftEntries);
-
-        document.getElementById('pot-amount-heading').textContent = 'Pot ' + formatMoney(evalRes.totalBuyIn);
-        document.getElementById('summary-player-count').textContent = '(' + seatedCount + ' seated)';
-        document.getElementById('summary-payout-tier').textContent = evalRes.ratioLabel;
-
-        var fourthBadge = document.getElementById('summary-fourth-badge');
-        if (evalRes.fourthUnlocked) {
-          fourthBadge.textContent = '4th Place Active (≥$150)';
-          fourthBadge.className = 'rounded-full bg-emerald-500/20 border border-emerald-500/40 px-2.5 py-0.5 text-[10px] font-bold text-emerald-300';
-        } else {
-          fourthBadge.textContent = '4th Unlocks at $150';
-          fourthBadge.className = 'rounded-full bg-slate-800 px-2.5 py-0.5 text-[10px] font-semibold text-slate-400';
-        }
-
-        var placeNames = { 1: '1st', 2: '2nd', 3: '3rd', 4: '4th' };
-        document.getElementById('payout-schedule-pills').innerHTML = [1, 2, 3, 4]
-          .map(function (pl) {
-            var active = pl <= 3 || evalRes.fourthUnlocked;
-            var amt = evalRes.payoutsMap[pl] || 0;
-            var pts = evalRes.pointsMap[pl] || 0;
-            return (
-              '<div class="rounded-xl border ' +
-              (active ? 'border-slate-700 bg-slate-950/90' : 'border-slate-800/50 bg-slate-950/30 opacity-45') +
-              ' px-1.5 py-1 min-w-0">' +
-              '<div class="text-[10px] font-bold text-slate-400 truncate">' + placeNames[pl] + ' (' + pts + 'pt)</div>' +
-              '<div class="text-xs sm:text-sm font-extrabold ' + (amt > 0 ? 'text-emerald-400' : 'text-slate-500') + '">' + formatMoney(amt) + '</div>' +
-              '</div>'
-            );
-          })
-          .join('');
-
-        var seatedIds = new Set(draftEntries.map(function (e) { return e.playerId; }));
-        var available = roster
-          .filter(function (p) { return !p.hidden && !seatedIds.has(p.id); })
-          .sort(function (a, b) { return a.name.localeCompare(b.name); });
-
-        var selectEl = document.getElementById('add-player-select');
-        if (selectEl) {
-          selectEl.innerHTML =
-            available.length > 0
-              ? '<option value="">Select available player...</option>' +
-                available.map(function (p) { return '<option value="' + escapeHtml(p.id) + '">' + escapeHtml(p.name) + '</option>'; }).join('')
-              : '<option value="">No unseated players available</option>';
-        }
-
-        var container = document.getElementById('draft-players-container');
-        if (evalRes.rows.length === 0) {
-          container.innerHTML =
-            '<div class="rounded-xl border border-dashed border-slate-800 bg-slate-900/50 p-5 text-center">' +
-            '<p class="text-sm font-semibold text-slate-300">No players seated for ' + escapeHtml(dateVal) + ' — Game ' + currentGameSlot + '</p>' +
-            '<p class="mt-1 text-xs text-slate-500">Take control, select a player, and tap "+ Seat" (or load a game via Corrections).</p>' +
-            '</div>';
-        } else {
-          container.innerHTML = evalRes.rows
-            .map(function (row, idx) {
-              var placeOpts = [{ v: '', t: 'Place' }];
-              for (var pNum = 1; pNum <= seatedCount; pNum++) {
-                var ptsLabel = pNum === 1 ? '8p' : pNum === 2 ? '4p' : pNum === 3 ? '2p' : pNum === 4 && evalRes.fourthUnlocked ? '1p' : '0p';
-                placeOpts.push({ v: pNum, t: '#' + pNum + ' (' + ptsLabel + ')' });
-              }
-
-              var optsHtml = placeOpts
-                .map(function (o) {
-                  var selAttr = String(row.place == null ? '' : row.place) === String(o.v) ? 'selected' : '';
-                  return '<option value="' + o.v + '" ' + selAttr + '>' + o.t + '</option>';
-                })
-                .join('');
-
-              var biBadgeCls =
-                row.buyInLevel === 3
-                  ? 'border-amber-400/60 bg-amber-500/20 text-amber-200'
-                  : row.buyInLevel === 2
-                  ? 'border-cyan-400/50 bg-cyan-500/15 text-cyan-200'
-                  : 'border-emerald-500/50 bg-emerald-500/15 text-emerald-200';
-
-              return (
-                '<div class="rounded-xl border border-slate-800 bg-slate-900/95 px-2.5 py-2 shadow-sm max-w-full overflow-hidden">' +
-                '<div class="flex items-center justify-between gap-1.5 min-w-0">' +
-                '<span class="min-w-0 flex-1 truncate text-xs sm:text-sm font-bold text-white">' + escapeHtml(row.playerName) + '</span>' +
-                '<button type="button" data-action="cycle-buyin" data-index="' + idx + '" title="Cycle buy-in: 1 ($10) → 2 ($20) → 3 ($35)" class="shrink-0 rounded-lg border px-2 py-1 text-[11px] font-extrabold transition active:scale-95 ' + biBadgeCls + '">' +
-                'BI ' + row.buyInLevel + ' (' + formatMoney(row.buyIn) + ')' +
-                '</button>' +
-                '<select data-action="change-place" data-index="' + idx + '" class="shrink-0 rounded-lg border border-slate-700 bg-slate-950 px-1.5 py-1 text-xs font-semibold text-white focus:border-emerald-500 focus:outline-none">' +
-                optsHtml +
-                '</select>' +
-                '<button type="button" data-action="remove-draft-row" data-index="' + idx + '" class="shrink-0 rounded-lg px-1.5 py-1 text-xs font-semibold text-rose-400 hover:bg-rose-500/15">Remove</button>' +
-                '</div>' +
-                '</div>'
-              );
-            })
-            .join('');
-        }
-
-        var hintEl = document.getElementById('save-validation-hint');
-        if (!hasControlNow()) {
-          hintEl.textContent = 'Click "Take Control" above to unlock editing and saving games.';
-        } else if (evalRes.rows.length === 0 || evalRes.totalBuyIn <= 0) {
-          hintEl.textContent = 'Seat players and tap their buy-in button (1 / 2 / 3) before saving.';
-        } else {
-          hintEl.textContent = 'Pot ' + formatMoney(evalRes.totalBuyIn) + ' • Payout ' + formatMoney(evalRes.totalPayout) + ' • Saving syncs to Firebase & releases control.';
-        }
-
-        updateControlUI();
-      }
-
-      function handleFinalizeGame() {
-        if (!hasControlNow()) {
-          showToast('Click "Take Control" first to save a game.', 'warn');
-          updateControlUI();
-          return;
-        }
-
-        var dateEl = document.getElementById('entry-date');
-        var dateVal = (dateEl && dateEl.value) || getDefaultDate();
-        var evalRes = evaluateGame(draftEntries);
-        if (evalRes.rows.length === 0 || evalRes.totalBuyIn <= 0) {
-          showToast('Seat at least one player with a buy-in before saving.', 'error');
-          return;
-        }
-
-        var sessionObj = {
-          id: dateVal + '_' + currentGameSlot,
-          date: dateVal,
-          gameNum: currentGameSlot,
-          updatedAt: Date.now(),
-          updatedBy: getScorekeeperLabel(),
-          entries: evalRes.rows.map(function (r) {
-            return {
-              playerId: r.playerId,
-              b1: r.buyInLevel >= 1,
-              b2: r.buyInLevel >= 2,
-              b3: r.buyInLevel >= 3,
-              place: r.place ? Number(r.place) : null,
-            };
-          }),
-        };
-
-        var idx = sessions.findIndex(function (s) { return s.id === sessionObj.id; });
-        var wasUpdate = idx >= 0;
-        if (wasUpdate) {
-          sessions[idx] = sessionObj;
-        } else {
-          sessions.push(sessionObj);
-        }
-        persistSessions();
-        writeLease(null);
-        document.getElementById('control-conflict-banner').classList.add('hidden');
-        updateControlUI();
-        renderEntryView();
-        renderHistoryAndStandings();
-        renderRosterView();
-        showToast(
-          wasUpdate
-            ? 'Posted updates for ' + dateVal + ' — Game ' + currentGameSlot + '. Control released.'
-            : 'Finalized ' + dateVal + ' — Game ' + currentGameSlot + '. Control released.'
-        );
-      }
-
-      /* =====================================================================
-       * STATS & STANDINGS MATRIX
-       * ===================================================================== */
-      function getWeekNumber(dateObj) {
-        var d = new Date(Date.UTC(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate()));
-        var dayNum = d.getUTCDay() || 7;
-        d.setUTCDate(d.getUTCDate() + 4 - dayNum);
-        var yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
-        return Math.ceil(((d - yearStart) / 86400000 + 1) / 7);
-      }
-
-      function getSeasonWeekDivisor(yearStr) {
-        var yr = Number(yearStr);
-        var now = new Date();
-        var curYr = now.getFullYear();
-        if (yr < curYr) return 52;
-        if (yr === curYr) return Math.max(1, getWeekNumber(now));
-        var dates = sessions
-          .filter(function (s) { return s.date && s.date.indexOf(yearStr) === 0; })
-          .map(function (s) { return s.date; })
-          .sort();
-        if (dates.length > 0) {
-          return Math.max(1, getWeekNumber(new Date(dates[dates.length - 1] + 'T12:00:00')));
-        }
-        return 1;
-      }
-
-      function syncYearOptions() {
-        var sel = document.getElementById('history-year-select');
-        if (!sel) return;
-        var prev = sel.value || 'All-Time';
-        var yearSet = new Set();
-        sessions.forEach(function (s) {
-          if (s.date && s.date.length >= 4) yearSet.add(s.date.slice(0, 4));
-        });
-        var years = Array.from(yearSet).sort(function (a, b) { return b.localeCompare(a); });
-        sel.innerHTML =
-          '<option value="All-Time">All-Time</option>' +
-          years.map(function (y) { return '<option value="' + y + '">' + y + '</option>'; }).join('');
-        sel.value = prev === 'All-Time' || years.indexOf(prev) >= 0 ? prev : 'All-Time';
-      }
-
-      function renderHistoryAndStandings() {
-        syncYearOptions();
-        var sel = document.getElementById('history-year-select');
-        var selectedYear = sel ? sel.value : 'All-Time';
-        var isSpecificYear = selectedYear !== 'All-Time';
-        var weekDivisor = isSpecificYear ? getSeasonWeekDivisor(selectedYear) : null;
-
-        var badge = document.getElementById('attendance-qualifier-badge');
-        var badgeText = document.getElementById('attendance-qualifier-text');
-        if (badge && badgeText) {
-          if (isSpecificYear) {
-            badge.classList.remove('hidden');
-            badgeText.textContent = 'Row Highlight: GP / Wk ' + weekDivisor + ' > 0.67';
-          } else {
-            badge.classList.add('hidden');
-          }
-        }
-
-        var yearSessions = sessions.filter(function (s) {
-          return !isSpecificYear ? true : s.date && s.date.indexOf(selectedYear) === 0;
-        });
-        var sortedSessions = yearSessions.slice().sort(function (a, b) {
-          if (a.date !== b.date) return b.date.localeCompare(a.date);
-          return Number(a.gameNum) - Number(b.gameNum);
-        });
-
-        var statsByPlayer = new Map();
-        var totalPot = 0;
-
-        sortedSessions.forEach(function (s) {
-          var ev = evaluateGame(s.entries || []);
-          totalPot += ev.totalBuyIn;
-
-          ev.rows.forEach(function (r) {
-            var rp = getPlayerById(r.playerId);
-            if (rp && rp.hidden) return;
-            if (!statsByPlayer.has(r.playerId)) {
-              statsByPlayer.set(r.playerId, {
-                playerId: r.playerId,
-                name: rp ? rp.name : 'Unknown Player',
-                totalPoints: 0,
-                gamesPlayed: 0,
-                totalBuyIn: 0,
-                totalWin: 0,
-                avgPts: 0,
-                rank: 0,
-                bySession: new Map(),
-              });
-            }
-            var st = statsByPlayer.get(r.playerId);
-            st.totalPoints += r.points;
-            st.gamesPlayed += 1;
-            st.totalBuyIn += r.buyIn;
-            st.totalWin += r.won;
-            st.bySession.set(s.id, { points: r.points, buyIn: r.buyIn, won: r.won });
-          });
-        });
-
-        document.getElementById('history-games-count').textContent = String(sortedSessions.length);
-        document.getElementById('history-pot-total').textContent = formatMoney(totalPot);
-
-        var container = document.getElementById('history-matrix-container');
-        if (statsByPlayer.size === 0 || sortedSessions.length === 0) {
-          container.innerHTML = '<div class="p-8 text-center text-sm text-slate-400">No visible game stats recorded for ' + escapeHtml(selectedYear) + '.</div>';
-          return;
-        }
-
-        var list = Array.from(statsByPlayer.values()).map(function (p) {
-          return Object.assign({}, p, {
-            avgPts: p.gamesPlayed > 0 ? p.totalPoints / p.gamesPlayed : 0,
-          });
-        });
-
-        var rankedList = list.slice().sort(function (a, b) {
-          if (Math.abs(b.avgPts - a.avgPts) > 1e-9) return b.avgPts - a.avgPts;
-          if (a.totalBuyIn !== b.totalBuyIn) return a.totalBuyIn - b.totalBuyIn;
-          return a.name.localeCompare(b.name);
-        });
-
-        rankedList.forEach(function (p, idx) {
-          var prev = rankedList[idx - 1];
-          if (idx > 0 && Math.abs(p.avgPts - prev.avgPts) <= 1e-9 && p.totalBuyIn === prev.totalBuyIn) {
-            p.rank = prev.rank;
-          } else {
-            p.rank = idx + 1;
-          }
-        });
-
-        rankedList.sort(function (a, b) {
-          if (a.rank !== b.rank) return a.rank - b.rank;
-          if (b.totalBuyIn !== a.totalBuyIn) return b.totalBuyIn - a.totalBuyIn;
-          return a.name.localeCompare(b.name);
-        });
-
-        var html = '<table class="min-w-full border-collapse text-left text-xs sm:text-sm"><thead>';
-        html += '<tr class="border-b border-slate-800 bg-slate-950 text-[11px] font-bold uppercase tracking-wider text-slate-400">';
-        html += '<th class="sticky left-0 z-20 bg-slate-950 px-3 py-2.5 border-r border-slate-800 sticky-shadow-right">Player Name</th>';
-        html += '<th class="px-3 py-2.5 text-center border-r border-slate-800/70">Rank</th>';
-        html += '<th class="px-3 py-2.5 text-right border-r border-slate-800/70">Total Pts</th>';
-        html += '<th class="px-3 py-2.5 text-center border-r border-slate-800/70">GP</th>';
-        html += '<th class="px-3 py-2.5 text-right border-r border-slate-800/70">Buy-In ($)</th>';
-        html += '<th class="px-3 py-2.5 text-right border-r border-slate-800/70">Won ($)</th>';
-        html += '<th class="px-3 py-2.5 text-right border-r border-slate-800">Avg Pts</th>';
-
-        sortedSessions.forEach(function (s) {
-          var parts = (s.date || '').split('-');
-          var shortD = parts.length === 3 ? Number(parts[1]) + '/' + Number(parts[2]) + '/' + parts[0].slice(2) : s.date;
-          html += '<th colspan="3" class="px-3 py-2.5 border-r border-slate-800 text-center text-emerald-300 bg-felt-950/70">' + shortD + ' &bull; G' + s.gameNum + '</th>';
-        });
-        html += '</tr>';
-
-        html += '<tr class="border-b border-slate-800 bg-slate-900 text-[10px] font-bold uppercase tracking-wider text-slate-400">';
-        html += '<th class="sticky left-0 z-20 bg-slate-900 px-3 py-2 border-r border-slate-800 sticky-shadow-right">Summary</th>';
-        html += '<th colspan="6" class="px-3 py-2 border-r border-slate-800 text-center">Season / Period Totals</th>';
-        sortedSessions.forEach(function () {
-          html += '<th class="px-2 py-2 text-center border-r border-slate-800/50 text-amber-300">Pts</th>';
-          html += '<th class="px-2 py-2 text-right border-r border-slate-800/50 text-slate-300">Buy-In ($)</th>';
-          html += '<th class="px-2 py-2 text-right border-r border-slate-800 text-emerald-300">Won ($)</th>';
-        });
-        html += '</tr></thead><tbody class="divide-y divide-slate-800/80">';
-
-        rankedList.forEach(function (p) {
-          var highlightRow = isSpecificYear && weekDivisor > 0 && p.gamesPlayed / weekDivisor > 0.67;
-          var rowClass = highlightRow ? 'bg-indigo-950/80 hover:bg-indigo-900/75' : 'hover:bg-slate-800/40';
-          var stickyClass = highlightRow ? 'bg-indigo-950 text-indigo-100' : 'bg-slate-900 text-white';
-
-          html += '<tr class="' + rowClass + '">';
-          html += '<td class="sticky left-0 z-10 ' + stickyClass + ' px-3 py-2.5 font-bold border-r border-slate-800 sticky-shadow-right whitespace-nowrap">' + escapeHtml(p.name) + '</td>';
-          html += '<td class="px-3 py-2.5 text-center font-extrabold text-amber-300 border-r border-slate-800/60">#' + p.rank + '</td>';
-          html += '<td class="px-3 py-2.5 text-right font-extrabold text-white border-r border-slate-800/60">' + p.totalPoints + '</td>';
-          html += '<td class="px-3 py-2.5 text-center font-semibold text-slate-200 border-r border-slate-800/60">' + p.gamesPlayed + '</td>';
-          html += '<td class="px-3 py-2.5 text-right text-slate-300 border-r border-slate-800/60">' + formatMoney(p.totalBuyIn) + '</td>';
-          html += '<td class="px-3 py-2.5 text-right font-bold text-emerald-400 border-r border-slate-800/60">' + formatMoney(p.totalWin) + '</td>';
-          html += '<td class="px-3 py-2.5 text-right font-extrabold text-cyan-300 border-r border-slate-800">' + p.avgPts.toFixed(2) + '</td>';
-
-          sortedSessions.forEach(function (s) {
-            var cell = p.bySession.get(s.id);
-            if (cell) {
-              html += '<td class="px-2 py-2.5 text-center font-bold text-amber-300 border-r border-slate-800/40">' + cell.points + '</td>';
-              html += '<td class="px-2 py-2.5 text-right text-slate-300 border-r border-slate-800/40">' + formatMoney(cell.buyIn) + '</td>';
-              html += '<td class="px-2 py-2.5 text-right font-semibold text-emerald-400 border-r border-slate-800">' + formatMoney(cell.won) + '</td>';
-            } else {
-              html += '<td class="px-2 py-2.5 text-center text-slate-600 border-r border-slate-800/40">&mdash;</td>';
-              html += '<td class="px-2 py-2.5 text-right text-slate-600 border-r border-slate-800/40">&mdash;</td>';
-              html += '<td class="px-2 py-2.5 text-right text-slate-600 border-r border-slate-800">&mdash;</td>';
-            }
-          });
-
-          html += '</tr>';
-        });
-
-        html += '</tbody></table>';
-        container.innerHTML = html;
-      }
-
-      /* =====================================================================
-       * ROSTER VIEW
-       * ===================================================================== */
-      function countPlayerStats(playerId) {
-        var count = 0;
-        sessions.forEach(function (s) {
-          if ((s.entries || []).some(function (e) { return e.playerId === playerId; })) count += 1;
-        });
-        return count;
-      }
-
-      function requireUnlockThen(fn) {
-        if (isPasscodeUnlocked) {
-          fn();
-        } else {
-          openPasscodeModal('Enter club passcode to modify the roster.', fn);
-        }
-      }
-
-      function renderRosterView() {
-        var container = document.getElementById('roster-list-container');
-        if (!container) return;
-
-        var sorted = roster.slice().sort(function (a, b) {
-          if (Boolean(a.hidden) !== Boolean(b.hidden)) return a.hidden ? 1 : -1;
-          return a.name.localeCompare(b.name);
-        });
-
-        container.innerHTML = sorted
-          .map(function (p) {
-            var gp = countPlayerStats(p.id);
-            var hidden = Boolean(p.hidden);
-
-            if (editingRosterId === p.id) {
-              return (
-                '<div class="flex flex-wrap items-center gap-2 rounded-xl border border-emerald-500/50 bg-slate-950 p-3">' +
-                '<input id="roster-rename-input" type="text" value="' + escapeHtml(p.name) + '" class="min-w-0 flex-1 rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-sm font-semibold text-white focus:border-emerald-500 focus:outline-none" />' +
-                '<button type="button" data-action="save-roster-rename" data-player-id="' + escapeHtml(p.id) + '" class="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-500">Save Name</button>' +
-                '<button type="button" data-action="cancel-roster-edit" class="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-400 hover:bg-slate-800">Cancel</button>' +
-                '</div>'
-              );
-            }
-
-            var confirmHtml = '';
-            if (confirmDeleteStatsId === p.id) {
-              confirmHtml =
-                '<div class="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-500/40 bg-amber-950/60 px-3 py-2 text-xs text-amber-100">' +
-                '<span>Delete ' + gp + ' game stat record(s) for ' + escapeHtml(p.name) + '?</span>' +
-                '<div class="flex items-center gap-1.5">' +
-                '<button type="button" data-action="confirm-delete-stats" data-player-id="' + escapeHtml(p.id) + '" class="rounded bg-amber-500 px-2.5 py-1 text-xs font-bold text-slate-950 hover:bg-amber-400">Yes, Delete Stats</button>' +
-                '<button type="button" data-action="cancel-roster-edit" class="rounded px-2 py-1 text-xs font-semibold text-slate-300 hover:bg-slate-800">Cancel</button>' +
-                '</div></div>';
-            } else if (confirmDeleteUserId === p.id) {
-              confirmHtml =
-                '<div class="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-rose-500/40 bg-rose-950/60 px-3 py-2 text-xs text-rose-100">' +
-                '<span>Permanently delete user ' + escapeHtml(p.name) + '?</span>' +
-                '<div class="flex items-center gap-1.5">' +
-                '<button type="button" data-action="confirm-delete-user" data-player-id="' + escapeHtml(p.id) + '" class="rounded bg-rose-600 px-2.5 py-1 text-xs font-bold text-white hover:bg-rose-500">Yes, Delete User</button>' +
-                '<button type="button" data-action="cancel-roster-edit" class="rounded px-2 py-1 text-xs font-semibold text-slate-300 hover:bg-slate-800">Cancel</button>' +
-                '</div></div>';
-            }
-
-            var extraBtn = '';
-            if (hidden) {
-              if (gp > 0) {
-                extraBtn = '<button type="button" data-action="request-delete-stats" data-player-id="' + escapeHtml(p.id) + '" class="rounded-lg border border-amber-500/40 bg-amber-500/15 px-2.5 py-1 text-xs font-bold text-amber-200 hover:bg-amber-500/25">Delete Stats (' + gp + ')</button>';
-              } else {
-                extraBtn = '<button type="button" data-action="request-delete-user" data-player-id="' + escapeHtml(p.id) + '" class="rounded-lg border border-rose-500/40 bg-rose-500/15 px-2.5 py-1 text-xs font-bold text-rose-200 hover:bg-rose-500/25">Delete User</button>';
-              }
-            }
-
-            return (
-              '<div class="rounded-xl border ' + (hidden ? 'border-slate-800/70 bg-slate-950/60' : 'border-slate-800 bg-slate-950') + ' p-3">' +
-              '<div class="flex flex-wrap items-center justify-between gap-2">' +
-              '<div class="flex items-center gap-2 min-w-0">' +
-              '<span class="truncate text-sm font-bold ' + (hidden ? 'text-slate-400 line-through' : 'text-white') + '">' + escapeHtml(p.name) + '</span>' +
-              (hidden
-                ? '<span class="rounded-full bg-slate-800 px-2 py-0.5 text-[10px] font-bold uppercase text-slate-400">Hidden</span>'
-                : '<span class="text-xs text-slate-500">' + gp + ' GP</span>') +
-              '</div>' +
-              '<div class="flex flex-wrap items-center gap-1.5">' +
-              '<button type="button" data-action="start-rename-player" data-player-id="' + escapeHtml(p.id) + '" class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-xs font-semibold text-emerald-300 hover:bg-slate-800">Edit</button>' +
-              '<button type="button" data-action="toggle-hide-player" data-player-id="' + escapeHtml(p.id) + '" class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-xs font-semibold ' + (hidden ? 'text-cyan-300' : 'text-amber-300') + ' hover:bg-slate-800">' + (hidden ? 'Unhide' : 'Hide') + '</button>' +
-              extraBtn +
-              '</div>' +
-              '</div>' +
-              confirmHtml +
-              '</div>'
-            );
-          })
-          .join('');
-      }
-
-      /* =====================================================================
-       * EXPORT & RESET
-       * ===================================================================== */
-      function triggerDownload(filename, text, mime) {
-        var blob = new Blob([text], { type: mime });
-        var url = URL.createObjectURL(blob);
-        var link = document.createElement('a');
-        link.href = url;
-        link.download = filename;
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        URL.revokeObjectURL(url);
-      }
-
-      function handleExportJSON() {
-        var data = {
-          exportedAt: new Date().toISOString(),
-          roster: roster,
-          sessions: sessions.map(function (s) {
-            return Object.assign({}, s, { evaluated: evaluateGame(s.entries || []) });
-          }),
-        };
-        triggerDownload('abington-poker-crew.json', JSON.stringify(data, null, 2), 'application/json');
-        showToast('Exported JSON.');
-      }
-
-      function handleExportCSV() {
-        var header = ['Date', 'Game #', 'Player ID', 'Player Name', 'BI 1 ($10)', 'BI 2 ($10)', 'BI 3 ($15)', 'Place', 'Buy-In ($)', 'Won ($)', 'Points'];
-        var lines = [header];
-        sessions.forEach(function (s) {
-          var ev = evaluateGame(s.entries || []);
-          ev.rows.forEach(function (r) {
-            lines.push([
-              s.date,
-              s.gameNum,
-              r.playerId,
-              r.playerName,
-              r.b1 ? 10 : 0,
-              r.b2 ? 10 : 0,
-              r.b3 ? 15 : 0,
-              r.place || '',
-              r.buyIn,
-              r.won,
-              r.points,
-            ]);
-          });
-        });
-        var csv = lines.map(function (row) {
-          return row.map(function (cell) { return '"' + String(cell).replace(/"/g, '""') + '"'; }).join(',');
-        }).join('\n');
-        triggerDownload('abington-poker-crew.csv', csv, 'text/csv;charset=utf-8;');
-        showToast('Exported CSV.');
-      }
-
-      function handleResetSampleData() {
-        roster = INITIAL_ROSTER.map(function (p) { return Object.assign({}, p); });
-        sessions = buildInitialSessions();
-        persistRoster();
-        persistSessions();
-        writeLease(null);
-        editingRosterId = null;
-        confirmDeleteStatsId = null;
-        confirmDeleteUserId = null;
-        currentGameSlot = 1;
-        var defDate = getDefaultDate();
-        document.getElementById('entry-date').value = defDate;
-        draftEntries = loadSessionIntoDraft(defDate, 1) ? draftEntries : createStarterDraft();
-        document.getElementById('backup-modal').classList.add('hidden');
-        document.getElementById('backup-modal').classList.remove('flex');
-        renderEntryView();
-        renderHistoryAndStandings();
-        renderRosterView();
-        showToast('Sample league data restored.');
-      }
-
-      /* =====================================================================
-       * EVENT DELEGATION & INITIALIZATION
-       * ===================================================================== */
-      function bindEvents() {
-        var loginForm = document.getElementById('auth-login-form');
-        if (loginForm) {
-          loginForm.addEventListener('submit', handleEmailSignIn);
-        }
-
-        var forgotBtn = document.getElementById('auth-forgot-password-btn');
-        if (forgotBtn) {
-          forgotBtn.addEventListener('click', handleForgotPassword);
-        }
-
-        var accountPwForm = document.getElementById('account-change-pw-form');
-        if (accountPwForm) {
-          accountPwForm.addEventListener('submit', handleAccountPasswordUpdate);
-        }
-
-        document.addEventListener('click', function (event) {
-          try {
-            var actionBtn = event.target.closest('[data-action]');
-            if (!actionBtn) return;
-            var action = actionBtn.getAttribute('data-action');
-
-            switch (action) {
-              case 'auth-sign-out':
-                handleAuthSignOut();
-                break;
-              case 'show-auth-gate': {
-                var gate = document.getElementById('auth-gate');
-                var appWrap = document.getElementById('authenticated-app');
-                if (appWrap) appWrap.classList.add('hidden');
-                if (gate) gate.classList.remove('hidden');
-                break;
-              }
-              case 'toggle-account-password-panel': {
-                if (!currentAuthUser) {
-                  showToast('Sign in first to change your account password.', 'warn');
-                  return;
-                }
-                var panel = document.getElementById('account-change-pw-panel');
-                if (panel) {
-                  panel.classList.toggle('hidden');
-                  setAccountPwStatus('', false);
-                }
-                break;
-              }
-              case 'close-account-password-panel': {
-                var panel2 = document.getElementById('account-change-pw-panel');
-                if (panel2) panel2.classList.add('hidden');
-                break;
-              }
-              case 'send-self-reset-email':
-                handleSendSelfResetEmail();
-                break;
-              case 'switch-tab': {
-                var tab = actionBtn.getAttribute('data-tab');
-                if (tab) setActiveTab(tab);
-                break;
-              }
-              case 'close-passcode-modal':
-                closePasscodeModal(true);
-                break;
-              case 'unlock-passcode':
-                handleSubmitPasscode();
-                break;
-              case 'change-passcode':
-                handleChangePasscode();
-                break;
-              case 'open-backup-modal': {
-                var bm = document.getElementById('backup-modal');
-                if (bm) {
-                  bm.classList.remove('hidden');
-                  bm.classList.add('flex');
-                }
-                break;
-              }
-              case 'close-backup-modal': {
-                var bm2 = document.getElementById('backup-modal');
-                if (bm2) {
-                  bm2.classList.add('hidden');
-                  bm2.classList.remove('flex');
-                }
-                break;
-              }
-              case 'take-control':
-                initiateTakeControl(false);
-                break;
-              case 'override-control':
-                initiateTakeControl(true);
-                break;
-              case 'dismiss-conflict':
-                document.getElementById('control-conflict-banner').classList.add('hidden');
-                break;
-              case 'release-control':
-                releaseControlLease('Control released.');
-                break;
-              case 'select-game-slot': {
-                var slotNum = Number(actionBtn.getAttribute('data-slot'));
-                handleDateOrSlotChange(slotNum);
-                break;
-              }
-              case 'toggle-corrections-picker': {
-                var sel = document.getElementById('corrections-session-select');
-                if (sel) {
-                  sel.focus();
-                  showToast('Pick a posted game from the dropdown and tap Load.');
-                }
-                break;
-              }
-              case 'load-correction-session': {
-                var sel2 = document.getElementById('corrections-session-select');
-                var chosen = sel2 ? sel2.value : '';
-                loadCorrectionSessionById(chosen);
-                break;
-              }
-              case 'add-player-to-draft': {
-                if (!hasControlNow()) {
-                  showToast('Click "Take Control" first.', 'warn');
-                  return;
-                }
-                var sel3 = document.getElementById('add-player-select');
-                var chosenId = sel3 ? sel3.value : '';
-                if (!chosenId) {
-                  showToast('Select an available player first.', 'warn');
-                  return;
-                }
-                if (draftEntries.some(function (e) { return e.playerId === chosenId; })) {
-                  showToast('Player already seated.', 'error');
-                  return;
-                }
-                draftEntries.push({ playerId: chosenId, b1: true, b2: false, b3: false, place: null });
-                renderEntryView();
-                break;
-              }
-              case 'load-saved-session': {
-                var dVal = document.getElementById('entry-date').value || getDefaultDate();
-                if (loadSessionIntoDraft(dVal, currentGameSlot)) {
-                  renderEntryView();
-                  showToast('Reloaded saved session.');
-                }
-                break;
-              }
-              case 'remove-draft-row': {
-                if (!hasControlNow()) {
-                  showToast('Click "Take Control" first.', 'warn');
-                  return;
-                }
-                var idx = Number(actionBtn.getAttribute('data-index'));
-                if (!Number.isNaN(idx) && draftEntries[idx]) {
-                  draftEntries.splice(idx, 1);
-                  renderEntryView();
-                }
-                break;
-              }
-              case 'cycle-buyin': {
-                if (!hasControlNow()) {
-                  showToast('Click "Take Control" first.', 'warn');
-                  return;
-                }
-                var idx2 = Number(actionBtn.getAttribute('data-index'));
-                if (!Number.isNaN(idx2) && draftEntries[idx2]) {
-                  var curLvl = getBuyInLevel(draftEntries[idx2]);
-                  var nextLvl = curLvl >= 3 ? 1 : curLvl + 1;
-                  setBuyInLevel(draftEntries[idx2], nextLvl);
-                  renderEntryView();
-                }
-                break;
-              }
-              case 'clear-draft':
-                if (!hasControlNow()) {
-                  showToast('Click "Take Control" first.', 'warn');
-                  return;
-                }
-                draftEntries = [];
-                renderEntryView();
-                showToast('Table cleared.', 'warn');
-                break;
-              case 'finalize-game':
-                handleFinalizeGame();
-                break;
-              case 'export-csv':
-                handleExportCSV();
-                break;
-              case 'export-json':
-                handleExportJSON();
-                break;
-              case 'reset-sample-data':
-                handleResetSampleData();
-                break;
-              case 'add-roster-player': {
-                requireUnlockThen(function () {
-                  var inp = document.getElementById('new-roster-player-input');
-                  var name = (inp ? inp.value : '').trim();
-                  if (!name) {
-                    showToast('Enter a player name.', 'warn');
-                    return;
-                  }
-                  if (roster.some(function (p) { return p.name.toLowerCase() === name.toLowerCase(); })) {
-                    showToast('Player already exists.', 'warn');
-                    return;
-                  }
-                  roster.push({
-                    id: 'plr_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5),
-                    name: name,
-                    hidden: false,
-                  });
-                  persistRoster();
-                  if (inp) inp.value = '';
-                  renderRosterView();
-                  renderEntryView();
-                  showToast('Added ' + name + '.');
-                });
-                break;
-              }
-              case 'start-rename-player': {
-                var pid = actionBtn.getAttribute('data-player-id');
-                requireUnlockThen(function () {
-                  editingRosterId = pid;
-                  confirmDeleteStatsId = null;
-                  confirmDeleteUserId = null;
-                  renderRosterView();
-                  var renameInp = document.getElementById('roster-rename-input');
-                  if (renameInp) {
-                    renameInp.focus();
-                    renameInp.select();
-                  }
-                });
-                break;
-              }
-              case 'save-roster-rename': {
-                var pid2 = actionBtn.getAttribute('data-player-id');
-                var renameInp2 = document.getElementById('roster-rename-input');
-                var nextName = (renameInp2 ? renameInp2.value : '').trim();
-                if (!nextName) {
-                  showToast('Name cannot be empty.', 'error');
-                  return;
-                }
-                if (roster.some(function (p) { return p.id !== pid2 && p.name.toLowerCase() === nextName.toLowerCase(); })) {
-                  showToast('Another player already has that name.', 'warn');
-                  return;
-                }
-                var target = getPlayerById(pid2);
-                if (target) {
-                  target.name = nextName;
-                  persistRoster();
-                  editingRosterId = null;
-                  renderRosterView();
-                  renderEntryView();
-                  renderHistoryAndStandings();
-                  showToast('Renamed to ' + nextName + '.');
-                }
-                break;
-              }
-              case 'cancel-roster-edit':
-                editingRosterId = null;
-                confirmDeleteStatsId = null;
-                confirmDeleteUserId = null;
-                renderRosterView();
-                break;
-              case 'toggle-hide-player': {
-                var pid3 = actionBtn.getAttribute('data-player-id');
-                requireUnlockThen(function () {
-                  var target2 = getPlayerById(pid3);
-                  if (!target2) return;
-                  target2.hidden = !target2.hidden;
-                  confirmDeleteStatsId = null;
-                  confirmDeleteUserId = null;
-                  persistRoster();
-                  renderRosterView();
-                  renderEntryView();
-                  renderHistoryAndStandings();
-                  showToast(target2.hidden ? 'Hid ' + target2.name + '.' : 'Unhid ' + target2.name + '.');
-                });
-                break;
-              }
-              case 'request-delete-stats': {
-                var pid4 = actionBtn.getAttribute('data-player-id');
-                requireUnlockThen(function () {
-                  confirmDeleteStatsId = pid4;
-                  confirmDeleteUserId = null;
-                  renderRosterView();
-                });
-                break;
-              }
-              case 'confirm-delete-stats': {
-                var pid5 = actionBtn.getAttribute('data-player-id');
-                var target3 = getPlayerById(pid5);
-                if (!target3 || !target3.hidden) {
-                  showToast('Hide player first before deleting stats.', 'warn');
-                  return;
-                }
-                sessions = sessions
-                  .map(function (s) {
-                    return Object.assign({}, s, {
-                      entries: (s.entries || []).filter(function (e) { return e.playerId !== pid5; }),
-                    });
-                  })
-                  .filter(function (s) { return s.entries.length > 0; });
-                draftEntries = draftEntries.filter(function (e) { return e.playerId !== pid5; });
-                confirmDeleteStatsId = null;
-                persistSessions();
-                renderRosterView();
-                renderEntryView();
-                renderHistoryAndStandings();
-                showToast('Deleted stats for ' + target3.name + '.');
-                break;
-              }
-              case 'request-delete-user': {
-                var pid6 = actionBtn.getAttribute('data-player-id');
-                requireUnlockThen(function () {
-                  confirmDeleteUserId = pid6;
-                  confirmDeleteStatsId = null;
-                  renderRosterView();
-                });
-                break;
-              }
-              case 'confirm-delete-user': {
-                var pid7 = actionBtn.getAttribute('data-player-id');
-                var target4 = getPlayerById(pid7);
-                if (!target4) return;
-                if (countPlayerStats(pid7) > 0) {
-                  showToast('Delete player stats before deleting user.', 'warn');
-                  return;
-                }
-                roster = roster.filter(function (p) { return p.id !== pid7; });
-                draftEntries = draftEntries.filter(function (e) { return e.playerId !== pid7; });
-                confirmDeleteUserId = null;
-                persistRoster();
-                renderRosterView();
-                renderEntryView();
-                renderHistoryAndStandings();
-                showToast('Deleted user ' + target4.name + '.');
-                break;
-              }
-            }
-          } catch (err) {
-            console.error('Click handler error:', err);
-          }
-        });
-
-        document.addEventListener('change', function (event) {
-          try {
-            var el = event.target;
-            if (!el) return;
-
-            if (el.id === 'entry-date') {
-              handleDateOrSlotChange(null);
-            } else if (el.id === 'history-year-select') {
-              renderHistoryAndStandings();
-            } else if (el.id === 'corrections-session-select' && el.value) {
-              loadCorrectionSessionById(el.value);
-            } else if (el.getAttribute('data-action') === 'change-place') {
-              if (!hasControlNow()) {
-                showToast('Click "Take Control" first.', 'warn');
-                renderEntryView();
-                return;
-              }
-              var idx = Number(el.getAttribute('data-index'));
-              var val = el.value === '' ? null : Number(el.value);
-              if (!Number.isNaN(idx) && draftEntries[idx]) {
-                if (val !== null) {
-                  draftEntries.forEach(function (entry, i) {
-                    if (i !== idx && entry.place === val) {
-                      entry.place = null;
-                    }
-                  });
-                }
-                draftEntries[idx].place = val;
-                renderEntryView();
-              }
-            }
-          } catch (err) {
-            console.error('Change handler error:', err);
-          }
-        });
-
-        document.addEventListener('keydown', function (event) {
-          try {
-            if (event.key === 'Enter') {
-              if (document.activeElement && document.activeElement.id === 'passcode-input') {
-                event.preventDefault();
-                handleSubmitPasscode();
-              } else if (document.activeElement && document.activeElement.id === 'roster-rename-input') {
-                event.preventDefault();
-                var saveBtn = document.querySelector('[data-action="save-roster-rename"]');
-                if (saveBtn) saveBtn.click();
-              }
-            } else if (event.key === 'Escape') {
-              closePasscodeModal(true);
-              var bm = document.getElementById('backup-modal');
-              if (bm && !bm.classList.contains('hidden')) {
-                bm.classList.add('hidden');
-                bm.classList.remove('flex');
-              }
-              var pwPanel = document.getElementById('account-change-pw-panel');
-              if (pwPanel && !pwPanel.classList.contains('hidden')) {
-                pwPanel.classList.add('hidden');
-              }
-            }
-          } catch (err) {
-            console.error('Keydown handler error:', err);
-          }
-        });
-      }
-
-      function initApp() {
-        try {
-          sessionId = getSessionId();
-          try {
-            if (typeof window !== 'undefined' && window.sessionStorage) {
-              isPasscodeUnlocked = window.sessionStorage.getItem(STORAGE_KEYS.UNLOCKED) === '1';
-            }
-          } catch (err) {
-            isPasscodeUnlocked = false;
-          }
-
-          loadLocalCacheData();
-
-          var dateInput = document.getElementById('entry-date');
-          var initialDate = getDefaultDate();
-          if (dateInput) {
-            dateInput.value = initialDate;
-          }
-
-          currentGameSlot = 1;
-          if (!loadSessionIntoDraft(initialDate, 1)) {
-            draftEntries = createStarterDraft();
-          }
-
-          bindEvents();
-          startTimerLoop();
-          setActiveTab('entry');
-          renderHistoryAndStandings();
-          renderRosterView();
-          updateControlUI();
-
-          initFirebaseAndAuth();
-        } catch (err) {
-          console.error('Initialization error:', err);
-          try {
-            bindEvents();
-            setActiveTab('entry');
-          } catch (e) {}
-        }
-      }
-
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initApp);
+    });
+
+    onAuthStateChanged(auth, (user) => {
+      state.user = user;
+      if (user) {
+        $("auth-gate").classList.add("hidden");
+        $("app-shell").classList.remove("hidden");
+        $("signed-in-email-label").textContent = user.email || "";
+        attachRealtimeListeners();
+        renderAll();
       } else {
-        initApp();
+        $("app-shell").classList.add("hidden");
+        $("auth-gate").classList.remove("hidden");
       }
-    })();
+    });
+
+    // --- FIREBASE REALTIME LISTENERS ---
+    let listenersAttached = false;
+    function attachRealtimeListeners() {
+      if (listenersAttached) return;
+      listenersAttached = true;
+
+      onValue(ref(db, ".info/connected"), (snap) => {
+        const el = $("fb-sync-status");
+        if (snap.val() === true) {
+          el.textContent = "Live";
+          el.className = "font-bold text-emerald-400 shrink-0";
+        } else {
+          el.textContent = "Connecting";
+          el.className = "font-bold text-amber-300 shrink-0";
+        }
+      });
+
+      onValue(ref(db, `${ROOT_PATH}/roster`), (snap) => {
+        state.roster = snap.val() || {};
+        renderRoster();
+        renderEntry();
+        renderStats();
+      });
+
+      onValue(ref(db, `${ROOT_PATH}/sessions`), (snap) => {
+        state.sessions = snap.val() || {};
+        populateCorrectionsDropdown();
+        if (!hasActiveLease()) {
+          loadSessionIntoEditor();
+        }
+        renderStats();
+      });
+
+      onValue(ref(db, `${ROOT_PATH}/lease`), (snap) => {
+        state.lease = snap.val() || null;
+        renderLeaseUI();
+        renderEntry();
+      });
+
+      onValue(ref(db, `${ROOT_PATH}/passcode`), (snap) => {
+        if (snap.val()) state.passcode = String(snap.val());
+      });
+    }
+
+    // --- LEASE / TAKE CONTROL ---
+    function openTakeControlModal(mode = "unlock") {
+      state.passcodeModalMode = mode;
+      $("passcode-modal-error").classList.add("hidden");
+      $("passcode-modal-input").value = "";
+      if (mode === "change") {
+        $("passcode-modal-desc").textContent = "Enter a new numeric club passcode:";
+        $("passcode-modal-change-mode").classList.add("hidden");
+      } else {
+        $("passcode-modal-desc").textContent = isLockedByOther()
+          ? `Currently held by ${state.lease?.holderName || state.lease?.holderEmail}. Enter passcode to override:`
+          : "Enter club scorekeeper passcode to take control (5-min lease):";
+        $("passcode-modal-change-mode").classList.remove("hidden");
+      }
+      $("passcode-modal").classList.remove("hidden");
+      setTimeout(() => $("passcode-modal-input").focus(), 50);
+    }
+
+    $("passcode-modal-change-mode").addEventListener("click", () => {
+      openTakeControlModal("change");
+    });
+
+    $("passcode-modal-confirm").addEventListener("click", async () => {
+      const val = $("passcode-modal-input").value.trim();
+      if (!val) return;
+
+      if (state.passcodeModalMode === "change") {
+        if (!hasActiveLease()) {
+          $("passcode-modal-error").textContent = "Take Control first before changing the passcode.";
+          $("passcode-modal-error").classList.remove("hidden");
+          return;
+        }
+        await set(ref(db, `${ROOT_PATH}/passcode`), val);
+        $("passcode-modal").classList.add("hidden");
+        return;
+      }
+
+      if (val !== state.passcode) {
+        $("passcode-modal-error").textContent = "Incorrect passcode.";
+        $("passcode-modal-error").classList.remove("hidden");
+        return;
+      }
+
+      const now = Date.now();
+      const holderName = getUserDisplayIdentity(state.user.email);
+      await set(ref(db, `${ROOT_PATH}/lease`), {
+        holderEmail: state.user.email,
+        holderName,
+        expiresAt: now + LEASE_DURATION_MS,
+        updatedAt: now
+      });
+      $("passcode-modal").classList.add("hidden");
+    });
+
+    async function renewOrTakeControl() {
+      if (hasActiveLease()) {
+        // Renew lease for another 5 minutes on click
+        const now = Date.now();
+        await update(ref(db, `${ROOT_PATH}/lease`), {
+          holderName: getUserDisplayIdentity(state.user.email),
+          expiresAt: now + LEASE_DURATION_MS,
+          updatedAt: now
+        });
+      } else {
+        openTakeControlModal("unlock");
+      }
+    }
+
+    async function releaseControl() {
+      if (!hasActiveLease()) return;
+      await remove(ref(db, `${ROOT_PATH}/lease`));
+    }
+
+    function renderLeaseUI() {
+      const headerLink = $("header-take-control-link");
+      const dot = $("control-status-dot");
+      const title = $("control-status-title");
+      const sub = $("control-status-sub");
+      const btnTake = $("btn-take-control");
+      const btnRelease = $("btn-release-control");
+
+      if (hasActiveLease()) {
+        const remaining = Number(state.lease.expiresAt) - Date.now();
+        const timeStr = formatMMSS(remaining);
+        const identity = getUserDisplayIdentity(state.user.email);
+
+        // Header inline link: red countdown when unlocked
+        headerLink.textContent = timeStr;
+        headerLink.className = "font-extrabold text-rose-400 underline hover:text-rose-300 shrink-0";
+        headerLink.title = "Active lease time left (tap to extend to 5:00)";
+
+        dot.className = "h-2 w-2 rounded-full bg-emerald-400 shrink-0";
+        title.textContent = `Unlocked • ${identity} (${timeStr})`;
+        sub.textContent = "You have scorekeeper control (5-min lease)";
+        btnTake.textContent = "Extend 5m";
+        btnTake.className = "rounded-lg bg-slate-800 border border-emerald-500/40 px-2.5 py-1.5 text-xs font-bold text-emerald-300 hover:bg-slate-700";
+        btnRelease.classList.remove("hidden");
+      } else {
+        // Header inline link: yellow "Take Control" when locked
+        headerLink.textContent = "Take Control";
+        headerLink.className = "font-bold text-amber-300 underline hover:text-amber-200 shrink-0";
+        headerLink.title = "Tap to unlock scorekeeping";
+
+        btnRelease.classList.add("hidden");
+        btnTake.textContent = "Take Control";
+        btnTake.className = "rounded-lg bg-amber-500 px-2.5 py-1.5 text-xs font-extrabold text-slate-950 shadow hover:bg-amber-400";
+
+        if (isLockedByOther()) {
+          const holder = state.lease?.holderName || state.lease?.holderEmail || "Another player";
+          dot.className = "h-2 w-2 rounded-full bg-rose-400 shrink-0";
+          title.textContent = `Locked by ${holder}`;
+          sub.textContent = "6-min active edit window in progress";
+        } else {
+          dot.className = "h-2 w-2 rounded-full bg-amber-400 shrink-0";
+          title.textContent = "View Only (Locked)";
+          sub.textContent = "Tap Take Control to enter or edit scores";
+        }
+      }
+    }
+
+    setInterval(() => {
+      if (state.user) {
+        renderLeaseUI();
+      }
+    }, 1000);
+
+    // --- DATA ENTRY LOGIC ---
+    function getSessionKey() {
+      return `${state.selectedDate}_g${state.selectedGame}`;
+    }
+
+    function loadSessionIntoEditor() {
+      const key = getSessionKey();
+      const existing = state.sessions[key];
+      if (existing && Array.isArray(existing.players)) {
+        state.seated = existing.players.map((p) => ({
+          playerId: p.playerId,
+          name: (p.name || "").slice(0, 20),
+          buyins: Number(p.buyins) || 1,
+          place: Number(p.place) || 0
+        }));
+      } else {
+        state.seated = [];
+      }
+      renderEntry();
+    }
+
+    function populateCorrectionsDropdown() {
+      const sel = $("corrections-session-select");
+      const currentVal = sel.value;
+      const keys = Object.keys(state.sessions).sort().reverse();
+      sel.innerHTML = `<option value="">-- Select Past Game --</option>` +
+        keys.map((k) => {
+          const s = state.sessions[k];
+          return `<option value="${k}">${s.date} • Game ${s.game} ($${s.pot || 0})</option>`;
+        }).join("");
+      if (keys.includes(currentVal)) sel.value = currentVal;
+    }
+
+    function renderEntry() {
+      const canEdit = hasActiveLease();
+      $("session-date-input").value = state.selectedDate;
+      $("session-date-input").disabled = !canEdit;
+
+      document.querySelectorAll(".game-select-btn").forEach((btn) => {
+        const g = Number(btn.dataset.game);
+        btn.className = g === state.selectedGame
+          ? "game-select-btn rounded-md py-1 text-xs font-extrabold bg-amber-500 text-slate-950"
+          : "game-select-btn rounded-md py-1 text-xs font-extrabold text-slate-400 hover:text-white";
+      });
+
+      // Roster seat chips
+      const activePlayers = Object.entries(state.roster)
+        .filter(([, p]) => p.active !== false)
+        .sort((a, b) => (a[1].name || "").localeCompare(b[1].name || ""));
+
+      const seatedIds = new Set(state.seated.map((s) => s.playerId));
+      $("roster-seated-count").textContent = `${state.seated.length} Seated`;
+
+      $("roster-seat-chips").innerHTML = activePlayers.map(([id, p]) => {
+        const isSeated = seatedIds.has(id);
+        return `
+          <button type="button" data-seat-toggle="${id}" ${!canEdit ? "disabled" : ""}
+            class="rounded-full px-2.5 py-1 text-[11px] font-bold border transition ${
+              isSeated
+                ? "border-amber-400 bg-amber-500/20 text-amber-200"
+                : "border-slate-700 bg-slate-950 text-slate-300 hover:border-slate-500"
+            } disabled:opacity-50">
+            ${isSeated ? "✓ " : "+ "}${(p.name || "").slice(0, 20)}
+          </button>
+        `;
+      }).join("");
+
+      // Seated player rows (20-char Player Name + Buy-ins spinner + Place + Remove)
+      const listEl = $("seated-players-list");
+      const emptyEl = $("no-seated-msg");
+
+      if (state.seated.length === 0) {
+        listEl.innerHTML = "";
+        emptyEl.classList.remove("hidden");
+      } else {
+        emptyEl.classList.add("hidden");
+        listEl.innerHTML = state.seated.map((p, idx) => {
+          const lvl = BUYIN_LEVELS.find((b) => b.count === p.buyins) || BUYIN_LEVELS[0];
+          const displayName = (p.name || "").slice(0, 20);
+          return `
+            <div class="flex items-center gap-1.5 py-1.5 px-1 min-w-0">
+              <div class="w-[148px] shrink-0 truncate text-xs font-bold text-slate-100" title="${displayName}">
+                ${displayName}
+              </div>
+
+              <button type="button" data-cycle-buyin="${idx}" ${!canEdit ? "disabled" : ""}
+                class="w-[54px] shrink-0 rounded-md border border-slate-700 bg-slate-950 py-1 text-center text-xs font-extrabold text-emerald-300 hover:border-amber-400 disabled:opacity-50"
+                title="Tap to cycle buy-in ($10 / $20 / $35)">
+                ${lvl.label}
+              </button>
+
+              <select data-select-place="${idx}" ${!canEdit ? "disabled" : ""}
+                class="w-[62px] shrink-0 rounded-md border border-slate-700 bg-slate-950 px-1 py-1 text-center text-xs font-bold text-amber-300 focus:border-amber-400 focus:outline-none disabled:opacity-50">
+                <option value="0" ${p.place === 0 ? "selected" : ""}>--</option>
+                <option value="1" ${p.place === 1 ? "selected" : ""}>1st</option>
+                <option value="2" ${p.place === 2 ? "selected" : ""}>2nd</option>
+                <option value="3" ${p.place === 3 ? "selected" : ""}>3rd</option>
+                <option value="4" ${p.place === 4 ? "selected" : ""}>4th</option>
+              </select>
+
+              <button type="button" data-remove-seated="${idx}" ${!canEdit ? "disabled" : ""}
+                class="w-[24px] shrink-0 rounded-md py-1 text-center text-xs font-bold text-rose-400 hover:bg-rose-950/60 disabled:opacity-40"
+                title="Remove player">
+                ✕
+              </button>
+            </div>
+          `;
+        }).join("");
+      }
+
+      // Live Payout & Points Preview
+      const { pot, fourPaid, payouts, points } = computePayoutsAndPoints(state.seated);
+      $("live-pot-total").textContent = `$${pot}`;
+      $("payout-tier-badge").textContent = fourPaid ? "8-4-2-1" : "4-2-1";
+
+      const placeLabels = ["1st", "2nd", "3rd", "4th"];
+      $("payout-preview-grid").innerHTML = [1, 2, 3, 4].map((pl) => {
+        const is4thInactive = pl === 4 && !fourPaid;
+        return `
+          <div class="rounded-lg border ${is4thInactive ? "border-slate-800/60 bg-slate-950/40 opacity-50" : "border-slate-800 bg-slate-950"} p-1.5">
+            <div class="text-[10px] font-bold text-slate-400">${placeLabels[pl - 1]}</div>
+            <div class="text-xs font-extrabold text-emerald-400">$${payouts[pl]}</div>
+            <div class="text-[10px] font-bold text-amber-300">${points[pl]} pts</div>
+          </div>
+        `;
+      }).join("");
+
+      $("btn-save-game").disabled = !canEdit || state.seated.length === 0;
+      const existingSession = Boolean(state.sessions[getSessionKey()]);
+      if (canEdit && existingSession) {
+        $("btn-delete-game").classList.remove("hidden");
+      } else {
+        $("btn-delete-game").classList.add("hidden");
+      }
+    }
+
+    // --- ROSTER MANAGEMENT (WITH UNIQUE EMAIL ASSOCIATION) ---
+    $("add-roster-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      $("roster-form-error").classList.add("hidden");
+
+      if (!hasActiveLease()) {
+        $("roster-form-error").textContent = "Tap Take Control first to edit the roster.";
+        $("roster-form-error").classList.remove("hidden");
+        return;
+      }
+
+      const name = $("new-player-name").value.trim().slice(0, 20);
+      const email = normalizeEmail($("new-player-email").value);
+
+      if (!name) return;
+
+      // Enforce one email address associated with at most one player
+      if (email) {
+        const duplicate = Object.values(state.roster).find(
+          (p) => normalizeEmail(p.email) === email
+        );
+        if (duplicate) {
+          $("roster-form-error").textContent = `Email is already assigned to ${duplicate.name}.`;
+          $("roster-form-error").classList.remove("hidden");
+          return;
+        }
+      }
+
+      const id = `plr_${Date.now()}`;
+      await set(ref(db, `${ROOT_PATH}/roster/${id}`), {
+        name,
+        email: email || "",
+        active: true
+      });
+
+      $("new-player-name").value = "";
+      $("new-player-email").value = "";
+    });
+
+    function renderRoster() {
+      const canEdit = hasActiveLease();
+      const entries = Object.entries(state.roster).sort((a, b) =>
+        (a[1].name || "").localeCompare(b[1].name || "")
+      );
+
+      $("roster-list-container").innerHTML = entries.map(([id, p]) => {
+        const isActive = p.active !== false;
+        const isPendingDel = state.pendingDeletePlayerId === id;
+        return `
+          <div class="py-2 flex flex-col gap-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <span class="text-xs font-bold ${isActive ? "text-white" : "text-slate-500 line-through"}">
+                  ${(p.name || "").slice(0, 20)}
+                </span>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" data-toggle-roster-active="${id}" ${!canEdit ? "disabled" : ""}
+                  class="rounded border border-slate-700 bg-slate-950 px-2 py-0.5 text-[10px] font-bold ${isActive ? "text-emerald-400" : "text-slate-400"} disabled:opacity-40">
+                  ${isActive ? "Active" : "Hidden"}
+                </button>
+                <button type="button" data-delete-roster="${id}" ${!canEdit ? "disabled" : ""}
+                  class="rounded border border-rose-500/40 bg-rose-950/40 px-2 py-0.5 text-[10px] font-bold text-rose-300 disabled:opacity-40">
+                  ${isPendingDel ? "Confirm?" : "Del"}
+                </button>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <input type="email" value="${p.email || ""}" placeholder="Assign login email..."
+                data-roster-email-input="${id}" ${!canEdit ? "disabled" : ""}
+                class="flex-1 min-w-0 rounded border border-slate-800 bg-slate-950 px-2 py-1 text-[11px] text-slate-300 focus:border-amber-400 focus:outline-none disabled:opacity-60" />
+              <button type="button" data-save-roster-email="${id}" ${!canEdit ? "disabled" : ""}
+                class="rounded bg-slate-800 px-2 py-1 text-[10px] font-bold text-amber-300 hover:bg-slate-700 disabled:opacity-40">
+                Save Email
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // --- STATS & STANDINGS ---
+    function renderStats() {
+      const period = $("stats-period-select").value;
+      const currentYear = String(new Date().getFullYear());
+      const agg = {};
+
+      const sortedKeys = Object.keys(state.sessions).sort().reverse();
+      sortedKeys.forEach((k) => {
+        const s = state.sessions[k];
+        if (!s || !Array.isArray(s.players)) return;
+        if (period === "current-year" && !String(s.date || "").startsWith(currentYear)) return;
+
+        const { payouts, points } = computePayoutsAndPoints(s.players);
+        s.players.forEach((p) => {
+          const pid = p.playerId || p.name;
+          if (!agg[pid]) {
+            agg[pid] = {
+              name: (state.roster[pid]?.name || p.name || "Unknown").slice(0, 20),
+              pts: 0,
+              gp: 0,
+              buyinDollars: 0,
+              winnings: 0
+            };
+          }
+          const lvl = BUYIN_LEVELS.find((b) => b.count === Number(p.buyins)) || BUYIN_LEVELS[0];
+          const pl = Number(p.place) || 0;
+          agg[pid].gp += 1;
+          agg[pid].buyinDollars += lvl.cost;
+          if (pl >= 1 && pl <= 4) {
+            agg[pid].pts += points[pl] || 0;
+            agg[pid].winnings += payouts[pl] || 0;
+          }
+        });
+      });
+
+      const rows = Object.values(agg).sort((a, b) => {
+        const avgA = a.gp ? a.pts / a.gp : 0;
+        const avgB = b.gp ? b.pts / b.gp : 0;
+        if (b.pts !== a.pts) return b.pts - a.pts;
+        if (Math.abs(avgB - avgA) > 1e-6) return avgB - avgA;
+        // Tie-breaker: fewer total buy-in dollars ranks higher
+        return a.buyinDollars - b.buyinDollars;
+      });
+
+      $("standings-tbody").innerHTML = rows.length
+        ? rows.map((r, i) => {
+            const avg = r.gp ? (r.pts / r.gp).toFixed(2) : "0.00";
+            const net = r.winnings - r.buyinDollars;
+            return `
+              <tr>
+                <td class="py-1.5 pr-1 font-bold text-slate-400">${i + 1}</td>
+                <td class="py-1.5 px-1 font-bold text-slate-100">${r.name}</td>
+                <td class="py-1.5 px-1 text-right font-extrabold text-amber-300">${r.pts}</td>
+                <td class="py-1.5 px-1 text-right text-slate-300">${avg}</td>
+                <td class="py-1.5 px-1 text-right text-slate-400">${r.gp}</td>
+                <td class="py-1.5 px-1 text-right text-slate-400">$${r.buyinDollars}</td>
+                <td class="py-1.5 pl-1 text-right font-bold ${net >= 0 ? "text-emerald-400" : "text-rose-400"}">
+                  ${net >= 0 ? `+$${net}` : `-$${Math.abs(net)}`}
+                </td>
+              </tr>
+            `;
+          }).join("")
+        : `<tr><td colspan="7" class="py-4 text-center text-slate-500">No games recorded for this period.</td></tr>`;
+
+      // Recent games feed
+      $("recent-games-list").innerHTML = sortedKeys.slice(0, 10).map((k) => {
+        const s = state.sessions[k];
+        const winners = (s.players || [])
+          .filter((p) => p.place >= 1 && p.place <= 4)
+          .sort((a, b) => a.place - b.place)
+          .map((p) => `${p.place}. ${p.name}`)
+          .join(" • ");
+        return `
+          <div class="rounded-lg border border-slate-800 bg-slate-950 p-2 text-[11px]">
+            <div class="flex items-center justify-between font-bold text-slate-200">
+              <span>${s.date} — Game ${s.game}</span>
+              <span class="text-emerald-400">Pot $${s.pot || 0}</span>
+            </div>
+            <div class="mt-0.5 text-slate-400">${winners || "No places assigned"}</div>
+            ${s.updatedBy ? `<div class="mt-0.5 text-[10px] text-slate-500">Recorded by ${s.updatedBy}</div>` : ""}
+          </div>
+        `;
+      }).join("");
+    }
+
+    // --- GLOBAL EVENT DELEGATION ---
+    document.addEventListener("click", async (e) => {
+      const actionBtn = e.target.closest("[data-action]");
+      if (actionBtn) {
+        const act = actionBtn.dataset.action;
+        if (act === "auth-sign-out") await signOut(auth);
+        if (act === "toggle-account-password-panel") $("account-password-panel").classList.toggle("hidden");
+        if (act === "save-account-password") {
+          const pw = $("new-account-password").value;
+          const msg = $("account-password-msg");
+          msg.classList.remove("hidden");
+          try {
+            await updatePassword(auth.currentUser, pw);
+            msg.textContent = "Password updated!";
+            msg.className = "mt-1 text-[11px] text-emerald-400";
+            $("new-account-password").value = "";
+          } catch (err) {
+            msg.textContent = err.message;
+            msg.className = "mt-1 text-[11px] text-rose-400";
+          }
+        }
+        if (act === "take-control") await renewOrTakeControl();
+        if (act === "release-control") await releaseControl();
+        if (act === "open-passcode-modal") openTakeControlModal("unlock");
+        if (act === "open-export-modal") $("export-modal").classList.remove("hidden");
+        if (act === "close-modals") {
+          $("passcode-modal").classList.add("hidden");
+          $("export-modal").classList.add("hidden");
+        }
+        if (act === "save-game") {
+          if (!hasActiveLease()) return;
+          const { pot } = computePayoutsAndPoints(state.seated);
+          const editorName = getUserDisplayIdentity(state.user.email);
+          const key = getSessionKey();
+          await set(ref(db, `${ROOT_PATH}/sessions/${key}`), {
+            date: state.selectedDate,
+            game: state.selectedGame,
+            pot,
+            players: state.seated,
+            updatedBy: editorName,
+            updatedByEmail: state.user.email,
+            updatedAt: Date.now()
+          });
+          await renewOrTakeControl();
+          const msg = $("save-status-msg");
+          msg.textContent = `Saved ${state.selectedDate} Game ${state.selectedGame} (${editorName})`;
+          msg.classList.remove("hidden");
+          setTimeout(() => msg.classList.add("hidden"), 3000);
+        }
+        if (act === "delete-game") {
+          if (!hasActiveLease()) return;
+          await remove(ref(db, `${ROOT_PATH}/sessions/${getSessionKey()}`));
+          state.seated = [];
+          renderEntry();
+        }
+        if (act === "export-json") {
+          const blob = new Blob([JSON.stringify({ roster: state.roster, sessions: state.sessions }, null, 2)], { type: "application/json" });
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = `apc-backup-${new Date().toISOString().slice(0, 10)}.json`;
+          a.click();
+        }
+        if (act === "export-csv") {
+          const lines = ["Date,Game,Pot,Player,BuyIns,Place,Payout,Points"];
+          Object.values(state.sessions).forEach((s) => {
+            const { payouts, points } = computePayoutsAndPoints(s.players || []);
+            (s.players || []).forEach((p) => {
+              const pl = Number(p.place) || 0;
+              lines.push(`"${s.date}",${s.game},${s.pot || 0},"${p.name}",${p.buyins},${pl},${payouts[pl] || 0},${points[pl] || 0}`);
+            });
+          });
+          const blob = new Blob([lines.join("\n")], { type: "text/csv" });
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = `apc-standings-${new Date().toISOString().slice(0, 10)}.csv`;
+          a.click();
+        }
+        return;
+      }
+
+      // Tabs
+      const tabBtn = e.target.closest("[data-tab]");
+      if (tabBtn) {
+        state.activeTab = tabBtn.dataset.tab;
+        document.querySelectorAll(".tab-btn").forEach((b) => {
+          b.className = b.dataset.tab === state.activeTab
+            ? "tab-btn rounded-md py-1.5 text-xs font-bold transition bg-amber-500 text-slate-950"
+            : "tab-btn rounded-md py-1.5 text-xs font-bold transition text-slate-400 hover:text-white";
+        });
+        ["entry", "stats", "roster"].forEach((t) => {
+          $(`tab-${t}`).classList.toggle("hidden", t !== state.activeTab);
+        });
+        return;
+      }
+
+      // Game 1 / Game 2 toggle
+      const gameBtn = e.target.closest("[data-game]");
+      if (gameBtn) {
+        state.selectedGame = Number(gameBtn.dataset.game);
+        loadSessionIntoEditor();
+        return;
+      }
+
+      // Seat / Unseat player chip
+      const seatToggle = e.target.closest("[data-seat-toggle]");
+      if (seatToggle && hasActiveLease()) {
+        const pid = seatToggle.dataset.seatToggle;
+        const idx = state.seated.findIndex((s) => s.playerId === pid);
+        if (idx >= 0) {
+          state.seated.splice(idx, 1);
+        } else {
+          const p = state.roster[pid];
+          state.seated.push({
+            playerId: pid,
+            name: (p?.name || "").slice(0, 20),
+            buyins: 1,
+            place: 0
+          });
+        }
+        renderEntry();
+        return;
+      }
+
+      // Cycle Buy-in ($10 -> $20 -> $35 -> $10)
+      const cycleBtn = e.target.closest("[data-cycle-buyin]");
+      if (cycleBtn && hasActiveLease()) {
+        const idx = Number(cycleBtn.dataset.cycleBuyin);
+        const item = state.seated[idx];
+        if (item) {
+          item.buyins = item.buyins >= 3 ? 1 : item.buyins + 1;
+          renderEntry();
+        }
+        return;
+      }
+
+      // Remove seated row
+      const remBtn = e.target.closest("[data-remove-seated]");
+      if (remBtn && hasActiveLease()) {
+        const idx = Number(remBtn.dataset.removeSeated);
+        state.seated.splice(idx, 1);
+        renderEntry();
+        return;
+      }
+
+      // Roster active toggle
+      const activeToggle = e.target.closest("[data-toggle-roster-active]");
+      if (activeToggle && hasActiveLease()) {
+        const id = activeToggle.dataset.toggleRosterActive;
+        const curr = state.roster[id]?.active !== false;
+        await update(ref(db, `${ROOT_PATH}/roster/${id}`), { active: !curr });
+        return;
+      }
+
+      // Roster save email (enforce 1 email per player)
+      const saveEmailBtn = e.target.closest("[data-save-roster-email]");
+      if (saveEmailBtn && hasActiveLease()) {
+        const id = saveEmailBtn.dataset.saveRosterEmail;
+        const input = document.querySelector(`[data-roster-email-input="${id}"]`);
+        const newEmail = normalizeEmail(input?.value);
+        if (newEmail) {
+          const dupEntry = Object.entries(state.roster).find(
+            ([otherId, p]) => otherId !== id && normalizeEmail(p.email) === newEmail
+          );
+          if (dupEntry) {
+            alert(`That email is already linked to ${dupEntry[1].name}. Each email can only be linked to one player.`);
+            return;
+          }
+        }
+        await update(ref(db, `${ROOT_PATH}/roster/${id}`), { email: newEmail });
+        return;
+      }
+
+      // Roster 2-step delete
+      const delRosterBtn = e.target.closest("[data-delete-roster]");
+      if (delRosterBtn && hasActiveLease()) {
+        const id = delRosterBtn.dataset.deleteRoster;
+        if (state.pendingDeletePlayerId === id) {
+          await remove(ref(db, `${ROOT_PATH}/roster/${id}`));
+          state.pendingDeletePlayerId = null;
+        } else {
+          state.pendingDeletePlayerId = id;
+          renderRoster();
+        }
+      }
+    });
+
+    document.addEventListener("change", (e) => {
+      if (e.target.id === "session-date-input") {
+        state.selectedDate = e.target.value;
+        loadSessionIntoEditor();
+      }
+      if (e.target.id === "corrections-mode-toggle") {
+        state.correctionsMode = e.target.checked;
+        $("corrections-session-picker-wrap").classList.toggle("hidden", !state.correctionsMode);
+      }
+      if (e.target.id === "corrections-session-select" && e.target.value) {
+        const [d, gPart] = e.target.value.split("_g");
+        state.selectedDate = d;
+        state.selectedGame = Number(gPart) || 1;
+        loadSessionIntoEditor();
+      }
+      if (e.target.id === "stats-period-select") {
+        renderStats();
+      }
+      if (e.target.matches("[data-select-place]") && hasActiveLease()) {
+        const idx = Number(e.target.dataset.selectPlace);
+        const newPlace = Number(e.target.value);
+        // Ensure unique finishing places (1st-4th)
+        if (newPlace > 0) {
+          state.seated.forEach((p, i) => {
+            if (i !== idx && p.place === newPlace) p.place = 0;
+          });
+        }
+        if (state.seated[idx]) {
+          state.seated[idx].place = newPlace;
+        }
+        renderEntry();
+      }
+    });
+
+    function renderAll() {
+      renderLeaseUI();
+      loadSessionIntoEditor();
+      renderRoster();
+      renderStats();
+    }
   </script>
 </body>
 </html>
