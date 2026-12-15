@@ -97,7 +97,7 @@
         </div>
         <div>
           <h1 class="text-lg font-extrabold tracking-tight text-white">Abington Poker Crew</h1>
-          <p class="text-xs text-slate-400">Crew sign-in required for live games &amp; standings</p>
+          <p class="text-xs text-slate-400">Crew sign-in required for live games &amp; stats</p>
         </div>
       </div>
 
@@ -160,10 +160,11 @@
   <div id="authenticated-app" class="hidden">
     <!-- Top Header -->
     <header class="sticky top-0 z-30 border-b border-slate-800/90 bg-slate-950/85 backdrop-blur-md">
-      <div class="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-3 sm:px-6">
+      <!-- Line 1: Viking helmet icon + "Abington Poker Crew" title alone -->
+      <div class="mx-auto flex max-w-6xl items-center justify-center px-3 pt-2.5 pb-1.5 sm:px-6">
         <div class="flex items-center gap-2.5 min-w-0">
-          <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-500 via-emerald-600 to-teal-800 text-white shadow-lg shadow-emerald-950/60">
-            <svg class="h-6 w-6" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-500 via-emerald-600 to-teal-800 text-white shadow-lg shadow-emerald-950/60">
+            <svg class="h-5 w-5" viewBox="0 0 32 32" fill="none" aria-hidden="true">
               <path d="M8 15C3 13 2 7 6 4C6.5 8 8.5 11 11 12Z" fill="#FEF3C7"/>
               <path d="M24 15C29 13 30 7 26 4C25.5 8 23.5 11 21 12Z" fill="#FEF3C7"/>
               <path d="M7 18C7 11 25 11 25 18H7Z" fill="#FBBF24"/>
@@ -173,51 +174,34 @@
               <rect x="10" y="25" width="12" height="3" rx="1.5" fill="#F59E0B"/>
             </svg>
           </div>
-          <div class="truncate">
-            <h1 class="text-base font-extrabold tracking-tight text-white sm:text-lg truncate">Abington Poker Crew</h1>
-            <p class="text-[11px] font-medium text-emerald-400/90 truncate">4-2-1 (&lt;$150) &bull; 8-4-2-1 (&ge;$150)</p>
-          </div>
-        </div>
-
-        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <span
-            id="fb-sync-pill"
-            class="inline-flex items-center gap-1.5 rounded-full border border-amber-500/40 bg-amber-500/15 px-2.5 py-1 text-[11px] font-bold text-amber-300"
-            title="Firebase Realtime Database connection status"
-          >
-            <span id="fb-sync-dot" class="h-2 w-2 rounded-full bg-amber-400 animate-pulse"></span>
-            <span id="fb-sync-text">Connecting...</span>
-          </span>
-          <button
-            type="button"
-            data-action="toggle-account-password-panel"
-            class="inline-flex items-center gap-1 rounded-xl border border-slate-700 bg-slate-800/90 px-2.5 py-2 text-xs font-semibold text-cyan-200 transition hover:bg-slate-700 active:scale-95"
-            title="Change your account password"
-          >
-            <span>Password</span>
-          </button>
-          <button
-            type="button"
-            data-action="open-backup-modal"
-            class="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800/90 px-3 py-2 text-xs font-semibold text-slate-200 transition hover:bg-slate-700 active:scale-95"
-          >
-            <span>Export / Data</span>
-          </button>
-          <button
-            type="button"
-            data-action="auth-sign-out"
-            class="inline-flex items-center rounded-xl border border-rose-500/35 bg-rose-500/10 px-2.5 py-2 text-xs font-semibold text-rose-200 transition hover:bg-rose-500/20 active:scale-95"
-          >
-            <span>Sign Out</span>
-          </button>
+          <h1 class="text-base font-extrabold tracking-tight text-white sm:text-lg truncate">Abington Poker Crew</h1>
         </div>
       </div>
 
-      <!-- Signed-in Account & Change Password Bar -->
+      <!-- Account & Connection Line: "user <email>" (clickable) + color-coded status + "Sign Out" / "Sign in" -->
       <div class="mx-auto max-w-6xl px-3 pb-2 sm:px-6">
-        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
-          <span>Signed in as <strong id="signed-in-email-label" class="text-slate-200"></strong></span>
-          <span class="text-slate-500">Use Password button to update your password anytime</span>
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-medium">
+          <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+            <button
+              type="button"
+              data-action="toggle-account-password-panel"
+              title="Click to change your account password"
+              class="truncate text-slate-300 underline decoration-slate-600 underline-offset-2 hover:text-cyan-300"
+            >
+              user <span id="signed-in-email-label" class="font-semibold"></span>
+            </button>
+            <span class="text-slate-600">&bull;</span>
+            <span id="fb-sync-status" class="font-bold text-amber-300">Connecting</span>
+          </div>
+
+          <button
+            id="header-auth-action-btn"
+            type="button"
+            data-action="auth-sign-out"
+            class="font-bold text-rose-300 underline decoration-rose-500/50 underline-offset-2 hover:text-rose-200"
+          >
+            Sign Out
+          </button>
         </div>
 
         <div id="account-change-pw-panel" class="mt-2 hidden rounded-xl border border-cyan-500/30 bg-slate-900/95 p-3.5 shadow-xl">
@@ -269,6 +253,7 @@
         </div>
       </div>
 
+      <!-- Navigation Tabs -->
       <div class="mx-auto max-w-6xl px-3 pb-2.5 sm:px-6">
         <div class="grid grid-cols-3 gap-1.5 rounded-2xl bg-slate-900 p-1 border border-slate-800" role="tablist">
           <button
@@ -289,7 +274,7 @@
             data-tab="history"
             class="rounded-xl py-2.5 text-xs sm:text-sm font-bold transition-all text-slate-400 hover:text-white"
           >
-            History &amp; Standings
+            Stats
           </button>
           <button
             id="tab-btn-roster"
@@ -308,232 +293,218 @@
     <!-- Main Content Area -->
     <main class="relative z-10 mx-auto max-w-6xl px-3 pt-4 sm:px-6 sm:pt-6">
       <!-- ==================== TAB 1: DATA ENTRY ==================== -->
-      <section id="view-entry" class="space-y-5">
-        <div id="control-lease-card" class="rounded-2xl border border-amber-500/35 bg-slate-900/95 p-4 shadow-xl">
-          <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div class="space-y-1">
-              <div class="flex flex-wrap items-center gap-2">
-                <span id="control-status-badge" class="inline-flex items-center rounded-full border border-amber-500/40 bg-amber-500/15 px-2.5 py-0.5 text-xs font-bold text-amber-300">
-                  Control Available
-                </span>
-                <span id="control-timer-readout" class="text-xs font-semibold text-cyan-300"></span>
-              </div>
-              <p id="control-lease-detail" class="text-xs text-slate-400">
-                Click "Take Control" to verify club passcode, check the 6-minute window, refresh data, and start a 5-minute control lease.
-              </p>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-2 shrink-0">
+      <section id="view-entry" class="space-y-4">
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/95 p-4 shadow-xl space-y-3.5">
+          <!-- Compact Take Control Bar (matches Corrections help bar style) -->
+          <div class="flex flex-col gap-2 rounded-xl border border-amber-500/25 bg-slate-950/85 p-3 sm:flex-row sm:items-center sm:justify-between">
+            <div class="flex flex-wrap items-center gap-2 min-w-0">
               <button
                 id="take-control-btn"
                 type="button"
                 data-action="take-control"
-                class="rounded-xl bg-amber-500 px-4 py-2.5 text-xs sm:text-sm font-extrabold text-slate-950 shadow-md transition hover:bg-amber-400 active:scale-95"
+                class="shrink-0 rounded-lg border border-amber-500/40 bg-amber-500/15 px-3 py-1.5 text-xs font-extrabold text-amber-300 transition hover:bg-amber-500/25 active:scale-95"
               >
                 Take Control
               </button>
-              <button
-                id="release-control-btn"
-                type="button"
-                data-action="release-control"
-                class="hidden rounded-xl border border-slate-700 bg-slate-800 px-3 py-2.5 text-xs font-semibold text-slate-200 transition hover:bg-slate-700 active:scale-95"
-              >
-                Release Control
-              </button>
+              <span id="control-status-tag" class="text-[11px] font-bold text-amber-300">Locked</span>
+              <span id="control-timer-readout" class="text-[11px] font-semibold text-cyan-300"></span>
+              <span id="control-lease-detail" class="text-xs text-slate-400">
+                Take control to enter or edit games (5-min lease, 6-min handoff check).
+              </span>
             </div>
+
+            <button
+              id="release-control-btn"
+              type="button"
+              data-action="release-control"
+              class="hidden shrink-0 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs font-semibold text-slate-300 hover:bg-slate-800 active:scale-95"
+            >
+              Release
+            </button>
           </div>
 
-          <div id="control-conflict-banner" class="mt-3 hidden rounded-xl border border-rose-500/40 bg-rose-950/80 p-3.5 text-xs text-rose-100">
+          <div id="control-conflict-banner" class="hidden rounded-xl border border-rose-500/40 bg-rose-950/80 p-3 text-xs text-rose-100">
             <div id="control-conflict-text" class="font-semibold"></div>
-            <div class="mt-2.5 flex flex-wrap items-center gap-2">
+            <div class="mt-2 flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 data-action="override-control"
-                class="rounded-lg bg-rose-500 px-3 py-1.5 text-xs font-extrabold text-white hover:bg-rose-400 active:scale-95"
+                class="rounded-lg bg-rose-500 px-3 py-1 text-xs font-extrabold text-white hover:bg-rose-400 active:scale-95"
               >
                 Override Control
               </button>
               <button
                 type="button"
                 data-action="dismiss-conflict"
-                class="rounded-lg border border-rose-400/30 bg-rose-950 px-2.5 py-1.5 text-xs font-semibold text-rose-200 hover:bg-rose-900"
+                class="rounded-lg border border-rose-400/30 bg-rose-950 px-2.5 py-1 text-xs font-semibold text-rose-200 hover:bg-rose-900"
               >
                 Cancel
               </button>
             </div>
           </div>
-        </div>
 
-        <div id="entry-workspace-panel" class="space-y-5">
-          <div class="rounded-2xl border border-slate-800 bg-slate-900/95 p-4 shadow-xl space-y-4">
-            <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-              <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 flex-1">
-                <div>
-                  <label for="entry-date" class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-400">
-                    Game Night Date
-                  </label>
-                  <input
-                    id="entry-date"
-                    type="date"
-                    class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm font-semibold text-white focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:opacity-60"
-                  />
-                </div>
-
-                <div>
-                  <label class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-400">
-                    Game Selector
-                  </label>
-                  <div class="grid grid-cols-2 gap-2 rounded-xl bg-slate-950 p-1 border border-slate-800">
-                    <button
-                      id="game-slot-1"
-                      type="button"
-                      data-action="select-game-slot"
-                      data-slot="1"
-                      class="rounded-lg py-2 text-xs sm:text-sm font-bold transition bg-emerald-600 text-white shadow"
-                    >
-                      Game 1
-                    </button>
-                    <button
-                      id="game-slot-2"
-                      type="button"
-                      data-action="select-game-slot"
-                      data-slot="2"
-                      class="rounded-lg py-2 text-xs sm:text-sm font-bold transition text-slate-400 hover:text-white flex items-center justify-center gap-1.5"
-                    >
-                      <span id="game-slot-2-label">Game 2</span>
-                    </button>
-                  </div>
-                  <p id="game-slot-lock-hint" class="mt-1 text-[11px] text-amber-300/90 hidden">
-                    Game 2 is locked for this date until Game 1 is finalized.
-                  </p>
-                </div>
+          <!-- Date, Game Slot, and Seat Player -->
+          <div class="flex flex-col gap-3.5 lg:flex-row lg:items-end lg:justify-between">
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 flex-1">
+              <div>
+                <label for="entry-date" class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-400">
+                  Game Night Date
+                </label>
+                <input
+                  id="entry-date"
+                  type="date"
+                  class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm font-semibold text-white focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:opacity-60"
+                />
               </div>
 
-              <div class="flex flex-col gap-1.5 lg:w-80">
-                <label for="add-player-select" class="block text-xs font-semibold uppercase tracking-wider text-slate-400">
-                  Seat Player
+              <div>
+                <label class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-400">
+                  Game Selector
                 </label>
-                <div class="flex gap-2">
-                  <select
-                    id="add-player-select"
-                    class="min-w-0 flex-1 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm font-medium text-white focus:border-emerald-500 focus:outline-none disabled:opacity-60"
-                  >
-                    <option value="">Select player...</option>
-                  </select>
+                <div class="grid grid-cols-2 gap-2 rounded-xl bg-slate-950 p-1 border border-slate-800">
                   <button
-                    id="add-player-btn"
+                    id="game-slot-1"
                     type="button"
-                    data-action="add-player-to-draft"
-                    class="shrink-0 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white shadow-md transition hover:bg-emerald-500 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
+                    data-action="select-game-slot"
+                    data-slot="1"
+                    class="rounded-lg py-2 text-xs sm:text-sm font-bold transition bg-emerald-600 text-white shadow"
                   >
-                    + Seat
+                    Game 1
+                  </button>
+                  <button
+                    id="game-slot-2"
+                    type="button"
+                    data-action="select-game-slot"
+                    data-slot="2"
+                    class="rounded-lg py-2 text-xs sm:text-sm font-bold transition text-slate-400 hover:text-white flex items-center justify-center gap-1.5"
+                  >
+                    <span id="game-slot-2-label">Game 2</span>
                   </button>
                 </div>
-              </div>
-            </div>
-
-            <!-- Corrections Bar -->
-            <div class="flex flex-col gap-2 rounded-xl border border-cyan-500/25 bg-slate-950/85 p-3 sm:flex-row sm:items-center sm:justify-between">
-              <div class="flex items-center gap-2">
-                <button
-                  id="toggle-corrections-btn"
-                  type="button"
-                  data-action="toggle-corrections-picker"
-                  class="shrink-0 rounded-lg border border-cyan-500/40 bg-cyan-500/15 px-3 py-1.5 text-xs font-extrabold text-cyan-300 transition hover:bg-cyan-500/25 active:scale-95"
-                >
-                  Corrections
-                </button>
-                <span class="text-xs text-slate-400">Load any previously posted game to edit buy-ins or finishing order.</span>
-              </div>
-
-              <div id="corrections-picker-row" class="flex flex-1 items-center gap-2 sm:max-w-sm">
-                <select
-                  id="corrections-session-select"
-                  class="min-w-0 flex-1 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs font-semibold text-white focus:border-cyan-500 focus:outline-none"
-                >
-                  <option value="">Select posted game to edit...</option>
-                </select>
-                <button
-                  type="button"
-                  data-action="load-correction-session"
-                  class="shrink-0 rounded-lg bg-cyan-500 px-3 py-1.5 text-xs font-extrabold text-slate-950 hover:bg-cyan-400 active:scale-95"
-                >
-                  Load
-                </button>
-              </div>
-            </div>
-
-            <div id="existing-session-banner" class="hidden rounded-xl border border-amber-500/35 bg-amber-500/15 px-3.5 py-2.5 text-xs text-amber-200 flex flex-wrap items-center justify-between gap-2">
-              <span>
-                <strong class="text-amber-300">Corrections Mode:</strong> Viewing finalized results for this Date &amp; Game. Take Control, adjust entries, and click <strong>Save Corrections</strong> to update standings live.
-              </span>
-              <button type="button" data-action="load-saved-session" class="font-bold underline text-amber-300 shrink-0">
-                Reload Saved
-              </button>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div class="rounded-2xl border border-slate-800 bg-slate-900/95 p-3.5">
-              <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Total Buy-In Pot</div>
-              <div id="summary-total-buyin" class="mt-1 text-2xl font-extrabold text-emerald-400">$0</div>
-              <div id="summary-player-count" class="mt-0.5 text-[11px] text-slate-400">0 players seated</div>
-            </div>
-
-            <div class="rounded-2xl border border-slate-800 bg-slate-900/95 p-3.5">
-              <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Total Payout</div>
-              <div id="summary-total-payout" class="mt-1 text-2xl font-extrabold text-white">$0</div>
-              <div id="summary-payout-tier" class="mt-0.5 text-[11px] font-medium text-amber-300">4-2-1 (&lt;$150)</div>
-            </div>
-
-            <div class="col-span-2 rounded-2xl border border-slate-800 bg-slate-900/95 p-3.5">
-              <div class="flex items-center justify-between">
-                <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Place Payouts &amp; Points</span>
-                <span id="summary-fourth-badge" class="rounded-full bg-slate-800 px-2 py-0.5 text-[10px] font-semibold text-slate-400">
-                  4th Unlocks at $150
-                </span>
-              </div>
-              <div id="payout-schedule-pills" class="mt-2 grid grid-cols-4 gap-1.5 text-center"></div>
-            </div>
-          </div>
-
-          <div class="space-y-3">
-            <div class="flex items-center justify-between px-1">
-              <h2 class="text-sm font-bold uppercase tracking-wider text-slate-300">Seated Players</h2>
-              <button
-                id="clear-draft-btn"
-                type="button"
-                data-action="clear-draft"
-                class="text-xs font-semibold text-rose-400 hover:text-rose-300 transition disabled:opacity-40 disabled:cursor-not-allowed"
-              >
-                Clear Table
-              </button>
-            </div>
-            <div id="draft-players-container" class="space-y-3"></div>
-          </div>
-
-          <div class="rounded-2xl border border-emerald-500/35 bg-gradient-to-r from-felt-900 via-slate-900 to-slate-900 p-4 shadow-2xl">
-            <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <div id="finalize-box-title" class="text-sm font-bold text-white">Finalize Game Results</div>
-                <p id="save-validation-hint" class="text-xs text-slate-400">
-                  Click "Take Control" above to unlock data entry and game finalization.
+                <p id="game-slot-lock-hint" class="mt-1 text-[11px] text-amber-300/90 hidden">
+                  Game 2 is locked for this date until Game 1 is finalized.
                 </p>
               </div>
+            </div>
+
+            <div class="flex flex-col gap-1.5 lg:w-80">
+              <label for="add-player-select" class="block text-xs font-semibold uppercase tracking-wider text-slate-400">
+                Seat Player
+              </label>
+              <div class="flex gap-2">
+                <select
+                  id="add-player-select"
+                  class="min-w-0 flex-1 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm font-medium text-white focus:border-emerald-500 focus:outline-none disabled:opacity-60"
+                >
+                  <option value="">Select player...</option>
+                </select>
+                <button
+                  id="add-player-btn"
+                  type="button"
+                  data-action="add-player-to-draft"
+                  class="shrink-0 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white shadow-md transition hover:bg-emerald-500 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  + Seat
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Corrections Bar -->
+          <div class="flex flex-col gap-2 rounded-xl border border-cyan-500/25 bg-slate-950/85 p-3 sm:flex-row sm:items-center sm:justify-between">
+            <div class="flex items-center gap-2">
               <button
-                id="finalize-game-btn"
+                id="toggle-corrections-btn"
                 type="button"
-                data-action="finalize-game"
-                class="w-full sm:w-auto rounded-xl bg-slate-800 border border-slate-700 px-6 py-3.5 text-sm font-bold text-slate-500 cursor-not-allowed"
+                data-action="toggle-corrections-picker"
+                class="shrink-0 rounded-lg border border-cyan-500/40 bg-cyan-500/15 px-3 py-1.5 text-xs font-extrabold text-cyan-300 transition hover:bg-cyan-500/25 active:scale-95"
               >
-                Finalize Game
+                Corrections
+              </button>
+              <span class="text-xs text-slate-400">Load any previously posted game to edit buy-ins or finishing order.</span>
+            </div>
+
+            <div id="corrections-picker-row" class="flex flex-1 items-center gap-2 sm:max-w-sm">
+              <select
+                id="corrections-session-select"
+                class="min-w-0 flex-1 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs font-semibold text-white focus:border-cyan-500 focus:outline-none"
+              >
+                <option value="">Select posted game to edit...</option>
+              </select>
+              <button
+                type="button"
+                data-action="load-correction-session"
+                class="shrink-0 rounded-lg bg-cyan-500 px-3 py-1.5 text-xs font-extrabold text-slate-950 hover:bg-cyan-400 active:scale-95"
+              >
+                Load
               </button>
             </div>
+          </div>
+
+          <!-- Only shown when a previous game is loaded AND control is held -->
+          <div id="existing-session-banner" class="hidden rounded-xl border border-amber-500/35 bg-amber-500/15 px-3.5 py-2.5 text-xs text-amber-200 flex flex-wrap items-center justify-between gap-2">
+            <span>
+              <strong class="text-amber-300">Corrections Mode:</strong> Editing posted game. Adjust entries and click <strong>Save Corrections</strong> to update standings live.
+            </span>
+            <button type="button" data-action="load-saved-session" class="font-bold underline text-amber-300 shrink-0">
+              Reload Saved
+            </button>
+          </div>
+        </div>
+
+        <!-- Pot & Place Payouts Card -->
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/95 p-3.5 shadow-xl">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span id="pot-amount-heading" class="text-base sm:text-lg font-extrabold text-emerald-400">Pot $0</span>
+              <span id="summary-player-count" class="text-xs text-slate-400">(0 seated)</span>
+              <span id="summary-payout-tier" class="text-xs font-semibold text-amber-300">4-2-1 (&lt;$150)</span>
+            </div>
+            <span id="summary-fourth-badge" class="rounded-full bg-slate-800 px-2.5 py-0.5 text-[10px] font-semibold text-slate-400">
+              4th Unlocks at $150
+            </span>
+          </div>
+          <div id="payout-schedule-pills" class="mt-2.5 grid grid-cols-4 gap-1.5 text-center"></div>
+        </div>
+
+        <!-- Compact Seated Players Section -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between px-1">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">Seated Players</h2>
+            <button
+              id="clear-draft-btn"
+              type="button"
+              data-action="clear-draft"
+              class="text-xs font-semibold text-rose-400 hover:text-rose-300 transition disabled:opacity-40 disabled:cursor-not-allowed"
+            >
+              Clear Table
+            </button>
+          </div>
+          <div id="draft-players-container" class="space-y-2"></div>
+        </div>
+
+        <!-- Finalize Box -->
+        <div class="rounded-2xl border border-emerald-500/35 bg-gradient-to-r from-felt-900 via-slate-900 to-slate-900 p-4 shadow-2xl">
+          <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <div id="finalize-box-title" class="text-sm font-bold text-white">Finalize Game Results</div>
+              <p id="save-validation-hint" class="text-xs text-slate-400">
+                Click "Take Control" above to unlock editing and saving games.
+              </p>
+            </div>
+            <button
+              id="finalize-game-btn"
+              type="button"
+              data-action="finalize-game"
+              class="w-full sm:w-auto rounded-xl bg-slate-800 border border-slate-700 px-6 py-3 text-sm font-bold text-slate-500 cursor-not-allowed"
+            >
+              Finalize Game
+            </button>
           </div>
         </div>
       </section>
 
-      <!-- ==================== TAB 2: HISTORY & STANDINGS ==================== -->
+      <!-- ==================== TAB 2: STATS ==================== -->
       <section id="view-history" class="hidden space-y-4">
         <div class="rounded-2xl border border-slate-800 bg-slate-900/95 p-4 shadow-xl">
           <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -562,6 +533,13 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                data-action="open-backup-modal"
+                class="rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3 py-2 text-xs font-bold text-emerald-200 hover:bg-emerald-500/25 active:scale-95"
+              >
+                Export / Data
+              </button>
               <button
                 type="button"
                 data-action="export-csv"
@@ -886,6 +864,8 @@
       var fbDb = null;
       var currentAuthUser = null;
       var dbListenerAttached = false;
+      var currentConnStatus = 'connecting';
+      var currentConnLabel = 'Connecting';
       var roster = [];
       var sessions = [];
       var cloudPasscode = DEFAULT_PASSCODE;
@@ -902,21 +882,33 @@
       var timerInterval = null;
 
       function updateSyncBadge(status, label) {
-        var pill = document.getElementById('fb-sync-pill');
-        var dot = document.getElementById('fb-sync-dot');
-        var txt = document.getElementById('fb-sync-text');
-        if (!pill || !dot || !txt) return;
+        currentConnStatus = status;
+        currentConnLabel = label;
 
-        txt.textContent = label;
-        if (status === 'live') {
-          pill.className = 'inline-flex items-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-1 text-[11px] font-bold text-emerald-300';
-          dot.className = 'h-2 w-2 rounded-full bg-emerald-400';
-        } else if (status === 'error') {
-          pill.className = 'inline-flex items-center gap-1.5 rounded-full border border-rose-500/40 bg-rose-500/15 px-2.5 py-1 text-[11px] font-bold text-rose-300';
-          dot.className = 'h-2 w-2 rounded-full bg-rose-400';
-        } else {
-          pill.className = 'inline-flex items-center gap-1.5 rounded-full border border-amber-500/40 bg-amber-500/15 px-2.5 py-1 text-[11px] font-bold text-amber-300';
-          dot.className = 'h-2 w-2 rounded-full bg-amber-400 animate-pulse';
+        var statusEl = document.getElementById('fb-sync-status');
+        var authBtn = document.getElementById('header-auth-action-btn');
+
+        if (statusEl) {
+          statusEl.textContent = label;
+          if (status === 'live') {
+            statusEl.className = 'font-bold text-emerald-400';
+          } else if (status === 'error') {
+            statusEl.className = 'font-bold text-rose-400';
+          } else {
+            statusEl.className = 'font-bold text-amber-300';
+          }
+        }
+
+        if (authBtn) {
+          if (currentAuthUser) {
+            authBtn.textContent = 'Sign Out';
+            authBtn.setAttribute('data-action', 'auth-sign-out');
+            authBtn.className = 'font-bold text-rose-300 underline decoration-rose-500/50 underline-offset-2 hover:text-rose-200';
+          } else {
+            authBtn.textContent = 'Sign in';
+            authBtn.setAttribute('data-action', 'show-auth-gate');
+            authBtn.className = 'font-bold text-emerald-300 underline decoration-emerald-500/50 underline-offset-2 hover:text-emerald-200';
+          }
         }
       }
 
@@ -963,7 +955,7 @@
         if (user) {
           if (gate) gate.classList.add('hidden');
           if (appWrap) appWrap.classList.remove('hidden');
-          if (emailLbl) emailLbl.textContent = user.email || 'Crew Member';
+          if (emailLbl) emailLbl.textContent = user.email || 'crew';
           if (hintInput) hintInput.value = user.email || '';
         } else {
           if (appWrap) appWrap.classList.add('hidden');
@@ -972,6 +964,8 @@
           if (pwPanel) pwPanel.classList.add('hidden');
           setAccountPwStatus('', false);
         }
+
+        updateSyncBadge(currentConnStatus, currentConnLabel);
       }
 
       function normalizeArrayFromFirebase(val) {
@@ -1173,9 +1167,9 @@
         fbDb.ref('.info/connected').on('value', function (snap) {
           if (!currentAuthUser) return;
           if (snap.val() === true) {
-            updateSyncBadge('live', 'Live Sync');
+            updateSyncBadge('live', 'Live');
           } else {
-            updateSyncBadge('connecting', 'Connecting...');
+            updateSyncBadge('connecting', 'Connecting');
           }
         });
 
@@ -1238,7 +1232,7 @@
           },
           function (error) {
             console.error('Firebase listener error:', error);
-            updateSyncBadge('error', 'Sync Error');
+            updateSyncBadge('error', 'Error');
             showToast('Firebase read error—check Realtime Database rules or account access.', 'error');
           }
         );
@@ -1247,7 +1241,7 @@
       function initFirebaseAndAuth() {
         try {
           if (typeof window.firebase === 'undefined') {
-            updateSyncBadge('error', 'SDK Offline');
+            updateSyncBadge('error', 'Offline');
             setAuthGateMessage('Firebase SDK failed to load. Check your connection.', true);
             return;
           }
@@ -1261,23 +1255,27 @@
 
           fbAuth.onAuthStateChanged(function (user) {
             currentAuthUser = user || null;
+            if (!currentAuthUser) {
+              currentConnStatus = 'error';
+              currentConnLabel = 'Signed Out';
+            } else if (currentConnLabel === 'Signed Out' || currentConnLabel === 'Error') {
+              currentConnStatus = 'connecting';
+              currentConnLabel = 'Connecting';
+            }
             syncAuthVisibility(currentAuthUser);
 
             if (currentAuthUser) {
               setAuthGateMessage('', false);
-              updateSyncBadge('connecting', 'Connecting...');
               attachDatabaseListenersOnce();
               renderEntryView();
               renderHistoryAndStandings();
               renderRosterView();
               updateControlUI();
-            } else {
-              updateSyncBadge('connecting', 'Signed Out');
             }
           });
         } catch (err) {
           console.error('Firebase init error:', err);
-          updateSyncBadge('error', 'Auth Error');
+          updateSyncBadge('error', 'Error');
           setAuthGateMessage('Could not initialize Firebase Authentication.', true);
         }
       }
@@ -1616,8 +1614,7 @@
       function updateControlUI() {
         var info = inspectLease();
         var activeMine = info.active && info.ownedByMe;
-        var card = document.getElementById('control-lease-card');
-        var badge = document.getElementById('control-status-badge');
+        var statusTag = document.getElementById('control-status-tag');
         var timerEl = document.getElementById('control-timer-readout');
         var detailEl = document.getElementById('control-lease-detail');
         var takeBtn = document.getElementById('take-control-btn');
@@ -1625,34 +1622,29 @@
         var finalizeBtn = document.getElementById('finalize-game-btn');
         var finalizeTitle = document.getElementById('finalize-box-title');
 
-        if (card && badge && timerEl && detailEl && takeBtn && releaseBtn) {
+        if (statusTag && timerEl && detailEl && takeBtn && releaseBtn) {
           if (activeMine) {
-            card.className = 'rounded-2xl border border-emerald-500/45 bg-slate-900/95 p-4 shadow-xl';
-            badge.className = 'inline-flex items-center rounded-full border border-emerald-500/40 bg-emerald-500/20 px-2.5 py-0.5 text-xs font-bold text-emerald-300';
-            badge.textContent = 'Control Active';
-            timerEl.textContent = 'Time Left: ' + formatMMSS(info.remainingActiveMs);
-            detailEl.textContent = 'Held by ' + info.lease.holderLabel + '. Expires automatically at 0:00 or immediately on Finalize / Save.';
-            takeBtn.textContent = 'Renew Control (5:00)';
+            statusTag.className = 'text-[11px] font-bold text-emerald-400';
+            statusTag.textContent = 'Active (' + info.lease.holderLabel + ')';
+            timerEl.textContent = formatMMSS(info.remainingActiveMs);
+            detailEl.textContent = 'Auto-expires at 0:00 or when saved.';
+            takeBtn.textContent = 'Renew Control';
             releaseBtn.classList.remove('hidden');
           } else if (info.active) {
             var holder = (info.lease && info.lease.holderLabel) || 'Another Session';
-            card.className = 'rounded-2xl border border-rose-500/40 bg-slate-900/95 p-4 shadow-xl';
-            badge.className = 'inline-flex items-center rounded-full border border-rose-500/40 bg-rose-500/20 px-2.5 py-0.5 text-xs font-bold text-rose-300';
-            badge.textContent = 'Held by ' + holder;
+            statusTag.className = 'text-[11px] font-bold text-rose-400';
+            statusTag.textContent = 'Held by ' + holder;
             timerEl.textContent = info.recentOtherSession
-              ? '6m Window Left: ' + formatMMSS(info.remainingWindowMs)
-              : 'Lease Left: ' + formatMMSS(info.remainingActiveMs);
-            detailEl.textContent = 'Data entry is locked while another session holds control. Click Take Control to check the 6-minute window.';
+              ? '6m Window: ' + formatMMSS(info.remainingWindowMs)
+              : formatMMSS(info.remainingActiveMs);
+            detailEl.textContent = 'Another session holds control; use Take Control to check the 6-minute window.';
             takeBtn.textContent = 'Take Control';
             releaseBtn.classList.add('hidden');
           } else {
-            card.className = 'rounded-2xl border border-amber-500/35 bg-slate-900/95 p-4 shadow-xl';
-            badge.className = 'inline-flex items-center rounded-full border border-amber-500/40 bg-amber-500/15 px-2.5 py-0.5 text-xs font-bold text-amber-300';
-            badge.textContent = info.recentOtherSession ? 'Recent Control Window (6m)' : 'Control Required for Entry';
-            timerEl.textContent = info.recentOtherSession
-              ? '6m Window Left: ' + formatMMSS(info.remainingWindowMs)
-              : '';
-            detailEl.textContent = 'Click "Take Control" to verify passcode, check the 6-minute window, refresh data, and start a 5-minute lease.';
+            statusTag.className = 'text-[11px] font-bold text-amber-300';
+            statusTag.textContent = info.recentOtherSession ? '6m Window' : 'Locked';
+            timerEl.textContent = info.recentOtherSession ? formatMMSS(info.remainingWindowMs) : '';
+            detailEl.textContent = 'Take control to enter or edit games (5-min lease, 6-min handoff check).';
             takeBtn.textContent = 'Take Control';
             releaseBtn.classList.add('hidden');
           }
@@ -1690,11 +1682,11 @@
           if (activeMine) {
             finalizeBtn.disabled = false;
             finalizeBtn.className = isEditingExisting
-              ? 'w-full sm:w-auto rounded-xl bg-cyan-400 px-6 py-3.5 text-sm font-extrabold text-slate-950 shadow-lg transition hover:bg-cyan-300 active:scale-[0.98]'
-              : 'w-full sm:w-auto rounded-xl bg-emerald-500 px-6 py-3.5 text-sm font-extrabold text-slate-950 shadow-lg transition hover:bg-emerald-400 active:scale-[0.98]';
+              ? 'w-full sm:w-auto rounded-xl bg-cyan-400 px-6 py-3 text-sm font-extrabold text-slate-950 shadow-lg transition hover:bg-cyan-300 active:scale-[0.98]'
+              : 'w-full sm:w-auto rounded-xl bg-emerald-500 px-6 py-3 text-sm font-extrabold text-slate-950 shadow-lg transition hover:bg-emerald-400 active:scale-[0.98]';
           } else {
             finalizeBtn.disabled = true;
-            finalizeBtn.className = 'w-full sm:w-auto rounded-xl bg-slate-800 border border-slate-700 px-6 py-3.5 text-sm font-bold text-slate-500 cursor-not-allowed';
+            finalizeBtn.className = 'w-full sm:w-auto rounded-xl bg-slate-800 border border-slate-700 px-6 py-3 text-sm font-bold text-slate-500 cursor-not-allowed';
           }
         }
       }
@@ -1970,7 +1962,10 @@
         var sessionIdForSlot = dateVal + '_' + currentGameSlot;
         var sessionExists = sessions.some(function (s) { return s.id === sessionIdForSlot; });
         var existingBanner = document.getElementById('existing-session-banner');
-        if (existingBanner) existingBanner.classList.toggle('hidden', !sessionExists);
+        // Show Corrections Mode banner only when a previous game is loaded AND control is held
+        if (existingBanner) {
+          existingBanner.classList.toggle('hidden', !(sessionExists && hasControlNow()));
+        }
 
         var corrSelect = document.getElementById('corrections-session-select');
         if (corrSelect && sessionExists) {
@@ -1978,18 +1973,27 @@
         }
 
         var evalRes = evaluateGame(draftEntries);
-        document.getElementById('summary-total-buyin').textContent = formatMoney(evalRes.totalBuyIn);
-        document.getElementById('summary-player-count').textContent = evalRes.rows.length + ' seated';
-        document.getElementById('summary-total-payout').textContent = formatMoney(evalRes.totalPayout);
+        var seatedCount = evalRes.rows.length;
+
+        // Clamp any finish place above the number of seated players
+        draftEntries.forEach(function (entry) {
+          if (entry.place != null && Number(entry.place) > seatedCount) {
+            entry.place = null;
+          }
+        });
+        evalRes = evaluateGame(draftEntries);
+
+        document.getElementById('pot-amount-heading').textContent = 'Pot ' + formatMoney(evalRes.totalBuyIn);
+        document.getElementById('summary-player-count').textContent = '(' + seatedCount + ' seated)';
         document.getElementById('summary-payout-tier').textContent = evalRes.ratioLabel;
 
         var fourthBadge = document.getElementById('summary-fourth-badge');
         if (evalRes.fourthUnlocked) {
           fourthBadge.textContent = '4th Place Active (≥$150)';
-          fourthBadge.className = 'rounded-full bg-emerald-500/20 border border-emerald-500/40 px-2 py-0.5 text-[10px] font-bold text-emerald-300';
+          fourthBadge.className = 'rounded-full bg-emerald-500/20 border border-emerald-500/40 px-2.5 py-0.5 text-[10px] font-bold text-emerald-300';
         } else {
           fourthBadge.textContent = '4th Unlocks at $150';
-          fourthBadge.className = 'rounded-full bg-slate-800 px-2 py-0.5 text-[10px] font-semibold text-slate-400';
+          fourthBadge.className = 'rounded-full bg-slate-800 px-2.5 py-0.5 text-[10px] font-semibold text-slate-400';
         }
 
         var placeNames = { 1: '1st', 2: '2nd', 3: '3rd', 4: '4th' };
@@ -2001,9 +2005,9 @@
             return (
               '<div class="rounded-xl border ' +
               (active ? 'border-slate-700 bg-slate-950/90' : 'border-slate-800/50 bg-slate-950/30 opacity-45') +
-              ' px-2 py-1.5">' +
+              ' px-2 py-1">' +
               '<div class="text-[10px] font-bold text-slate-400">' + placeNames[pl] + ' (' + pts + 'pt)</div>' +
-              '<div class="text-sm font-extrabold ' + (amt > 0 ? 'text-emerald-400' : 'text-slate-500') + '">' + formatMoney(amt) + '</div>' +
+              '<div class="text-xs sm:text-sm font-extrabold ' + (amt > 0 ? 'text-emerald-400' : 'text-slate-500') + '">' + formatMoney(amt) + '</div>' +
               '</div>'
             );
           })
@@ -2026,20 +2030,18 @@
         var container = document.getElementById('draft-players-container');
         if (evalRes.rows.length === 0) {
           container.innerHTML =
-            '<div class="rounded-2xl border border-dashed border-slate-800 bg-slate-900/50 p-8 text-center">' +
+            '<div class="rounded-xl border border-dashed border-slate-800 bg-slate-900/50 p-6 text-center">' +
             '<p class="text-sm font-semibold text-slate-300">No players seated for ' + escapeHtml(dateVal) + ' — Game ' + currentGameSlot + '</p>' +
-            '<p class="mt-1 text-xs text-slate-500">Click "Take Control" above, then select a player and tap "+ Seat" (or use Corrections to load a posted game).</p>' +
+            '<p class="mt-1 text-xs text-slate-500">Take control, select a player, and tap "+ Seat" (or load a game via Corrections).</p>' +
             '</div>';
         } else {
           container.innerHTML = evalRes.rows
             .map(function (row, idx) {
-              var placeOpts = [
-                { v: '', t: 'No Place' },
-                { v: 1, t: '1st (8 pts)' },
-                { v: 2, t: '2nd (4 pts)' },
-                { v: 3, t: '3rd (2 pts)' },
-                { v: 4, t: '4th (' + (evalRes.fourthUnlocked ? '1 pt' : '0 pts') + ')' },
-              ];
+              var placeOpts = [{ v: '', t: 'Place' }];
+              for (var pNum = 1; pNum <= seatedCount; pNum++) {
+                var ptsLabel = pNum === 1 ? '8p' : pNum === 2 ? '4p' : pNum === 3 ? '2p' : pNum === 4 && evalRes.fourthUnlocked ? '1p' : '0p';
+                placeOpts.push({ v: pNum, t: '#' + pNum + ' (' + ptsLabel + ')' });
+              }
 
               var optsHtml = placeOpts
                 .map(function (o) {
@@ -2049,29 +2051,21 @@
                 .join('');
 
               return (
-                '<div class="rounded-2xl border border-slate-800 bg-slate-900/95 p-3.5 sm:p-4 shadow-md">' +
-                '<div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">' +
-                '<div class="flex items-center justify-between lg:w-48">' +
-                '<div class="flex items-center gap-2.5 min-w-0">' +
-                '<span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-slate-800 text-xs font-bold text-slate-300">' + (idx + 1) + '</span>' +
-                '<span class="truncate text-sm sm:text-base font-bold text-white">' + escapeHtml(row.playerName) + '</span>' +
+                '<div class="rounded-xl border border-slate-800 bg-slate-900/95 px-3 py-2 shadow-sm">' +
+                '<div class="flex flex-wrap items-center justify-between gap-2">' +
+                '<div class="flex items-center gap-2 min-w-0 flex-1 sm:flex-initial sm:w-40">' +
+                '<span class="truncate text-xs sm:text-sm font-bold text-white">' + escapeHtml(row.playerName) + '</span>' +
                 '</div>' +
-                '<button type="button" data-action="remove-draft-row" data-index="' + idx + '" class="rounded-lg px-2 py-1 text-xs font-semibold text-rose-400 hover:bg-rose-500/15">Remove</button>' +
+                '<div class="grid grid-cols-3 gap-1.5 w-44 sm:w-48 shrink-0">' +
+                renderBiBtn(idx, 'b1', '1', '$10', row.b1) +
+                renderBiBtn(idx, 'b2', '2', '$10', row.b2) +
+                renderBiBtn(idx, 'b3', '3', '$15', row.b3) +
                 '</div>' +
-                '<div class="grid grid-cols-3 gap-2">' +
-                renderBiBtn(idx, 'b1', 'BI 1', '$10', row.b1) +
-                renderBiBtn(idx, 'b2', 'BI 2', '$10', row.b2) +
-                renderBiBtn(idx, 'b3', 'BI 3', '$15', row.b3) +
-                '</div>' +
-                '<div class="lg:w-44">' +
-                '<select data-action="change-place" data-index="' + idx + '" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs sm:text-sm font-semibold text-white focus:border-emerald-500 focus:outline-none">' +
+                '<div class="flex items-center gap-1.5 shrink-0">' +
+                '<select data-action="change-place" data-index="' + idx + '" class="rounded-lg border border-slate-700 bg-slate-950 px-2 py-1.5 text-xs font-semibold text-white focus:border-emerald-500 focus:outline-none">' +
                 optsHtml +
                 '</select>' +
-                '</div>' +
-                '<div class="grid grid-cols-3 gap-2 rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 lg:w-56 text-center">' +
-                '<div><div class="text-[10px] font-semibold uppercase text-slate-400">Buy-In</div><div class="text-sm font-bold text-slate-200">' + formatMoney(row.buyIn) + '</div></div>' +
-                '<div><div class="text-[10px] font-semibold uppercase text-slate-400">Won</div><div class="text-sm font-extrabold ' + (row.won > 0 ? 'text-emerald-400' : 'text-slate-500') + '">' + formatMoney(row.won) + '</div></div>' +
-                '<div><div class="text-[10px] font-semibold uppercase text-slate-400">Points</div><div class="text-sm font-extrabold ' + (row.points > 0 ? 'text-amber-300' : 'text-slate-500') + '">' + row.points + '</div></div>' +
+                '<button type="button" data-action="remove-draft-row" data-index="' + idx + '" class="rounded-lg px-2 py-1.5 text-xs font-semibold text-rose-400 hover:bg-rose-500/15">Remove</button>' +
                 '</div>' +
                 '</div>' +
                 '</div>'
@@ -2092,14 +2086,14 @@
         updateControlUI();
       }
 
-      function renderBiBtn(index, key, label, amount, active) {
+      function renderBiBtn(index, key, numLabel, amount, active) {
         var cls = active
           ? 'border-emerald-500 bg-emerald-500/20 text-emerald-200'
           : 'border-slate-700 bg-slate-950 text-slate-400 hover:border-slate-600 hover:text-slate-200';
         return (
-          '<button type="button" data-action="toggle-buyin" data-index="' + index + '" data-tier="' + key + '" class="flex flex-col items-center justify-center rounded-xl border px-3 py-2 text-xs font-bold transition active:scale-95 ' + cls + '">' +
-          '<span>' + label + '</span>' +
-          '<span class="text-[11px] font-extrabold ' + (active ? 'text-emerald-300' : 'text-slate-500') + '">' + amount + '</span>' +
+          '<button type="button" data-action="toggle-buyin" data-index="' + index + '" data-tier="' + key + '" class="flex items-center justify-center gap-1 rounded-lg border px-1.5 py-1.5 text-[11px] font-bold transition active:scale-95 ' + cls + '">' +
+          '<span>' + numLabel + '</span>' +
+          '<span class="font-extrabold ' + (active ? 'text-emerald-300' : 'text-slate-500') + '">' + amount + '</span>' +
           '</button>'
         );
       }
@@ -2158,7 +2152,7 @@
       }
 
       /* =====================================================================
-       * HISTORY & STANDINGS MATRIX
+       * STATS & STANDINGS MATRIX
        * ===================================================================== */
       function getWeekNumber(dateObj) {
         var d = new Date(Date.UTC(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate()));
@@ -2552,7 +2546,18 @@
               case 'auth-sign-out':
                 handleAuthSignOut();
                 break;
+              case 'show-auth-gate': {
+                var gate = document.getElementById('auth-gate');
+                var appWrap = document.getElementById('authenticated-app');
+                if (appWrap) appWrap.classList.add('hidden');
+                if (gate) gate.classList.remove('hidden');
+                break;
+              }
               case 'toggle-account-password-panel': {
+                if (!currentAuthUser) {
+                  showToast('Sign in first to change your account password.', 'warn');
+                  return;
+                }
                 var panel = document.getElementById('account-change-pw-panel');
                 if (panel) {
                   panel.classList.toggle('hidden');
