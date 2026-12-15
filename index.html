@@ -1,0 +1,2383 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#090d16" />
+  <title>Abington Poker Crew</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          colors: {
+            felt: {
+              950: '#06130e',
+              900: '#0b2219',
+              800: '#103326',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #090d16;
+      color: #f8fafc;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+    .matrix-scroll::-webkit-scrollbar {
+      height: 8px;
+      width: 8px;
+    }
+    .matrix-scroll::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    .matrix-scroll::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    .matrix-scroll::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+    .sticky-shadow-right {
+      box-shadow: 4px 0 12px -2px rgba(0, 0, 0, 0.55);
+    }
+    /* Scattered Poker Chips, Cards & Viking Helmet Trophy Background Layer */
+    .apc-bg-pattern {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.22;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360' viewBox='0 0 360 360'%3E%3Cg fill='none'%3E%3C!-- Red Poker Chip (top-left) --%3E%3Cg transform='translate(46 48) rotate(-14)'%3E%3Ccircle r='24' fill='%23ef4444' stroke='%23fca5a5' stroke-width='3'/%3E%3Ccircle r='16' stroke='%23ffffff' stroke-width='2.5' stroke-dasharray='5 4'/%3E%3Ccircle r='8' fill='%23991b1b'/%3E%3C/g%3E%3C!-- Playing Cards Pair (top-center) --%3E%3Cg transform='translate(178 56) rotate(12)'%3E%3Crect x='-22' y='-28' width='34' height='48' rx='5' fill='%23f8fafc' stroke='%2394a3b8' stroke-width='2' transform='rotate(-14)'/%3E%3Ctext x='-15' y='-10' fill='%23dc2626' font-family='sans-serif' font-size='13' font-weight='bold' transform='rotate(-14)'%3EA%E2%99%A5%3C/text%3E%3Crect x='-6' y='-24' width='34' height='48' rx='5' fill='%23ffffff' stroke='%23cbd5e1' stroke-width='2' transform='rotate(10)'/%3E%3Ctext x='2' y='-6' fill='%230f172a' font-family='sans-serif' font-size='13' font-weight='bold' transform='rotate(10)'%3EK%E2%99%A0%3C/text%3E%3C/g%3E%3C!-- Viking Helmet Trophy (top-right) --%3E%3Cg transform='translate(306 60) rotate(-8)'%3E%3Cpath d='M-14 -4 C-30 -10 -34 -26 -24 -34 C-22 -22 -16 -14 -8 -11 Z' fill='%23fef3c7' stroke='%23f59e0b' stroke-width='1.5'/%3E%3Cpath d='M14 -4 C30 -10 34 -26 24 -34 C22 -22 16 -14 8 -11 Z' fill='%23fef3c7' stroke='%23f59e0b' stroke-width='1.5'/%3E%3Cpath d='M-16 4 C-16 -12 16 -12 16 4 Z' fill='%23f59e0b' stroke='%23fde68a' stroke-width='1.5'/%3E%3Crect x='-18' y='2' width='36' height='5' rx='2' fill='%23d97706'/%3E%3Crect x='-2.5' y='-9' width='5' height='16' rx='1' fill='%23fbbf24'/%3E%3Cpath d='M-7 8 L7 8 L5 18 L-5 18 Z' fill='%23b45309'/%3E%3Crect x='-12' y='18' width='24' height='6' rx='2' fill='%2378350f' stroke='%23fbbf24' stroke-width='1'/%3E%3C/g%3E%3C!-- Emerald Poker Chip (middle-left) --%3E%3Cg transform='translate(72 186) rotate(22)'%3E%3Ccircle r='22' fill='%2310b981' stroke='%236ee7b7' stroke-width='3'/%3E%3Ccircle r='14' stroke='%23ffffff' stroke-width='2.5' stroke-dasharray='4 4'/%3E%3Ccircle r='7' fill='%23065f46'/%3E%3C/g%3E%3C!-- Viking Helmet Trophy (center) --%3E%3Cg transform='translate(192 184) rotate(9)'%3E%3Cpath d='M-15 -4 C-32 -10 -36 -27 -25 -35 C-23 -23 -17 -15 -8 -11 Z' fill='%23fef3c7' stroke='%23f59e0b' stroke-width='1.5'/%3E%3Cpath d='M15 -4 C32 -10 36 -27 25 -35 C23 -23 17 -15 8 -11 Z' fill='%23fef3c7' stroke='%23f59e0b' stroke-width='1.5'/%3E%3Cpath d='M-17 4 C-17 -13 17 -13 17 4 Z' fill='%23fbbf24' stroke='%23fef08a' stroke-width='1.5'/%3E%3Crect x='-19' y='2' width='38' height='5' rx='2' fill='%23d97706'/%3E%3Crect x='-2.5' y='-9' width='5' height='16' rx='1' fill='%23fde047'/%3E%3Cpath d='M-7 8 L7 8 L5 18 L-5 18 Z' fill='%23b45309'/%3E%3Crect x='-13' y='18' width='26' height='6' rx='2' fill='%2378350f' stroke='%23fbbf24' stroke-width='1'/%3E%3C/g%3E%3C!-- Blue Poker Chip (middle-right) --%3E%3Cg transform='translate(310 196) rotate(-18)'%3E%3Ccircle r='23' fill='%233b82f6' stroke='%2393c5fd' stroke-width='3'/%3E%3Ccircle r='15' stroke='%23ffffff' stroke-width='2.5' stroke-dasharray='5 4'/%3E%3Ccircle r='7' fill='%231e3a8a'/%3E%3C/g%3E%3C!-- Playing Cards Pair (bottom-left) --%3E%3Cg transform='translate(64 304) rotate(-11)'%3E%3Crect x='-20' y='-26' width='32' height='46' rx='5' fill='%23f8fafc' stroke='%2394a3b8' stroke-width='2' transform='rotate(-12)'/%3E%3Ctext x='-13' y='-8' fill='%230f172a' font-family='sans-serif' font-size='13' font-weight='bold' transform='rotate(-12)'%3EQ%E2%99%A3%3C/text%3E%3Crect x='-5' y='-22' width='32' height='46' rx='5' fill='%23ffffff' stroke='%23cbd5e1' stroke-width='2' transform='rotate(12)'/%3E%3Ctext x='2' y='-4' fill='%23dc2626' font-family='sans-serif' font-size='13' font-weight='bold' transform='rotate(12)'%3EJ%E2%99%A6%3C/text%3E%3C/g%3E%3C!-- Purple/Gold Poker Chip (bottom-center) --%3E%3Cg transform='translate(184 312) rotate(15)'%3E%3Ccircle r='22' fill='%238b5cf6' stroke='%23c4b5fd' stroke-width='3'/%3E%3Ccircle r='14' stroke='%23fde047' stroke-width='2.5' stroke-dasharray='4 4'/%3E%3Ccircle r='7' fill='%234c1d95'/%3E%3C/g%3E%3C!-- Viking Helmet Trophy (bottom-right) --%3E%3Cg transform='translate(302 308) rotate(14)'%3E%3Cpath d='M-14 -4 C-30 -10 -34 -26 -24 -34 C-22 -22 -16 -14 -8 -11 Z' fill='%23fef3c7' stroke='%23f59e0b' stroke-width='1.5'/%3E%3Cpath d='M14 -4 C30 -10 34 -26 24 -34 C22 -22 16 -14 8 -11 Z' fill='%23fef3c7' stroke='%23f59e0b' stroke-width='1.5'/%3E%3Cpath d='M-16 4 C-16 -12 16 -12 16 4 Z' fill='%23f59e0b' stroke='%23fde68a' stroke-width='1.5'/%3E%3Crect x='-18' y='2' width='36' height='5' rx='2' fill='%23d97706'/%3E%3Crect x='-2.5' y='-9' width='5' height='16' rx='1' fill='%23fbbf24'/%3E%3Cpath d='M-7 8 L7 8 L5 18 L-5 18 Z' fill='%23b45309'/%3E%3Crect x='-12' y='18' width='24' height='6' rx='2' fill='%2378350f' stroke='%23fbbf24' stroke-width='1'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+      background-repeat: repeat;
+      background-size: 340px 340px;
+    }
+  </style>
+</head>
+<body class="relative min-h-screen bg-slate-950 text-slate-100 pb-16">
+  <!-- Decorative Scattered Poker Chips, Cards & Viking Helmet Trophies -->
+  <div class="apc-bg-pattern" aria-hidden="true"></div>
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/90 bg-slate-950/85 backdrop-blur-md">
+    <div class="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-3 sm:px-6">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-500 via-emerald-600 to-teal-800 text-white shadow-lg shadow-emerald-950/60">
+          <!-- Viking Helmet Trophy Emblem -->
+          <svg class="h-6 w-6" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <path d="M8 15C3 13 2 7 6 4C6.5 8 8.5 11 11 12Z" fill="#FEF3C7"/>
+            <path d="M24 15C29 13 30 7 26 4C25.5 8 23.5 11 21 12Z" fill="#FEF3C7"/>
+            <path d="M7 18C7 11 25 11 25 18H7Z" fill="#FBBF24"/>
+            <rect x="6" y="17" width="20" height="3" rx="1.5" fill="#D97706"/>
+            <rect x="14.5" y="12" width="3" height="9" rx="1" fill="#FEF08A"/>
+            <path d="M12 20H20L19 25H13L12 20Z" fill="#B45309"/>
+            <rect x="10" y="25" width="12" height="3" rx="1.5" fill="#F59E0B"/>
+          </svg>
+        </div>
+        <div class="truncate">
+          <h1 class="text-base font-extrabold tracking-tight text-white sm:text-lg truncate">Abington Poker Crew</h1>
+          <p class="text-[11px] font-medium text-emerald-400/90 truncate">4-2-1 (&lt;$150) &bull; 8-4-2-1 (&ge;$150)</p>
+        </div>
+      </div>
+
+      <!-- Header Utility Button -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button
+          type="button"
+          data-action="open-backup-modal"
+          class="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800/90 px-3 py-2 text-xs font-semibold text-slate-200 transition hover:bg-slate-700 active:scale-95"
+        >
+          <span>Export / Data</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Three Primary Tabs: Data Entry | History & Standings | Roster (Always Accessible) -->
+    <div class="mx-auto max-w-6xl px-3 pb-2.5 sm:px-6">
+      <div class="grid grid-cols-3 gap-1.5 rounded-2xl bg-slate-900 p-1 border border-slate-800" role="tablist">
+        <button
+          id="tab-btn-entry"
+          type="button"
+          role="tab"
+          data-action="switch-tab"
+          data-tab="entry"
+          class="rounded-xl py-2.5 text-xs sm:text-sm font-bold transition-all bg-emerald-600 text-white shadow-sm"
+        >
+          Data Entry
+        </button>
+        <button
+          id="tab-btn-history"
+          type="button"
+          role="tab"
+          data-action="switch-tab"
+          data-tab="history"
+          class="rounded-xl py-2.5 text-xs sm:text-sm font-bold transition-all text-slate-400 hover:text-white"
+        >
+          History &amp; Standings
+        </button>
+        <button
+          id="tab-btn-roster"
+          type="button"
+          role="tab"
+          data-action="switch-tab"
+          data-tab="roster"
+          class="rounded-xl py-2.5 text-xs sm:text-sm font-bold transition-all text-slate-400 hover:text-white"
+        >
+          Roster
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="pointer-events-none fixed top-24 left-1/2 z-50 w-[92%] max-w-md -translate-x-1/2 space-y-2"></div>
+
+  <!-- Main Content Area -->
+  <main class="relative z-10 mx-auto max-w-6xl px-3 pt-4 sm:px-6 sm:pt-6">
+    <!-- ==================== TAB 1: DATA ENTRY ==================== -->
+    <section id="view-entry" class="space-y-5">
+      <!-- Take Control Lease & 6-Minute Check Card -->
+      <div id="control-lease-card" class="rounded-2xl border border-amber-500/35 bg-slate-900/95 p-4 shadow-xl">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="control-status-badge" class="inline-flex items-center rounded-full border border-amber-500/40 bg-amber-500/15 px-2.5 py-0.5 text-xs font-bold text-amber-300">
+                Control Available
+              </span>
+              <span id="control-timer-readout" class="text-xs font-semibold text-cyan-300"></span>
+            </div>
+            <p id="control-lease-detail" class="text-xs text-slate-400">
+              Click "Take Control" to verify club passcode, check the 6-minute window, refresh data, and start a 5-minute control lease.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              id="take-control-btn"
+              type="button"
+              data-action="take-control"
+              class="rounded-xl bg-amber-500 px-4 py-2.5 text-xs sm:text-sm font-extrabold text-slate-950 shadow-md transition hover:bg-amber-400 active:scale-95"
+            >
+              Take Control
+            </button>
+            <button
+              id="release-control-btn"
+              type="button"
+              data-action="release-control"
+              class="hidden rounded-xl border border-slate-700 bg-slate-800 px-3 py-2.5 text-xs font-semibold text-slate-200 transition hover:bg-slate-700 active:scale-95"
+            >
+              Release Control
+            </button>
+          </div>
+        </div>
+
+        <!-- 6-Minute Recent-Control Conflict / Override Banner -->
+        <div id="control-conflict-banner" class="mt-3 hidden rounded-xl border border-rose-500/40 bg-rose-950/80 p-3.5 text-xs text-rose-100">
+          <div id="control-conflict-text" class="font-semibold"></div>
+          <div class="mt-2.5 flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              data-action="override-control"
+              class="rounded-lg bg-rose-500 px-3 py-1.5 text-xs font-extrabold text-white hover:bg-rose-400 active:scale-95"
+            >
+              Override Control
+            </button>
+            <button
+              type="button"
+              data-action="dismiss-conflict"
+              class="rounded-lg border border-rose-400/30 bg-rose-950 px-2.5 py-1.5 text-xs font-semibold text-rose-200 hover:bg-rose-900"
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gated Data Entry Workspace -->
+      <div id="entry-workspace-panel" class="space-y-5">
+        <!-- Date, Game 1 / Game 2 Selector, and Seat Player Card -->
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/95 p-4 shadow-xl">
+          <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 flex-1">
+              <div>
+                <label for="entry-date" class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-400">
+                  Game Night Date
+                </label>
+                <input
+                  id="entry-date"
+                  type="date"
+                  class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm font-semibold text-white focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:opacity-60"
+                />
+              </div>
+
+              <div>
+                <label class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-400">
+                  Game Selector
+                </label>
+                <div class="grid grid-cols-2 gap-2 rounded-xl bg-slate-950 p-1 border border-slate-800">
+                  <button
+                    id="game-slot-1"
+                    type="button"
+                    data-action="select-game-slot"
+                    data-slot="1"
+                    class="rounded-lg py-2 text-xs sm:text-sm font-bold transition bg-emerald-600 text-white shadow"
+                  >
+                    Game 1
+                  </button>
+                  <button
+                    id="game-slot-2"
+                    type="button"
+                    data-action="select-game-slot"
+                    data-slot="2"
+                    class="rounded-lg py-2 text-xs sm:text-sm font-bold transition text-slate-400 hover:text-white flex items-center justify-center gap-1.5"
+                  >
+                    <span id="game-slot-2-label">Game 2</span>
+                  </button>
+                </div>
+                <p id="game-slot-lock-hint" class="mt-1 text-[11px] text-amber-300/90 hidden">
+                  Game 2 is locked for this date until Game 1 is finalized.
+                </p>
+              </div>
+            </div>
+
+            <!-- Add Player to Game -->
+            <div class="flex flex-col gap-1.5 lg:w-80">
+              <label for="add-player-select" class="block text-xs font-semibold uppercase tracking-wider text-slate-400">
+                Seat Player
+              </label>
+              <div class="flex gap-2">
+                <select
+                  id="add-player-select"
+                  class="min-w-0 flex-1 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm font-medium text-white focus:border-emerald-500 focus:outline-none disabled:opacity-60"
+                >
+                  <option value="">Select player...</option>
+                </select>
+                <button
+                  id="add-player-btn"
+                  type="button"
+                  data-action="add-player-to-draft"
+                  class="shrink-0 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white shadow-md transition hover:bg-emerald-500 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  + Seat
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Existing Saved Session Notice -->
+          <div id="existing-session-banner" class="mt-3 hidden rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-2 text-xs text-amber-200 flex items-center justify-between gap-2">
+            <span>This Date &amp; Game is already finalized. Editing and clicking Finalize Game will update it.</span>
+            <button type="button" data-action="load-saved-session" class="font-bold underline text-amber-300 shrink-0">
+              Reload Saved
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Total Buy-In Pot & Payout / Points Strip -->
+        <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div class="rounded-2xl border border-slate-800 bg-slate-900/95 p-3.5">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Total Buy-In Pot</div>
+            <div id="summary-total-buyin" class="mt-1 text-2xl font-extrabold text-emerald-400">$0</div>
+            <div id="summary-player-count" class="mt-0.5 text-[11px] text-slate-400">0 players seated</div>
+          </div>
+
+          <div class="rounded-2xl border border-slate-800 bg-slate-900/95 p-3.5">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Total Payout</div>
+            <div id="summary-total-payout" class="mt-1 text-2xl font-extrabold text-white">$0</div>
+            <div id="summary-payout-tier" class="mt-0.5 text-[11px] font-medium text-amber-300">4-2-1 (&lt;$150)</div>
+          </div>
+
+          <div class="col-span-2 rounded-2xl border border-slate-800 bg-slate-900/95 p-3.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Place Payouts &amp; Points</span>
+              <span id="summary-fourth-badge" class="rounded-full bg-slate-800 px-2 py-0.5 text-[10px] font-semibold text-slate-400">
+                4th Unlocks at $150
+              </span>
+            </div>
+            <div id="payout-schedule-pills" class="mt-2 grid grid-cols-4 gap-1.5 text-center"></div>
+          </div>
+        </div>
+
+        <!-- Seated Players List -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between px-1">
+            <h2 class="text-sm font-bold uppercase tracking-wider text-slate-300">Seated Players</h2>
+            <button
+              id="clear-draft-btn"
+              type="button"
+              data-action="clear-draft"
+              class="text-xs font-semibold text-rose-400 hover:text-rose-300 transition disabled:opacity-40 disabled:cursor-not-allowed"
+            >
+              Clear Table
+            </button>
+          </div>
+          <div id="draft-players-container" class="space-y-3"></div>
+        </div>
+
+        <!-- Finalize Game Action Bar -->
+        <div class="rounded-2xl border border-emerald-500/35 bg-gradient-to-r from-felt-900 via-slate-900 to-slate-900 p-4 shadow-2xl">
+          <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <div class="text-sm font-bold text-white">Finalize Game Results</div>
+              <p id="save-validation-hint" class="text-xs text-slate-400">
+                Click "Take Control" above to unlock data entry and game finalization.
+              </p>
+            </div>
+            <button
+              id="finalize-game-btn"
+              type="button"
+              data-action="finalize-game"
+              class="w-full sm:w-auto rounded-xl bg-slate-800 border border-slate-700 px-6 py-3.5 text-sm font-bold text-slate-500 cursor-not-allowed"
+            >
+              Finalize Game
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: HISTORY & STANDINGS (UNRESTRICTED VIEWING) ==================== -->
+    <section id="view-history" class="hidden space-y-4">
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/95 p-4 shadow-xl">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div class="flex flex-wrap items-center gap-3">
+            <div>
+              <label for="history-year-select" class="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                Year Selector
+              </label>
+              <select
+                id="history-year-select"
+                class="rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2 text-sm font-bold text-white focus:border-emerald-500 focus:outline-none"
+              >
+                <option value="All-Time">All-Time</option>
+              </select>
+            </div>
+
+            <div class="rounded-xl border border-slate-800 bg-slate-950/90 px-3.5 py-2">
+              <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Games Played</div>
+              <div id="history-games-count" class="text-sm font-extrabold text-emerald-400">0</div>
+            </div>
+
+            <div class="rounded-xl border border-slate-800 bg-slate-950/90 px-3.5 py-2">
+              <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Total Buy-Ins</div>
+              <div id="history-pot-total" class="text-sm font-extrabold text-white">$0</div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              data-action="export-csv"
+              class="rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-700 active:scale-95"
+            >
+              Export CSV
+            </button>
+            <button
+              type="button"
+              data-action="export-json"
+              class="rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-700 active:scale-95"
+            >
+              Export JSON
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/95 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-slate-900 px-4 py-2.5 text-xs text-slate-400">
+          <span>Sorted by <strong class="text-emerald-400">Rank (Avg Pts, Low Buy-In)</strong> then <strong class="text-slate-200">Total Buy-In ($)</strong></span>
+          <span id="attendance-qualifier-badge" class="hidden inline-flex items-center gap-1.5 rounded-full border border-indigo-400/40 bg-indigo-500/20 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-200">
+            <span class="h-2 w-2 rounded-full bg-indigo-400"></span>
+            <span id="attendance-qualifier-text">Row Highlight: GP / Week &gt; 0.67</span>
+          </span>
+        </div>
+        <div id="history-matrix-container" class="matrix-scroll overflow-x-auto"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: ROSTER (UNRESTRICTED VIEWING, PROTECTED WRITES) ==================== -->
+    <section id="view-roster" class="hidden space-y-4">
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/95 p-4 shadow-xl space-y-4">
+        <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 class="text-base font-bold text-white">Player Roster</h2>
+            <p class="text-xs text-slate-400">
+              Free to view anytime. Adding, editing, hiding, deleting stats, or deleting a user prompts for the club passcode if locked.
+            </p>
+          </div>
+        </div>
+
+        <div class="flex gap-2">
+          <input
+            id="new-roster-player-input"
+            type="text"
+            placeholder="New player name..."
+            class="min-w-0 flex-1 rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
+          />
+          <button
+            type="button"
+            data-action="add-roster-player"
+            class="shrink-0 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-500 active:scale-95"
+          >
+            Add Player
+          </button>
+        </div>
+
+        <div id="roster-list-container" class="space-y-2.5"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MODAL: CLUB PASSCODE ==================== -->
+  <div id="passcode-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-2xl border border-slate-700 bg-slate-900 p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div>
+          <h3 class="text-base font-bold text-white">Club Passcode</h3>
+          <p id="passcode-modal-subtitle" class="text-xs text-slate-400">Enter club passcode to continue.</p>
+        </div>
+        <button type="button" data-action="close-passcode-modal" class="rounded-lg px-2.5 py-1 text-sm font-bold text-slate-400 hover:bg-slate-800 hover:text-white">
+          &#10005;
+        </button>
+      </div>
+
+      <div>
+        <label for="scorekeeper-name-input" class="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-400">
+          Scorekeeper / Session Label
+        </label>
+        <input
+          id="scorekeeper-name-input"
+          type="text"
+          placeholder="e.g. Mike (Table 1)"
+          class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2 text-sm text-white focus:border-amber-500 focus:outline-none"
+        />
+      </div>
+
+      <div id="passcode-unlock-box" class="rounded-xl border border-slate-800 bg-slate-950 p-3.5 space-y-2">
+        <label for="passcode-input" class="block text-xs font-semibold uppercase tracking-wider text-slate-400">
+          Passcode
+        </label>
+        <div class="flex gap-2">
+          <input
+            id="passcode-input"
+            type="password"
+            inputmode="numeric"
+            placeholder="Passcode"
+            class="min-w-0 flex-1 rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2 text-sm text-white focus:border-amber-500 focus:outline-none"
+          />
+          <button
+            type="button"
+            data-action="unlock-passcode"
+            class="rounded-xl bg-amber-500 px-4 py-2 text-sm font-extrabold text-slate-950 hover:bg-amber-400 active:scale-95"
+          >
+            Submit
+          </button>
+        </div>
+        <p id="passcode-modal-error" class="text-xs font-semibold text-rose-400 min-h-[16px]"></p>
+      </div>
+
+      <div id="change-passcode-panel" class="hidden rounded-xl border border-slate-800 bg-slate-950/60 p-3.5 space-y-2">
+        <div class="text-xs font-bold text-slate-200">Change Passcode</div>
+        <input
+          id="current-passcode-input"
+          type="password"
+          inputmode="numeric"
+          placeholder="Current passcode"
+          class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs text-white focus:border-amber-500 focus:outline-none"
+        />
+        <input
+          id="new-passcode-input"
+          type="password"
+          inputmode="numeric"
+          placeholder="New passcode (at least 4 characters)"
+          class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs text-white focus:border-amber-500 focus:outline-none"
+        />
+        <button
+          type="button"
+          data-action="change-passcode"
+          class="w-full rounded-lg border border-emerald-500/40 bg-emerald-500/15 py-2 text-xs font-bold text-emerald-300 hover:bg-emerald-500/25"
+        >
+          Save New Passcode
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: EXPORT & RESET DATA ==================== -->
+  <div id="backup-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-2xl border border-slate-700 bg-slate-900 p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div>
+          <h3 class="text-base font-bold text-white">Data Export &amp; Reset</h3>
+          <p class="text-xs text-slate-400">Download CSV/JSON backups or restore sample league data.</p>
+        </div>
+        <button type="button" data-action="close-backup-modal" class="rounded-lg px-2.5 py-1 text-sm font-bold text-slate-400 hover:bg-slate-800 hover:text-white">
+          &#10005;
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <button
+          type="button"
+          data-action="export-csv"
+          class="rounded-xl border border-slate-700 bg-slate-800 py-2.5 text-xs font-bold text-white hover:bg-slate-700"
+        >
+          Download CSV
+        </button>
+        <button
+          type="button"
+          data-action="export-json"
+          class="rounded-xl border border-slate-700 bg-slate-800 py-2.5 text-xs font-bold text-white hover:bg-slate-700"
+        >
+          Download JSON
+        </button>
+      </div>
+
+      <div class="rounded-xl border border-amber-500/30 bg-amber-950/30 p-3.5 space-y-2">
+        <div class="text-xs font-bold text-amber-200">Reset Sample / Local Data</div>
+        <p class="text-[11px] text-amber-200/80">
+          Restores the initial sample players and 2025–2026 games and clears active control leases.
+        </p>
+        <button
+          type="button"
+          data-action="reset-sample-data"
+          class="w-full rounded-xl bg-amber-500 py-2 text-xs font-extrabold text-slate-950 hover:bg-amber-400"
+        >
+          Reset Sample Data
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEYS = {
+        ROSTER: 'apc_roster_v4',
+        SESSIONS: 'apc_sessions_v4',
+        PASSCODE: 'apc_passcode_v4',
+        UNLOCKED: 'apc_passcode_unlocked_v4',
+        LEASE: 'apc_control_lease_v4',
+        SESSION_ID: 'apc_session_id_v4',
+        SCOREKEEPER: 'apc_scorekeeper_label_v4',
+      };
+
+      const DEFAULT_PASSCODE = '2468';
+      const CONTROL_LEASE_MS = 5 * 60 * 1000;          // 5 minutes (300,000 ms)
+      const RECENT_TAKEOVER_WINDOW_MS = 6 * 60 * 1000; // 6 minutes (360,000 ms)
+      const BUY_IN_VALUES = { b1: 10, b2: 10, b3: 15 };
+
+      // Resilient in-memory fallback when localStorage/sessionStorage is blocked
+      const memoryStorage = new Map();
+
+      function safeGetStorage(key) {
+        try {
+          if (typeof window !== 'undefined' && window.localStorage) {
+            return window.localStorage.getItem(key);
+          }
+        } catch (err) {
+          // Fallback to memory storage
+        }
+        return memoryStorage.has(key) ? memoryStorage.get(key) : null;
+      }
+
+      function safeSetStorage(key, value) {
+        memoryStorage.set(key, String(value));
+        try {
+          if (typeof window !== 'undefined' && window.localStorage) {
+            window.localStorage.setItem(key, String(value));
+          }
+        } catch (err) {
+          // Fallback already updated in memoryStorage
+        }
+      }
+
+      function safeRemoveStorage(key) {
+        memoryStorage.delete(key);
+        try {
+          if (typeof window !== 'undefined' && window.localStorage) {
+            window.localStorage.removeItem(key);
+          }
+        } catch (err) {
+          // Fallback already removed from memoryStorage
+        }
+      }
+
+      const INITIAL_ROSTER = [
+        { id: 'plr_1', name: 'Alex Rivera', hidden: false },
+        { id: 'plr_2', name: 'Ben Carter', hidden: false },
+        { id: 'plr_3', name: 'Chris Patel', hidden: false },
+        { id: 'plr_4', name: 'Dana Morales', hidden: false },
+        { id: 'plr_5', name: 'Elena Vance', hidden: false },
+        { id: 'plr_6', name: 'Frank Miller', hidden: false },
+        { id: 'plr_7', name: 'Grace Kim', hidden: false },
+        { id: 'plr_8', name: 'Hannah Brooks', hidden: false },
+      ];
+
+      function buildInitialSessions() {
+        return [
+          {
+            id: '2026-12-11_1',
+            date: '2026-12-11',
+            gameNum: 1,
+            entries: [
+              { playerId: 'plr_1', b1: true, b2: true, b3: true, place: 1 },
+              { playerId: 'plr_2', b1: true, b2: true, b3: false, place: 2 },
+              { playerId: 'plr_3', b1: true, b2: true, b3: true, place: 3 },
+              { playerId: 'plr_4', b1: true, b2: true, b3: false, place: 4 },
+              { playerId: 'plr_5', b1: true, b2: false, b3: false, place: null },
+              { playerId: 'plr_6', b1: true, b2: true, b3: false, place: null },
+              { playerId: 'plr_7', b1: true, b2: false, b3: false, place: null },
+              { playerId: 'plr_8', b1: true, b2: false, b3: false, place: null },
+            ],
+          },
+          {
+            id: '2026-12-11_2',
+            date: '2026-12-11',
+            gameNum: 2,
+            entries: [
+              { playerId: 'plr_3', b1: true, b2: true, b3: false, place: 1 },
+              { playerId: 'plr_5', b1: true, b2: false, b3: false, place: 2 },
+              { playerId: 'plr_1', b1: true, b2: true, b3: false, place: 3 },
+              { playerId: 'plr_2', b1: true, b2: false, b3: false, place: 4 },
+              { playerId: 'plr_7', b1: true, b2: false, b3: false, place: null },
+              { playerId: 'plr_8', b1: true, b2: false, b3: false, place: null },
+            ],
+          },
+          {
+            id: '2026-11-20_1',
+            date: '2026-11-20',
+            gameNum: 1,
+            entries: [
+              { playerId: 'plr_4', b1: true, b2: true, b3: true, place: 1 },
+              { playerId: 'plr_1', b1: true, b2: true, b3: false, place: 2 },
+              { playerId: 'plr_6', b1: true, b2: true, b3: true, place: 3 },
+              { playerId: 'plr_8', b1: true, b2: true, b3: false, place: 4 },
+              { playerId: 'plr_2', b1: true, b2: false, b3: false, place: null },
+              { playerId: 'plr_3', b1: true, b2: true, b3: false, place: null },
+            ],
+          },
+          {
+            id: '2025-12-18_1',
+            date: '2025-12-18',
+            gameNum: 1,
+            entries: [
+              { playerId: 'plr_5', b1: true, b2: true, b3: false, place: 1 },
+              { playerId: 'plr_1', b1: true, b2: false, b3: false, place: 2 },
+              { playerId: 'plr_2', b1: true, b2: true, b3: false, place: 3 },
+              { playerId: 'plr_3', b1: true, b2: false, b3: false, place: null },
+            ],
+          },
+        ];
+      }
+
+      // Runtime State
+      let roster = [];
+      let sessions = [];
+      let activeTab = 'entry';
+      let currentGameSlot = 1;
+      let draftEntries = [];
+      let sessionId = '';
+      let isPasscodeUnlocked = false;
+      let pendingActionAfterUnlock = null;
+      let editingRosterId = null;
+      let confirmDeleteStatsId = null;
+      let confirmDeleteUserId = null;
+      let timerInterval = null;
+
+      function getSessionId() {
+        try {
+          if (typeof window !== 'undefined' && window.sessionStorage) {
+            let id = window.sessionStorage.getItem(STORAGE_KEYS.SESSION_ID);
+            if (!id) {
+              id = 's_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+              window.sessionStorage.setItem(STORAGE_KEYS.SESSION_ID, id);
+            }
+            return id;
+          }
+        } catch (err) {}
+        if (!memoryStorage.has('__apc_sid__')) {
+          memoryStorage.set('__apc_sid__', 's_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6));
+        }
+        return memoryStorage.get('__apc_sid__');
+      }
+
+      function getClubPasscode() {
+        const stored = safeGetStorage(STORAGE_KEYS.PASSCODE);
+        return stored && String(stored).trim() ? String(stored).trim() : DEFAULT_PASSCODE;
+      }
+
+      function getScorekeeperLabel() {
+        const val = safeGetStorage(STORAGE_KEYS.SCOREKEEPER);
+        return val && String(val).trim() ? String(val).trim() : 'Scorekeeper (' + sessionId.slice(-4) + ')';
+      }
+
+      function loadInitialData() {
+        try {
+          const rawRoster = safeGetStorage(STORAGE_KEYS.ROSTER);
+          const rawSessions = safeGetStorage(STORAGE_KEYS.SESSIONS);
+          roster = rawRoster ? JSON.parse(rawRoster) : INITIAL_ROSTER.map((p) => ({ ...p }));
+          sessions = rawSessions ? JSON.parse(rawSessions) : buildInitialSessions();
+          if (!Array.isArray(roster) || roster.length === 0) {
+            roster = INITIAL_ROSTER.map((p) => ({ ...p }));
+          }
+          if (!Array.isArray(sessions)) {
+            sessions = buildInitialSessions();
+          }
+        } catch (err) {
+          roster = INITIAL_ROSTER.map((p) => ({ ...p }));
+          sessions = buildInitialSessions();
+        }
+      }
+
+      function persistRoster() {
+        safeSetStorage(STORAGE_KEYS.ROSTER, JSON.stringify(roster));
+      }
+
+      function persistSessions() {
+        safeSetStorage(STORAGE_KEYS.SESSIONS, JSON.stringify(sessions));
+      }
+
+      function getPlayerById(id) {
+        return roster.find((p) => p.id === id) || null;
+      }
+
+      function getPlayerName(id) {
+        const p = getPlayerById(id);
+        return p ? p.name : 'Unknown Player';
+      }
+
+      function getDefaultDate() {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, '0');
+        const d = String(now.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function formatMoney(num) {
+        return '$' + Math.round(Number(num) || 0).toLocaleString('en-US');
+      }
+
+      function formatMMSS(ms) {
+        const totalSec = Math.max(0, Math.ceil(ms / 1000));
+        const m = Math.floor(totalSec / 60);
+        const s = totalSec % 60;
+        return `${m}:${String(s).padStart(2, '0')}`;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function showToast(msg, variant = 'success') {
+        try {
+          const container = document.getElementById('toast-container');
+          if (!container) return;
+          const el = document.createElement('div');
+          const styles =
+            variant === 'error'
+              ? 'border-rose-500/40 bg-rose-950/95 text-rose-100'
+              : variant === 'warn'
+              ? 'border-amber-500/40 bg-amber-950/95 text-amber-100'
+              : 'border-emerald-500/40 bg-emerald-950/95 text-emerald-100';
+          el.className = `rounded-xl border px-4 py-3 text-xs sm:text-sm font-semibold shadow-2xl backdrop-blur-md transition-opacity duration-200 ${styles}`;
+          el.textContent = msg;
+          container.appendChild(el);
+          setTimeout(() => {
+            el.style.opacity = '0';
+            setTimeout(() => el.remove(), 220);
+          }, 2800);
+        } catch (err) {}
+      }
+
+      /* =====================================================================
+       * PASSCODE MODAL & TAKE CONTROL LEASE (6-MIN CHECK / 5-MIN TIMER)
+       * ===================================================================== */
+      function readLease() {
+        try {
+          const raw = safeGetStorage(STORAGE_KEYS.LEASE);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          return parsed && typeof parsed === 'object' ? parsed : null;
+        } catch (err) {
+          return null;
+        }
+      }
+
+      function writeLease(leaseObj) {
+        if (!leaseObj) {
+          safeRemoveStorage(STORAGE_KEYS.LEASE);
+        } else {
+          safeSetStorage(STORAGE_KEYS.LEASE, JSON.stringify(leaseObj));
+        }
+      }
+
+      function inspectLease() {
+        const now = Date.now();
+        const lease = readLease();
+        if (!lease) {
+          return {
+            lease: null,
+            active: false,
+            ownedByMe: false,
+            recentOtherSession: false,
+            remainingActiveMs: 0,
+            remainingWindowMs: 0,
+            elapsedWindowMs: 0,
+          };
+        }
+        const takenAt = Number(lease.takenAt) || 0;
+        const expiresAt = Number(lease.expiresAt) || 0;
+        const remainingActiveMs = Math.max(0, expiresAt - now);
+        const windowEndAt = takenAt + RECENT_TAKEOVER_WINDOW_MS;
+        const remainingWindowMs = Math.max(0, windowEndAt - now);
+        const elapsedWindowMs = Math.max(0, now - takenAt);
+        const active = remainingActiveMs > 0;
+        const ownedByMe = active && lease.holderSessionId === sessionId;
+        const recentOtherSession = lease.holderSessionId !== sessionId && remainingWindowMs > 0;
+
+        return {
+          lease,
+          active,
+          ownedByMe,
+          recentOtherSession,
+          remainingActiveMs,
+          remainingWindowMs,
+          elapsedWindowMs,
+        };
+      }
+
+      function hasControlNow() {
+        const info = inspectLease();
+        return info.active && info.ownedByMe;
+      }
+
+      function openPasscodeModal(subtitleText = 'Enter club passcode to continue.', afterUnlockFn = null) {
+        pendingActionAfterUnlock = typeof afterUnlockFn === 'function' ? afterUnlockFn : null;
+        const modal = document.getElementById('passcode-modal');
+        const subtitleEl = document.getElementById('passcode-modal-subtitle');
+        const nameInput = document.getElementById('scorekeeper-name-input');
+        const passInput = document.getElementById('passcode-input');
+        const errEl = document.getElementById('passcode-modal-error');
+        const unlockBox = document.getElementById('passcode-unlock-box');
+        const changePanel = document.getElementById('change-passcode-panel');
+
+        if (subtitleEl) subtitleEl.textContent = subtitleText;
+        if (nameInput) nameInput.value = getScorekeeperLabel();
+        if (passInput) passInput.value = '';
+        if (errEl) errEl.textContent = '';
+
+        if (isPasscodeUnlocked) {
+          unlockBox.classList.add('hidden');
+          changePanel.classList.remove('hidden');
+        } else {
+          unlockBox.classList.remove('hidden');
+          changePanel.classList.add('hidden');
+        }
+
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        if (!isPasscodeUnlocked && passInput) {
+          setTimeout(() => passInput.focus(), 40);
+        }
+      }
+
+      function closePasscodeModal(clearPending = true) {
+        const modal = document.getElementById('passcode-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        if (clearPending) {
+          pendingActionAfterUnlock = null;
+        }
+        updateControlUI();
+      }
+
+      function handleSubmitPasscode() {
+        const labelInput = document.getElementById('scorekeeper-name-input');
+        if (labelInput && labelInput.value.trim()) {
+          safeSetStorage(STORAGE_KEYS.SCOREKEEPER, labelInput.value.trim());
+        }
+        const passInput = document.getElementById('passcode-input');
+        const errEl = document.getElementById('passcode-modal-error');
+        const entered = (passInput ? passInput.value : '').trim();
+
+        if (entered !== getClubPasscode()) {
+          if (errEl) errEl.textContent = 'Invalid passcode. Please try again.';
+          showToast('Invalid passcode.', 'error');
+          return;
+        }
+
+        isPasscodeUnlocked = true;
+        try {
+          if (typeof window !== 'undefined' && window.sessionStorage) {
+            window.sessionStorage.setItem(STORAGE_KEYS.UNLOCKED, '1');
+          }
+        } catch (err) {}
+
+        const callback = pendingActionAfterUnlock;
+        pendingActionAfterUnlock = null;
+        closePasscodeModal(false);
+        showToast('Passcode verified.');
+        if (callback) {
+          callback();
+        }
+      }
+
+      function handleChangePasscode() {
+        const currVal = (document.getElementById('current-passcode-input').value || '').trim();
+        const nextVal = (document.getElementById('new-passcode-input').value || '').trim();
+        if (currVal !== getClubPasscode()) {
+          showToast('Current passcode is incorrect.', 'error');
+          return;
+        }
+        if (nextVal.length < 4) {
+          showToast('New passcode must be at least 4 characters.', 'warn');
+          return;
+        }
+        safeSetStorage(STORAGE_KEYS.PASSCODE, nextVal);
+        document.getElementById('current-passcode-input').value = '';
+        document.getElementById('new-passcode-input').value = '';
+        showToast('Club passcode updated.');
+      }
+
+      function refreshLocalStateFromStorage() {
+        loadInitialData();
+        const dateEl = document.getElementById('entry-date');
+        const dateVal = (dateEl && dateEl.value) || getDefaultDate();
+        if (!loadSessionIntoDraft(dateVal, currentGameSlot) && currentGameSlot === 1 && draftEntries.length === 0) {
+          draftEntries = createStarterDraft();
+        }
+        renderHistoryAndStandings();
+        renderRosterView();
+      }
+
+      function initiateTakeControl(forceOverride = false) {
+        if (!isPasscodeUnlocked) {
+          openPasscodeModal('Enter club passcode to take control.', () => {
+            initiateTakeControl(forceOverride);
+          });
+          return;
+        }
+
+        const labelInput = document.getElementById('scorekeeper-name-input');
+        if (labelInput && labelInput.value.trim()) {
+          safeSetStorage(STORAGE_KEYS.SCOREKEEPER, labelInput.value.trim());
+        }
+
+        const info = inspectLease();
+        if (!forceOverride && info.recentOtherSession) {
+          const holder = info.lease?.holderLabel || 'Another session';
+          const banner = document.getElementById('control-conflict-banner');
+          const textEl = document.getElementById('control-conflict-text');
+          textEl.textContent =
+            `${holder} took control ${formatMMSS(info.elapsedWindowMs)} ago (within the 6-minute check window; ${formatMMSS(info.remainingWindowMs)} remaining). Choose Override Control or Cancel.`;
+          banner.classList.remove('hidden');
+          showToast('Another session took control within the last 6 minutes.', 'warn');
+          updateControlUI();
+          return;
+        }
+
+        document.getElementById('control-conflict-banner').classList.add('hidden');
+        refreshLocalStateFromStorage();
+
+        const now = Date.now();
+        const holderLabel = getScorekeeperLabel();
+        writeLease({
+          holderSessionId: sessionId,
+          holderLabel,
+          takenAt: now,
+          expiresAt: now + CONTROL_LEASE_MS,
+        });
+
+        updateControlUI();
+        renderEntryView();
+        showToast(`Control active for 5:00 (${holderLabel}). Data refreshed.`);
+      }
+
+      function releaseControlLease(toastMsg = 'Control released.') {
+        const lease = readLease();
+        if (lease && lease.holderSessionId === sessionId) {
+          writeLease(null);
+        }
+        document.getElementById('control-conflict-banner').classList.add('hidden');
+        updateControlUI();
+        renderEntryView();
+        if (toastMsg) {
+          showToast(toastMsg, 'warn');
+        }
+      }
+
+      function updateControlUI() {
+        const info = inspectLease();
+        const activeMine = info.active && info.ownedByMe;
+        const card = document.getElementById('control-lease-card');
+        const badge = document.getElementById('control-status-badge');
+        const timerEl = document.getElementById('control-timer-readout');
+        const detailEl = document.getElementById('control-lease-detail');
+        const takeBtn = document.getElementById('take-control-btn');
+        const releaseBtn = document.getElementById('release-control-btn');
+        const finalizeBtn = document.getElementById('finalize-game-btn');
+
+        if (card && badge && timerEl && detailEl && takeBtn && releaseBtn) {
+          if (activeMine) {
+            card.className = 'rounded-2xl border border-emerald-500/45 bg-slate-900/95 p-4 shadow-xl';
+            badge.className = 'inline-flex items-center rounded-full border border-emerald-500/40 bg-emerald-500/20 px-2.5 py-0.5 text-xs font-bold text-emerald-300';
+            badge.textContent = 'Control Active';
+            timerEl.textContent = `Time Left: ${formatMMSS(info.remainingActiveMs)}`;
+            detailEl.textContent = `Held by ${info.lease.holderLabel}. Expires automatically at 0:00 or immediately on Finalize Game.`;
+            takeBtn.textContent = 'Renew Control (5:00)';
+            releaseBtn.classList.remove('hidden');
+          } else if (info.active) {
+            const holder = info.lease?.holderLabel || 'Another Session';
+            card.className = 'rounded-2xl border border-rose-500/40 bg-slate-900/95 p-4 shadow-xl';
+            badge.className = 'inline-flex items-center rounded-full border border-rose-500/40 bg-rose-500/20 px-2.5 py-0.5 text-xs font-bold text-rose-300';
+            badge.textContent = `Held by ${holder}`;
+            timerEl.textContent = info.recentOtherSession
+              ? `6m Window Left: ${formatMMSS(info.remainingWindowMs)}`
+              : `Lease Left: ${formatMMSS(info.remainingActiveMs)}`;
+            detailEl.textContent = 'Data entry is locked while another session holds control. Click Take Control to check the 6-minute window.';
+            takeBtn.textContent = 'Take Control';
+            releaseBtn.classList.add('hidden');
+          } else {
+            card.className = 'rounded-2xl border border-amber-500/35 bg-slate-900/95 p-4 shadow-xl';
+            badge.className = 'inline-flex items-center rounded-full border border-amber-500/40 bg-amber-500/15 px-2.5 py-0.5 text-xs font-bold text-amber-300';
+            badge.textContent = info.recentOtherSession ? 'Recent Control Window (6m)' : 'Control Required for Entry';
+            timerEl.textContent = info.recentOtherSession
+              ? `6m Window Left: ${formatMMSS(info.remainingWindowMs)}`
+              : '';
+            detailEl.textContent = 'Click "Take Control" to verify passcode, check the 6-minute window, refresh data, and start a 5-minute lease.';
+            takeBtn.textContent = 'Take Control';
+            releaseBtn.classList.add('hidden');
+          }
+        }
+
+        // Gate Data Entry inputs & buttons when not holding active control
+        const entryDateEl = document.getElementById('entry-date');
+        const addSelectEl = document.getElementById('add-player-select');
+        const addBtnEl = document.getElementById('add-player-btn');
+        const clearBtnEl = document.getElementById('clear-draft-btn');
+
+        if (entryDateEl) entryDateEl.disabled = !activeMine;
+        if (addSelectEl) addSelectEl.disabled = !activeMine;
+        if (addBtnEl) addBtnEl.disabled = !activeMine;
+        if (clearBtnEl) clearBtnEl.disabled = !activeMine;
+
+        document.querySelectorAll('#draft-players-container button, #draft-players-container select').forEach((ctrl) => {
+          ctrl.disabled = !activeMine;
+          if (!activeMine) {
+            ctrl.classList.add('opacity-50', 'cursor-not-allowed');
+          } else {
+            ctrl.classList.remove('opacity-50', 'cursor-not-allowed');
+          }
+        });
+
+        if (finalizeBtn) {
+          if (activeMine) {
+            finalizeBtn.disabled = false;
+            finalizeBtn.className = 'w-full sm:w-auto rounded-xl bg-emerald-500 px-6 py-3.5 text-sm font-extrabold text-slate-950 shadow-lg transition hover:bg-emerald-400 active:scale-[0.98]';
+          } else {
+            finalizeBtn.disabled = true;
+            finalizeBtn.className = 'w-full sm:w-auto rounded-xl bg-slate-800 border border-slate-700 px-6 py-3.5 text-sm font-bold text-slate-500 cursor-not-allowed';
+          }
+        }
+      }
+
+      function startTimerLoop() {
+        if (timerInterval) clearInterval(timerInterval);
+        let prevOwned = hasControlNow();
+        timerInterval = setInterval(() => {
+          const nowOwned = hasControlNow();
+          if (prevOwned && !nowOwned) {
+            prevOwned = false;
+            showToast('5-minute control lease expired. Data entry is now locked.', 'warn');
+            renderEntryView();
+          } else {
+            prevOwned = nowOwned;
+          }
+          updateControlUI();
+        }, 1000);
+      }
+
+      /* =====================================================================
+       * PAYOUT & POINTS ENGINE
+       * - Buy-ins: $10, $10, $15
+       * - Total Buy-In < $150 => 4-2-1 ratio (7 shares), 4th place gets 0 pts
+       * - Total Buy-In >= $150 => 8-4-2-1 ratio (15 shares), 4th place gets 1 pt
+       * - Rounded up to nearest dollar favoring lower-paid finishers; 1st gets remainder
+       * - Points: 1st=8, 2nd=4, 3rd=2, 4th=1 (only when total buy-ins >= $150)
+       * ===================================================================== */
+      function calcEntryBuyIn(entry) {
+        return (
+          (entry.b1 ? BUY_IN_VALUES.b1 : 0) +
+          (entry.b2 ? BUY_IN_VALUES.b2 : 0) +
+          (entry.b3 ? BUY_IN_VALUES.b3 : 0)
+        );
+      }
+
+      function evaluateGame(entries) {
+        const rows = (entries || []).map((e) => ({
+          ...e,
+          playerName: getPlayerName(e.playerId),
+          buyIn: calcEntryBuyIn(e),
+          won: 0,
+          points: 0,
+        }));
+
+        const totalBuyIn = rows.reduce((sum, r) => sum + r.buyIn, 0);
+        const fourthUnlocked = totalBuyIn >= 150;
+        const pointsMap = {
+          1: 8,
+          2: 4,
+          3: 2,
+          4: fourthUnlocked ? 1 : 0,
+        };
+        const payoutsMap = { 1: 0, 2: 0, 3: 0, 4: 0 };
+
+        if (totalBuyIn > 0) {
+          const lowerToHigher = fourthUnlocked
+            ? [
+                { place: 4, weight: 1 },
+                { place: 3, weight: 2 },
+                { place: 2, weight: 4 },
+              ]
+            : [
+                { place: 3, weight: 1 },
+                { place: 2, weight: 2 },
+              ];
+          const shares = fourthUnlocked ? 15 : 7;
+          let rem = totalBuyIn;
+
+          for (const item of lowerToHigher) {
+            const exact = (totalBuyIn * item.weight) / shares;
+            const roundedUp = Math.min(Math.ceil(exact), rem);
+            payoutsMap[item.place] = roundedUp;
+            rem -= roundedUp;
+          }
+          payoutsMap[1] = rem;
+        }
+
+        for (const r of rows) {
+          const pl = Number(r.place);
+          if (pl >= 1 && pl <= 4) {
+            r.points = pointsMap[pl] || 0;
+            r.won = payoutsMap[pl] || 0;
+          }
+        }
+
+        const totalPayout = Object.values(payoutsMap).reduce((a, b) => a + b, 0);
+
+        return {
+          rows,
+          totalBuyIn,
+          totalPayout,
+          fourthUnlocked,
+          ratioLabel: fourthUnlocked ? '8-4-2-1 (≥$150)' : '4-2-1 (<$150)',
+          payoutsMap,
+          pointsMap,
+        };
+      }
+
+      /* =====================================================================
+       * TAB SWITCHING & DATA ENTRY RENDERING
+       * ===================================================================== */
+      function setActiveTab(tabKey) {
+        activeTab = tabKey;
+        const entrySec = document.getElementById('view-entry');
+        const historySec = document.getElementById('view-history');
+        const rosterSec = document.getElementById('view-roster');
+
+        if (entrySec) entrySec.classList.toggle('hidden', tabKey !== 'entry');
+        if (historySec) historySec.classList.toggle('hidden', tabKey !== 'history');
+        if (rosterSec) rosterSec.classList.toggle('hidden', tabKey !== 'roster');
+
+        const map = {
+          entry: document.getElementById('tab-btn-entry'),
+          history: document.getElementById('tab-btn-history'),
+          roster: document.getElementById('tab-btn-roster'),
+        };
+
+        Object.entries(map).forEach(([k, btn]) => {
+          if (!btn) return;
+          btn.className =
+            k === tabKey
+              ? 'rounded-xl py-2.5 text-xs sm:text-sm font-bold transition-all bg-emerald-600 text-white shadow-sm'
+              : 'rounded-xl py-2.5 text-xs sm:text-sm font-bold transition-all text-slate-400 hover:text-white';
+        });
+
+        try {
+          if (tabKey === 'entry') renderEntryView();
+          if (tabKey === 'history') renderHistoryAndStandings();
+          if (tabKey === 'roster') renderRosterView();
+        } catch (err) {
+          console.error('Tab render error:', err);
+        }
+      }
+
+      function isGame1Finalized(dateStr) {
+        if (!dateStr) return false;
+        return sessions.some((s) => s.id === `${dateStr}_1`);
+      }
+
+      function loadSessionIntoDraft(dateStr, slot) {
+        const found = sessions.find((s) => s.id === `${dateStr}_${slot}`);
+        if (!found) return false;
+        draftEntries = (found.entries || []).map((e) => ({
+          playerId: e.playerId,
+          b1: Boolean(e.b1),
+          b2: Boolean(e.b2),
+          b3: Boolean(e.b3),
+          place: e.place ? Number(e.place) : null,
+        }));
+        return true;
+      }
+
+      function createStarterDraft() {
+        const visible = roster.filter((p) => !p.hidden);
+        return visible.slice(0, 3).map((p, idx) => ({
+          playerId: p.id,
+          b1: true,
+          b2: false,
+          b3: false,
+          place: idx + 1,
+        }));
+      }
+
+      function handleDateOrSlotChange(nextSlot = null) {
+        const dateEl = document.getElementById('entry-date');
+        const dateVal = (dateEl && dateEl.value) || getDefaultDate();
+        const g1Done = isGame1Finalized(dateVal);
+
+        if (nextSlot === 2 && !g1Done) {
+          showToast('Game 2 is locked for this date until Game 1 is finalized.', 'warn');
+          currentGameSlot = 1;
+        } else if (nextSlot === 1 || nextSlot === 2) {
+          currentGameSlot = nextSlot;
+        }
+
+        if (currentGameSlot === 2 && !g1Done) {
+          currentGameSlot = 1;
+        }
+
+        const loaded = loadSessionIntoDraft(dateVal, currentGameSlot);
+        if (!loaded && currentGameSlot === 2) {
+          draftEntries = [];
+        }
+        renderEntryView();
+      }
+
+      function renderEntryView() {
+        const dateEl = document.getElementById('entry-date');
+        const dateVal = (dateEl && dateEl.value) || getDefaultDate();
+        const g1Done = isGame1Finalized(dateVal);
+        if (currentGameSlot === 2 && !g1Done) {
+          currentGameSlot = 1;
+        }
+
+        const g1Btn = document.getElementById('game-slot-1');
+        const g2Btn = document.getElementById('game-slot-2');
+        const g2Label = document.getElementById('game-slot-2-label');
+        const lockHint = document.getElementById('game-slot-lock-hint');
+
+        if (g1Btn) {
+          g1Btn.className =
+            currentGameSlot === 1
+              ? 'rounded-lg py-2 text-xs sm:text-sm font-bold transition bg-emerald-600 text-white shadow'
+              : 'rounded-lg py-2 text-xs sm:text-sm font-bold transition text-slate-300 hover:bg-slate-800 hover:text-white';
+        }
+
+        if (g2Btn && g2Label && lockHint) {
+          if (!g1Done) {
+            g2Btn.disabled = true;
+            g2Btn.className = 'rounded-lg py-2 text-xs sm:text-sm font-bold transition bg-slate-900/60 text-slate-600 cursor-not-allowed flex items-center justify-center gap-1';
+            g2Label.textContent = 'Locked: Game 2';
+            lockHint.classList.remove('hidden');
+          } else {
+            g2Btn.disabled = false;
+            lockHint.classList.add('hidden');
+            g2Btn.className =
+              currentGameSlot === 2
+                ? 'rounded-lg py-2 text-xs sm:text-sm font-bold transition bg-emerald-600 text-white shadow flex items-center justify-center gap-1'
+                : 'rounded-lg py-2 text-xs sm:text-sm font-bold transition text-emerald-300 hover:bg-slate-800 hover:text-white flex items-center justify-center gap-1';
+            g2Label.textContent = 'Game 2';
+          }
+        }
+
+        const sessionExists = sessions.some((s) => s.id === `${dateVal}_${currentGameSlot}`);
+        const existingBanner = document.getElementById('existing-session-banner');
+        if (existingBanner) existingBanner.classList.toggle('hidden', !sessionExists);
+
+        const evalRes = evaluateGame(draftEntries);
+        document.getElementById('summary-total-buyin').textContent = formatMoney(evalRes.totalBuyIn);
+        document.getElementById('summary-player-count').textContent = `${evalRes.rows.length} seated`;
+        document.getElementById('summary-total-payout').textContent = formatMoney(evalRes.totalPayout);
+        document.getElementById('summary-payout-tier').textContent = evalRes.ratioLabel;
+
+        const fourthBadge = document.getElementById('summary-fourth-badge');
+        if (evalRes.fourthUnlocked) {
+          fourthBadge.textContent = '4th Place Active (≥$150)';
+          fourthBadge.className = 'rounded-full bg-emerald-500/20 border border-emerald-500/40 px-2 py-0.5 text-[10px] font-bold text-emerald-300';
+        } else {
+          fourthBadge.textContent = '4th Unlocks at $150';
+          fourthBadge.className = 'rounded-full bg-slate-800 px-2 py-0.5 text-[10px] font-semibold text-slate-400';
+        }
+
+        const placeNames = { 1: '1st', 2: '2nd', 3: '3rd', 4: '4th' };
+        document.getElementById('payout-schedule-pills').innerHTML = [1, 2, 3, 4]
+          .map((pl) => {
+            const active = pl <= 3 || evalRes.fourthUnlocked;
+            const amt = evalRes.payoutsMap[pl] || 0;
+            const pts = evalRes.pointsMap[pl] || 0;
+            return `
+              <div class="rounded-xl border ${active ? 'border-slate-700 bg-slate-950/90' : 'border-slate-800/50 bg-slate-950/30 opacity-45'} px-2 py-1.5">
+                <div class="text-[10px] font-bold text-slate-400">${placeNames[pl]} (${pts}pt)</div>
+                <div class="text-sm font-extrabold ${amt > 0 ? 'text-emerald-400' : 'text-slate-500'}">${formatMoney(amt)}</div>
+              </div>
+            `;
+          })
+          .join('');
+
+        const seatedIds = new Set(draftEntries.map((e) => e.playerId));
+        const available = roster
+          .filter((p) => !p.hidden && !seatedIds.has(p.id))
+          .sort((a, b) => a.name.localeCompare(b.name));
+
+        const selectEl = document.getElementById('add-player-select');
+        if (selectEl) {
+          selectEl.innerHTML =
+            available.length > 0
+              ? `<option value="">Select available player...</option>` +
+                available.map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)}</option>`).join('')
+              : `<option value="">No unseated players available</option>`;
+        }
+
+        const container = document.getElementById('draft-players-container');
+        if (evalRes.rows.length === 0) {
+          container.innerHTML = `
+            <div class="rounded-2xl border border-dashed border-slate-800 bg-slate-900/50 p-8 text-center">
+              <p class="text-sm font-semibold text-slate-300">No players seated for ${escapeHtml(dateVal)} — Game ${currentGameSlot}</p>
+              <p class="mt-1 text-xs text-slate-500">Click "Take Control" above, then select a player and tap "+ Seat".</p>
+            </div>
+          `;
+        } else {
+          container.innerHTML = evalRes.rows
+            .map((row, idx) => {
+              const placeOpts = [
+                { v: '', t: 'No Place' },
+                { v: 1, t: '1st (8 pts)' },
+                { v: 2, t: '2nd (4 pts)' },
+                { v: 3, t: '3rd (2 pts)' },
+                { v: 4, t: `4th (${evalRes.fourthUnlocked ? '1 pt' : '0 pts'})` },
+              ];
+
+              return `
+                <div class="rounded-2xl border border-slate-800 bg-slate-900/95 p-3.5 sm:p-4 shadow-md">
+                  <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+                    <div class="flex items-center justify-between lg:w-48">
+                      <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-slate-800 text-xs font-bold text-slate-300">${idx + 1}</span>
+                        <span class="truncate text-sm sm:text-base font-bold text-white">${escapeHtml(row.playerName)}</span>
+                      </div>
+                      <button
+                        type="button"
+                        data-action="remove-draft-row"
+                        data-index="${idx}"
+                        class="rounded-lg px-2 py-1 text-xs font-semibold text-rose-400 hover:bg-rose-500/15"
+                      >
+                        Remove
+                      </button>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2">
+                      ${renderBiBtn(idx, 'b1', 'BI 1', '$10', row.b1)}
+                      ${renderBiBtn(idx, 'b2', 'BI 2', '$10', row.b2)}
+                      ${renderBiBtn(idx, 'b3', 'BI 3', '$15', row.b3)}
+                    </div>
+
+                    <div class="lg:w-44">
+                      <select
+                        data-action="change-place"
+                        data-index="${idx}"
+                        class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs sm:text-sm font-semibold text-white focus:border-emerald-500 focus:outline-none"
+                      >
+                        ${placeOpts
+                          .map(
+                            (o) =>
+                              `<option value="${o.v}" ${String(row.place ?? '') === String(o.v) ? 'selected' : ''}>${o.t}</option>`
+                          )
+                          .join('')}
+                      </select>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2 rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 lg:w-56 text-center">
+                      <div>
+                        <div class="text-[10px] font-semibold uppercase text-slate-400">Buy-In</div>
+                        <div class="text-sm font-bold text-slate-200">${formatMoney(row.buyIn)}</div>
+                      </div>
+                      <div>
+                        <div class="text-[10px] font-semibold uppercase text-slate-400">Won</div>
+                        <div class="text-sm font-extrabold ${row.won > 0 ? 'text-emerald-400' : 'text-slate-500'}">${formatMoney(row.won)}</div>
+                      </div>
+                      <div>
+                        <div class="text-[10px] font-semibold uppercase text-slate-400">Points</div>
+                        <div class="text-sm font-extrabold ${row.points > 0 ? 'text-amber-300' : 'text-slate-500'}">${row.points}</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              `;
+            })
+            .join('');
+        }
+
+        const hintEl = document.getElementById('save-validation-hint');
+        if (!hasControlNow()) {
+          hintEl.textContent = 'Click "Take Control" above to unlock editing and finalizing games.';
+        } else if (evalRes.rows.length === 0 || evalRes.totalBuyIn <= 0) {
+          hintEl.textContent = 'Seat players and toggle buy-ins ($10 / $10 / $15) before finalizing.';
+        } else {
+          hintEl.textContent = `Pot ${formatMoney(evalRes.totalBuyIn)} • Payout ${formatMoney(evalRes.totalPayout)} • Finalizing immediately releases control.`;
+        }
+
+        updateControlUI();
+      }
+
+      function renderBiBtn(index, key, label, amount, active) {
+        const cls = active
+          ? 'border-emerald-500 bg-emerald-500/20 text-emerald-200'
+          : 'border-slate-700 bg-slate-950 text-slate-400 hover:border-slate-600 hover:text-slate-200';
+        return `
+          <button
+            type="button"
+            data-action="toggle-buyin"
+            data-index="${index}"
+            data-tier="${key}"
+            class="flex flex-col items-center justify-center rounded-xl border px-3 py-2 text-xs font-bold transition active:scale-95 ${cls}"
+          >
+            <span>${label}</span>
+            <span class="text-[11px] font-extrabold ${active ? 'text-emerald-300' : 'text-slate-500'}">${amount}</span>
+          </button>
+        `;
+      }
+
+      function handleFinalizeGame() {
+        if (!hasControlNow()) {
+          showToast('Click "Take Control" first to finalize a game.', 'warn');
+          updateControlUI();
+          return;
+        }
+
+        const dateEl = document.getElementById('entry-date');
+        const dateVal = (dateEl && dateEl.value) || getDefaultDate();
+        const evalRes = evaluateGame(draftEntries);
+        if (evalRes.rows.length === 0 || evalRes.totalBuyIn <= 0) {
+          showToast('Seat at least one player with a buy-in before finalizing.', 'error');
+          return;
+        }
+
+        const sessionObj = {
+          id: `${dateVal}_${currentGameSlot}`,
+          date: dateVal,
+          gameNum: currentGameSlot,
+          entries: evalRes.rows.map((r) => ({
+            playerId: r.playerId,
+            b1: Boolean(r.b1),
+            b2: Boolean(r.b2),
+            b3: Boolean(r.b3),
+            place: r.place ? Number(r.place) : null,
+          })),
+        };
+
+        const idx = sessions.findIndex((s) => s.id === sessionObj.id);
+        if (idx >= 0) {
+          sessions[idx] = sessionObj;
+        } else {
+          sessions.push(sessionObj);
+        }
+        persistSessions();
+
+        // Immediately release/expire control lease on Finalize Game
+        writeLease(null);
+        document.getElementById('control-conflict-banner').classList.add('hidden');
+        updateControlUI();
+        renderEntryView();
+        renderHistoryAndStandings();
+        renderRosterView();
+        showToast(`Finalized ${dateVal} — Game ${currentGameSlot}. Control released.`);
+      }
+
+      /* =====================================================================
+       * HISTORY & STANDINGS MATRIX (UNRESTRICTED VIEWING)
+       * ===================================================================== */
+      function getWeekNumber(dateObj) {
+        const d = new Date(Date.UTC(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate()));
+        const dayNum = d.getUTCDay() || 7;
+        d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+        const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+        return Math.ceil(((d - yearStart) / 86400000 + 1) / 7);
+      }
+
+      function getSeasonWeekDivisor(yearStr) {
+        const yr = Number(yearStr);
+        const now = new Date();
+        const curYr = now.getFullYear();
+        if (yr < curYr) return 52;
+        if (yr === curYr) return Math.max(1, getWeekNumber(now));
+        const dates = sessions
+          .filter((s) => s.date && s.date.startsWith(yearStr))
+          .map((s) => s.date)
+          .sort();
+        if (dates.length > 0) {
+          return Math.max(1, getWeekNumber(new Date(dates[dates.length - 1] + 'T12:00:00')));
+        }
+        return 1;
+      }
+
+      function syncYearOptions() {
+        const sel = document.getElementById('history-year-select');
+        if (!sel) return;
+        const prev = sel.value || 'All-Time';
+        const yearSet = new Set();
+        sessions.forEach((s) => {
+          if (s.date && s.date.length >= 4) yearSet.add(s.date.slice(0, 4));
+        });
+        const years = Array.from(yearSet).sort((a, b) => b.localeCompare(a));
+        sel.innerHTML =
+          `<option value="All-Time">All-Time</option>` +
+          years.map((y) => `<option value="${y}">${y}</option>`).join('');
+        sel.value = prev === 'All-Time' || years.includes(prev) ? prev : 'All-Time';
+      }
+
+      function renderHistoryAndStandings() {
+        syncYearOptions();
+        const sel = document.getElementById('history-year-select');
+        const selectedYear = sel ? sel.value : 'All-Time';
+        const isSpecificYear = selectedYear !== 'All-Time';
+        const weekDivisor = isSpecificYear ? getSeasonWeekDivisor(selectedYear) : null;
+
+        const badge = document.getElementById('attendance-qualifier-badge');
+        const badgeText = document.getElementById('attendance-qualifier-text');
+        if (badge && badgeText) {
+          if (isSpecificYear) {
+            badge.classList.remove('hidden');
+            badgeText.textContent = `Row Highlight: GP / Wk ${weekDivisor} > 0.67`;
+          } else {
+            badge.classList.add('hidden');
+          }
+        }
+
+        const yearSessions = sessions.filter((s) => (!isSpecificYear ? true : s.date && s.date.startsWith(selectedYear)));
+        // Newest date first, then Game 1 then Game 2
+        const sortedSessions = [...yearSessions].sort((a, b) => {
+          if (a.date !== b.date) return b.date.localeCompare(a.date);
+          return Number(a.gameNum) - Number(b.gameNum);
+        });
+
+        const statsByPlayer = new Map();
+        let totalPot = 0;
+
+        sortedSessions.forEach((s) => {
+          const ev = evaluateGame(s.entries || []);
+          totalPot += ev.totalBuyIn;
+
+          ev.rows.forEach((r) => {
+            const rp = getPlayerById(r.playerId);
+            if (rp && rp.hidden) return;
+            if (!statsByPlayer.has(r.playerId)) {
+              statsByPlayer.set(r.playerId, {
+                playerId: r.playerId,
+                name: rp ? rp.name : 'Unknown Player',
+                totalPoints: 0,
+                gamesPlayed: 0,
+                totalBuyIn: 0,
+                totalWin: 0,
+                avgPts: 0,
+                rank: 0,
+                bySession: new Map(),
+              });
+            }
+            const st = statsByPlayer.get(r.playerId);
+            st.totalPoints += r.points;
+            st.gamesPlayed += 1;
+            st.totalBuyIn += r.buyIn;
+            st.totalWin += r.won;
+            st.bySession.set(s.id, { points: r.points, buyIn: r.buyIn, won: r.won });
+          });
+        });
+
+        document.getElementById('history-games-count').textContent = String(sortedSessions.length);
+        document.getElementById('history-pot-total').textContent = formatMoney(totalPot);
+
+        const container = document.getElementById('history-matrix-container');
+        if (statsByPlayer.size === 0 || sortedSessions.length === 0) {
+          container.innerHTML = `<div class="p-8 text-center text-sm text-slate-400">No visible game stats recorded for ${escapeHtml(selectedYear)}.</div>`;
+          return;
+        }
+
+        const list = Array.from(statsByPlayer.values()).map((p) => ({
+          ...p,
+          avgPts: p.gamesPlayed > 0 ? p.totalPoints / p.gamesPlayed : 0,
+        }));
+
+        // Rank by highest average points per game; tie-breaker: lower total buy-in ranks higher
+        const rankedList = [...list].sort((a, b) => {
+          if (Math.abs(b.avgPts - a.avgPts) > 1e-9) {
+            return b.avgPts - a.avgPts;
+          }
+          if (a.totalBuyIn !== b.totalBuyIn) {
+            return a.totalBuyIn - b.totalBuyIn;
+          }
+          return a.name.localeCompare(b.name);
+        });
+
+        rankedList.forEach((p, idx) => {
+          const prev = rankedList[idx - 1];
+          if (
+            idx > 0 &&
+            Math.abs(p.avgPts - prev.avgPts) <= 1e-9 &&
+            p.totalBuyIn === prev.totalBuyIn
+          ) {
+            p.rank = prev.rank;
+          } else {
+            p.rank = idx + 1;
+          }
+        });
+
+        // Sort rows by Rank ascending, then Total Buy-In ($) descending for selected view, then name
+        rankedList.sort((a, b) => {
+          if (a.rank !== b.rank) return a.rank - b.rank;
+          if (b.totalBuyIn !== a.totalBuyIn) return b.totalBuyIn - a.totalBuyIn;
+          return a.name.localeCompare(b.name);
+        });
+
+        let html = `<table class="min-w-full border-collapse text-left text-xs sm:text-sm"><thead>`;
+        html += `<tr class="border-b border-slate-800 bg-slate-950 text-[11px] font-bold uppercase tracking-wider text-slate-400">`;
+        html += `<th class="sticky left-0 z-20 bg-slate-950 px-3 py-2.5 border-r border-slate-800 sticky-shadow-right">Player Name</th>`;
+        html += `<th class="px-3 py-2.5 text-center border-r border-slate-800/70">Rank</th>`;
+        html += `<th class="px-3 py-2.5 text-right border-r border-slate-800/70">Total Pts</th>`;
+        html += `<th class="px-3 py-2.5 text-center border-r border-slate-800/70">GP</th>`;
+        html += `<th class="px-3 py-2.5 text-right border-r border-slate-800/70">Buy-In ($)</th>`;
+        html += `<th class="px-3 py-2.5 text-right border-r border-slate-800/70">Won ($)</th>`;
+        html += `<th class="px-3 py-2.5 text-right border-r border-slate-800">Avg Pts</th>`;
+
+        sortedSessions.forEach((s) => {
+          const parts = (s.date || '').split('-');
+          const shortD = parts.length === 3 ? `${Number(parts[1])}/${Number(parts[2])}/${parts[0].slice(2)}` : s.date;
+          html += `<th colspan="3" class="px-3 py-2.5 border-r border-slate-800 text-center text-emerald-300 bg-felt-950/70">${shortD} &bull; G${s.gameNum}</th>`;
+        });
+        html += `</tr>`;
+
+        html += `<tr class="border-b border-slate-800 bg-slate-900 text-[10px] font-bold uppercase tracking-wider text-slate-400">`;
+        html += `<th class="sticky left-0 z-20 bg-slate-900 px-3 py-2 border-r border-slate-800 sticky-shadow-right">Summary</th>`;
+        html += `<th colspan="6" class="px-3 py-2 border-r border-slate-800 text-center">Season / Period Totals</th>`;
+        sortedSessions.forEach(() => {
+          html += `<th class="px-2 py-2 text-center border-r border-slate-800/50 text-amber-300">Pts</th>`;
+          html += `<th class="px-2 py-2 text-right border-r border-slate-800/50 text-slate-300">Buy-In ($)</th>`;
+          html += `<th class="px-2 py-2 text-right border-r border-slate-800 text-emerald-300">Won ($)</th>`;
+        });
+        html += `</tr></thead><tbody class="divide-y divide-slate-800/80">`;
+
+        rankedList.forEach((p) => {
+          const highlightRow = isSpecificYear && weekDivisor > 0 && p.gamesPlayed / weekDivisor > 0.67;
+          const rowClass = highlightRow ? 'bg-indigo-950/80 hover:bg-indigo-900/75' : 'hover:bg-slate-800/40';
+          const stickyClass = highlightRow ? 'bg-indigo-950 text-indigo-100' : 'bg-slate-900 text-white';
+
+          html += `<tr class="${rowClass}">`;
+          html += `<td class="sticky left-0 z-10 ${stickyClass} px-3 py-2.5 font-bold border-r border-slate-800 sticky-shadow-right whitespace-nowrap">${escapeHtml(p.name)}</td>`;
+          html += `<td class="px-3 py-2.5 text-center font-extrabold text-amber-300 border-r border-slate-800/60">#${p.rank}</td>`;
+          html += `<td class="px-3 py-2.5 text-right font-extrabold text-white border-r border-slate-800/60">${p.totalPoints}</td>`;
+          html += `<td class="px-3 py-2.5 text-center font-semibold text-slate-200 border-r border-slate-800/60">${p.gamesPlayed}</td>`;
+          html += `<td class="px-3 py-2.5 text-right text-slate-300 border-r border-slate-800/60">${formatMoney(p.totalBuyIn)}</td>`;
+          html += `<td class="px-3 py-2.5 text-right font-bold text-emerald-400 border-r border-slate-800/60">${formatMoney(p.totalWin)}</td>`;
+          html += `<td class="px-3 py-2.5 text-right font-extrabold text-cyan-300 border-r border-slate-800">${p.avgPts.toFixed(2)}</td>`;
+
+          sortedSessions.forEach((s) => {
+            const cell = p.bySession.get(s.id);
+            if (cell) {
+              html += `<td class="px-2 py-2.5 text-center font-bold text-amber-300 border-r border-slate-800/40">${cell.points}</td>`;
+              html += `<td class="px-2 py-2.5 text-right text-slate-300 border-r border-slate-800/40">${formatMoney(cell.buyIn)}</td>`;
+              html += `<td class="px-2 py-2.5 text-right font-semibold text-emerald-400 border-r border-slate-800">${formatMoney(cell.won)}</td>`;
+            } else {
+              html += `<td class="px-2 py-2.5 text-center text-slate-600 border-r border-slate-800/40">&mdash;</td>`;
+              html += `<td class="px-2 py-2.5 text-right text-slate-600 border-r border-slate-800/40">&mdash;</td>`;
+              html += `<td class="px-2 py-2.5 text-right text-slate-600 border-r border-slate-800">&mdash;</td>`;
+            }
+          });
+
+          html += `</tr>`;
+        });
+
+        html += `</tbody></table>`;
+        container.innerHTML = html;
+      }
+
+      /* =====================================================================
+       * ROSTER VIEW (UNRESTRICTED VIEWING; PASSCODE FOR WRITES)
+       * ===================================================================== */
+      function countPlayerStats(playerId) {
+        let count = 0;
+        sessions.forEach((s) => {
+          if ((s.entries || []).some((e) => e.playerId === playerId)) count += 1;
+        });
+        return count;
+      }
+
+      function requireUnlockThen(fn) {
+        if (isPasscodeUnlocked) {
+          fn();
+        } else {
+          openPasscodeModal('Enter club passcode to modify the roster.', fn);
+        }
+      }
+
+      function renderRosterView() {
+        const container = document.getElementById('roster-list-container');
+        if (!container) return;
+
+        const sorted = [...roster].sort((a, b) => {
+          if (Boolean(a.hidden) !== Boolean(b.hidden)) return a.hidden ? 1 : -1;
+          return a.name.localeCompare(b.name);
+        });
+
+        container.innerHTML = sorted
+          .map((p) => {
+            const gp = countPlayerStats(p.id);
+            const hidden = Boolean(p.hidden);
+
+            if (editingRosterId === p.id) {
+              return `
+                <div class="flex flex-wrap items-center gap-2 rounded-xl border border-emerald-500/50 bg-slate-950 p-3">
+                  <input
+                    id="roster-rename-input"
+                    type="text"
+                    value="${escapeHtml(p.name)}"
+                    class="min-w-0 flex-1 rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-sm font-semibold text-white focus:border-emerald-500 focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    data-action="save-roster-rename"
+                    data-player-id="${escapeHtml(p.id)}"
+                    class="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-500"
+                  >
+                    Save Name
+                  </button>
+                  <button
+                    type="button"
+                    data-action="cancel-roster-edit"
+                    class="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-400 hover:bg-slate-800"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              `;
+            }
+
+            let confirmHtml = '';
+            if (confirmDeleteStatsId === p.id) {
+              confirmHtml = `
+                <div class="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-500/40 bg-amber-950/60 px-3 py-2 text-xs text-amber-100">
+                  <span>Delete ${gp} game stat record(s) for ${escapeHtml(p.name)}?</span>
+                  <div class="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      data-action="confirm-delete-stats"
+                      data-player-id="${escapeHtml(p.id)}"
+                      class="rounded bg-amber-500 px-2.5 py-1 text-xs font-bold text-slate-950 hover:bg-amber-400"
+                    >
+                      Yes, Delete Stats
+                    </button>
+                    <button
+                      type="button"
+                      data-action="cancel-roster-edit"
+                      class="rounded px-2 py-1 text-xs font-semibold text-slate-300 hover:bg-slate-800"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              `;
+            } else if (confirmDeleteUserId === p.id) {
+              confirmHtml = `
+                <div class="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-rose-500/40 bg-rose-950/60 px-3 py-2 text-xs text-rose-100">
+                  <span>Permanently delete user ${escapeHtml(p.name)}?</span>
+                  <div class="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      data-action="confirm-delete-user"
+                      data-player-id="${escapeHtml(p.id)}"
+                      class="rounded bg-rose-600 px-2.5 py-1 text-xs font-bold text-white hover:bg-rose-500"
+                    >
+                      Yes, Delete User
+                    </button>
+                    <button
+                      type="button"
+                      data-action="cancel-roster-edit"
+                      class="rounded px-2 py-1 text-xs font-semibold text-slate-300 hover:bg-slate-800"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              `;
+            }
+
+            let extraBtn = '';
+            if (hidden) {
+              if (gp > 0) {
+                extraBtn = `
+                  <button
+                    type="button"
+                    data-action="request-delete-stats"
+                    data-player-id="${escapeHtml(p.id)}"
+                    class="rounded-lg border border-amber-500/40 bg-amber-500/15 px-2.5 py-1 text-xs font-bold text-amber-200 hover:bg-amber-500/25"
+                  >
+                    Delete Stats (${gp})
+                  </button>
+                `;
+              } else {
+                extraBtn = `
+                  <button
+                    type="button"
+                    data-action="request-delete-user"
+                    data-player-id="${escapeHtml(p.id)}"
+                    class="rounded-lg border border-rose-500/40 bg-rose-500/15 px-2.5 py-1 text-xs font-bold text-rose-200 hover:bg-rose-500/25"
+                  >
+                    Delete User
+                  </button>
+                `;
+              }
+            }
+
+            return `
+              <div class="rounded-xl border ${hidden ? 'border-slate-800/70 bg-slate-950/60' : 'border-slate-800 bg-slate-950'} p-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="truncate text-sm font-bold ${hidden ? 'text-slate-400 line-through' : 'text-white'}">${escapeHtml(p.name)}</span>
+                    ${
+                      hidden
+                        ? '<span class="rounded-full bg-slate-800 px-2 py-0.5 text-[10px] font-bold uppercase text-slate-400">Hidden</span>'
+                        : `<span class="text-xs text-slate-500">${gp} GP</span>`
+                    }
+                  </div>
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <button
+                      type="button"
+                      data-action="start-rename-player"
+                      data-player-id="${escapeHtml(p.id)}"
+                      class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-xs font-semibold text-emerald-300 hover:bg-slate-800"
+                    >
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      data-action="toggle-hide-player"
+                      data-player-id="${escapeHtml(p.id)}"
+                      class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-xs font-semibold ${hidden ? 'text-cyan-300' : 'text-amber-300'} hover:bg-slate-800"
+                    >
+                      ${hidden ? 'Unhide' : 'Hide'}
+                    </button>
+                    ${extraBtn}
+                  </div>
+                </div>
+                ${confirmHtml}
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      /* =====================================================================
+       * EXPORT & RESET
+       * ===================================================================== */
+      function triggerDownload(filename, text, mime) {
+        const blob = new Blob([text], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      function handleExportJSON() {
+        const data = {
+          exportedAt: new Date().toISOString(),
+          roster,
+          sessions: sessions.map((s) => ({
+            ...s,
+            evaluated: evaluateGame(s.entries || []),
+          })),
+        };
+        triggerDownload('abington-poker-crew.json', JSON.stringify(data, null, 2), 'application/json');
+        showToast('Exported JSON.');
+      }
+
+      function handleExportCSV() {
+        const header = ['Date', 'Game #', 'Player ID', 'Player Name', 'BI 1 ($10)', 'BI 2 ($10)', 'BI 3 ($15)', 'Place', 'Buy-In ($)', 'Won ($)', 'Points'];
+        const lines = [header];
+        sessions.forEach((s) => {
+          const ev = evaluateGame(s.entries || []);
+          ev.rows.forEach((r) => {
+            lines.push([
+              s.date,
+              s.gameNum,
+              r.playerId,
+              r.playerName,
+              r.b1 ? 10 : 0,
+              r.b2 ? 10 : 0,
+              r.b3 ? 15 : 0,
+              r.place || '',
+              r.buyIn,
+              r.won,
+              r.points,
+            ]);
+          });
+        });
+        const csv = lines.map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(',')).join('\n');
+        triggerDownload('abington-poker-crew.csv', csv, 'text/csv;charset=utf-8;');
+        showToast('Exported CSV.');
+      }
+
+      function handleResetSampleData() {
+        roster = INITIAL_ROSTER.map((p) => ({ ...p }));
+        sessions = buildInitialSessions();
+        persistRoster();
+        persistSessions();
+        writeLease(null);
+        editingRosterId = null;
+        confirmDeleteStatsId = null;
+        confirmDeleteUserId = null;
+        currentGameSlot = 1;
+        const defDate = getDefaultDate();
+        document.getElementById('entry-date').value = defDate;
+        draftEntries = loadSessionIntoDraft(defDate, 1) ? draftEntries : createStarterDraft();
+        document.getElementById('backup-modal').classList.add('hidden');
+        document.getElementById('backup-modal').classList.remove('flex');
+        renderEntryView();
+        renderHistoryAndStandings();
+        renderRosterView();
+        showToast('Sample league data restored.');
+      }
+
+      /* =====================================================================
+       * EVENT DELEGATION & RESILIENT INITIALIZATION
+       * ===================================================================== */
+      function bindEvents() {
+        document.addEventListener('click', (event) => {
+          try {
+            const actionBtn = event.target.closest('[data-action]');
+            if (!actionBtn) return;
+            const action = actionBtn.getAttribute('data-action');
+
+            switch (action) {
+              case 'switch-tab': {
+                const tab = actionBtn.getAttribute('data-tab');
+                if (tab) setActiveTab(tab);
+                break;
+              }
+              case 'close-passcode-modal':
+                closePasscodeModal(true);
+                break;
+              case 'unlock-passcode':
+                handleSubmitPasscode();
+                break;
+              case 'change-passcode':
+                handleChangePasscode();
+                break;
+              case 'open-backup-modal': {
+                const bm = document.getElementById('backup-modal');
+                if (bm) {
+                  bm.classList.remove('hidden');
+                  bm.classList.add('flex');
+                }
+                break;
+              }
+              case 'close-backup-modal': {
+                const bm = document.getElementById('backup-modal');
+                if (bm) {
+                  bm.classList.add('hidden');
+                  bm.classList.remove('flex');
+                }
+                break;
+              }
+              case 'take-control':
+                initiateTakeControl(false);
+                break;
+              case 'override-control':
+                initiateTakeControl(true);
+                break;
+              case 'dismiss-conflict':
+                document.getElementById('control-conflict-banner').classList.add('hidden');
+                break;
+              case 'release-control':
+                releaseControlLease('Control released.');
+                break;
+              case 'select-game-slot': {
+                const slotNum = Number(actionBtn.getAttribute('data-slot'));
+                handleDateOrSlotChange(slotNum);
+                break;
+              }
+              case 'add-player-to-draft': {
+                if (!hasControlNow()) {
+                  showToast('Click "Take Control" first.', 'warn');
+                  return;
+                }
+                const sel = document.getElementById('add-player-select');
+                const chosenId = sel ? sel.value : '';
+                if (!chosenId) {
+                  showToast('Select an available player first.', 'warn');
+                  return;
+                }
+                if (draftEntries.some((e) => e.playerId === chosenId)) {
+                  showToast('Player already seated.', 'error');
+                  return;
+                }
+                draftEntries.push({ playerId: chosenId, b1: true, b2: false, b3: false, place: null });
+                renderEntryView();
+                break;
+              }
+              case 'load-saved-session': {
+                const dVal = document.getElementById('entry-date').value || getDefaultDate();
+                if (loadSessionIntoDraft(dVal, currentGameSlot)) {
+                  renderEntryView();
+                  showToast('Reloaded saved session.');
+                }
+                break;
+              }
+              case 'remove-draft-row': {
+                if (!hasControlNow()) {
+                  showToast('Click "Take Control" first.', 'warn');
+                  return;
+                }
+                const idx = Number(actionBtn.getAttribute('data-index'));
+                if (!Number.isNaN(idx) && draftEntries[idx]) {
+                  draftEntries.splice(idx, 1);
+                  renderEntryView();
+                }
+                break;
+              }
+              case 'toggle-buyin': {
+                if (!hasControlNow()) {
+                  showToast('Click "Take Control" first.', 'warn');
+                  return;
+                }
+                const idx = Number(actionBtn.getAttribute('data-index'));
+                const tier = actionBtn.getAttribute('data-tier');
+                if (!Number.isNaN(idx) && draftEntries[idx] && tier) {
+                  draftEntries[idx][tier] = !draftEntries[idx][tier];
+                  renderEntryView();
+                }
+                break;
+              }
+              case 'clear-draft':
+                if (!hasControlNow()) {
+                  showToast('Click "Take Control" first.', 'warn');
+                  return;
+                }
+                draftEntries = [];
+                renderEntryView();
+                showToast('Table cleared.', 'warn');
+                break;
+              case 'finalize-game':
+                handleFinalizeGame();
+                break;
+              case 'export-csv':
+                handleExportCSV();
+                break;
+              case 'export-json':
+                handleExportJSON();
+                break;
+              case 'reset-sample-data':
+                handleResetSampleData();
+                break;
+              case 'add-roster-player': {
+                requireUnlockThen(() => {
+                  const inp = document.getElementById('new-roster-player-input');
+                  const name = (inp ? inp.value : '').trim();
+                  if (!name) {
+                    showToast('Enter a player name.', 'warn');
+                    return;
+                  }
+                  if (roster.some((p) => p.name.toLowerCase() === name.toLowerCase())) {
+                    showToast('Player already exists.', 'warn');
+                    return;
+                  }
+                  roster.push({
+                    id: 'plr_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5),
+                    name,
+                    hidden: false,
+                  });
+                  persistRoster();
+                  if (inp) inp.value = '';
+                  renderRosterView();
+                  renderEntryView();
+                  showToast(`Added ${name}.`);
+                });
+                break;
+              }
+              case 'start-rename-player': {
+                const pid = actionBtn.getAttribute('data-player-id');
+                requireUnlockThen(() => {
+                  editingRosterId = pid;
+                  confirmDeleteStatsId = null;
+                  confirmDeleteUserId = null;
+                  renderRosterView();
+                  const renameInp = document.getElementById('roster-rename-input');
+                  if (renameInp) {
+                    renameInp.focus();
+                    renameInp.select();
+                  }
+                });
+                break;
+              }
+              case 'save-roster-rename': {
+                const pid = actionBtn.getAttribute('data-player-id');
+                const renameInp = document.getElementById('roster-rename-input');
+                const nextName = (renameInp ? renameInp.value : '').trim();
+                if (!nextName) {
+                  showToast('Name cannot be empty.', 'error');
+                  return;
+                }
+                if (roster.some((p) => p.id !== pid && p.name.toLowerCase() === nextName.toLowerCase())) {
+                  showToast('Another player already has that name.', 'warn');
+                  return;
+                }
+                const target = getPlayerById(pid);
+                if (target) {
+                  target.name = nextName;
+                  persistRoster();
+                  editingRosterId = null;
+                  renderRosterView();
+                  renderEntryView();
+                  renderHistoryAndStandings();
+                  showToast(`Renamed to ${nextName}.`);
+                }
+                break;
+              }
+              case 'cancel-roster-edit':
+                editingRosterId = null;
+                confirmDeleteStatsId = null;
+                confirmDeleteUserId = null;
+                renderRosterView();
+                break;
+              case 'toggle-hide-player': {
+                const pid = actionBtn.getAttribute('data-player-id');
+                requireUnlockThen(() => {
+                  const target = getPlayerById(pid);
+                  if (!target) return;
+                  target.hidden = !target.hidden;
+                  confirmDeleteStatsId = null;
+                  confirmDeleteUserId = null;
+                  persistRoster();
+                  renderRosterView();
+                  renderEntryView();
+                  renderHistoryAndStandings();
+                  showToast(target.hidden ? `Hid ${target.name}.` : `Unhid ${target.name}.`);
+                });
+                break;
+              }
+              case 'request-delete-stats': {
+                const pid = actionBtn.getAttribute('data-player-id');
+                requireUnlockThen(() => {
+                  confirmDeleteStatsId = pid;
+                  confirmDeleteUserId = null;
+                  renderRosterView();
+                });
+                break;
+              }
+              case 'confirm-delete-stats': {
+                const pid = actionBtn.getAttribute('data-player-id');
+                const target = getPlayerById(pid);
+                if (!target || !target.hidden) {
+                  showToast('Hide player first before deleting stats.', 'warn');
+                  return;
+                }
+                sessions = sessions
+                  .map((s) => ({
+                    ...s,
+                    entries: (s.entries || []).filter((e) => e.playerId !== pid),
+                  }))
+                  .filter((s) => s.entries.length > 0);
+                draftEntries = draftEntries.filter((e) => e.playerId !== pid);
+                confirmDeleteStatsId = null;
+                persistSessions();
+                renderRosterView();
+                renderEntryView();
+                renderHistoryAndStandings();
+                showToast(`Deleted stats for ${target.name}.`);
+                break;
+              }
+              case 'request-delete-user': {
+                const pid = actionBtn.getAttribute('data-player-id');
+                requireUnlockThen(() => {
+                  confirmDeleteUserId = pid;
+                  confirmDeleteStatsId = null;
+                  renderRosterView();
+                });
+                break;
+              }
+              case 'confirm-delete-user': {
+                const pid = actionBtn.getAttribute('data-player-id');
+                const target = getPlayerById(pid);
+                if (!target) return;
+                if (countPlayerStats(pid) > 0) {
+                  showToast('Delete player stats before deleting user.', 'warn');
+                  return;
+                }
+                roster = roster.filter((p) => p.id !== pid);
+                draftEntries = draftEntries.filter((e) => e.playerId !== pid);
+                confirmDeleteUserId = null;
+                persistRoster();
+                renderRosterView();
+                renderEntryView();
+                renderHistoryAndStandings();
+                showToast(`Deleted user ${target.name}.`);
+                break;
+              }
+            }
+          } catch (err) {
+            console.error('Click handler error:', err);
+          }
+        });
+
+        document.addEventListener('change', (event) => {
+          try {
+            const el = event.target;
+            if (!el) return;
+
+            if (el.id === 'entry-date') {
+              handleDateOrSlotChange(null);
+            } else if (el.id === 'history-year-select') {
+              renderHistoryAndStandings();
+            } else if (el.getAttribute('data-action') === 'change-place') {
+              if (!hasControlNow()) {
+                showToast('Click "Take Control" first.', 'warn');
+                renderEntryView();
+                return;
+              }
+              const idx = Number(el.getAttribute('data-index'));
+              const val = el.value === '' ? null : Number(el.value);
+              if (!Number.isNaN(idx) && draftEntries[idx]) {
+                if (val !== null) {
+                  draftEntries.forEach((entry, i) => {
+                    if (i !== idx && entry.place === val) {
+                      entry.place = null;
+                    }
+                  });
+                }
+                draftEntries[idx].place = val;
+                renderEntryView();
+              }
+            }
+          } catch (err) {
+            console.error('Change handler error:', err);
+          }
+        });
+
+        document.addEventListener('keydown', (event) => {
+          try {
+            if (event.key === 'Enter') {
+              if (document.activeElement && document.activeElement.id === 'passcode-input') {
+                event.preventDefault();
+                handleSubmitPasscode();
+              } else if (document.activeElement && document.activeElement.id === 'roster-rename-input') {
+                event.preventDefault();
+                const saveBtn = document.querySelector('[data-action="save-roster-rename"]');
+                if (saveBtn) saveBtn.click();
+              }
+            } else if (event.key === 'Escape') {
+              closePasscodeModal(true);
+              const bm = document.getElementById('backup-modal');
+              if (bm && !bm.classList.contains('hidden')) {
+                bm.classList.add('hidden');
+                bm.classList.remove('flex');
+              }
+            }
+          } catch (err) {
+            console.error('Keydown handler error:', err);
+          }
+        });
+
+        try {
+          window.addEventListener('storage', (ev) => {
+            if (ev.key === STORAGE_KEYS.LEASE || ev.key === STORAGE_KEYS.SESSIONS || ev.key === STORAGE_KEYS.ROSTER) {
+              refreshLocalStateFromStorage();
+              updateControlUI();
+              renderEntryView();
+            }
+          });
+        } catch (err) {}
+      }
+
+      function initApp() {
+        try {
+          sessionId = getSessionId();
+          try {
+            if (typeof window !== 'undefined' && window.sessionStorage) {
+              isPasscodeUnlocked = window.sessionStorage.getItem(STORAGE_KEYS.UNLOCKED) === '1';
+            }
+          } catch (err) {
+            isPasscodeUnlocked = false;
+          }
+
+          loadInitialData();
+
+          const dateInput = document.getElementById('entry-date');
+          const initialDate = getDefaultDate();
+          if (dateInput) {
+            dateInput.value = initialDate;
+          }
+
+          currentGameSlot = 1;
+          if (!loadSessionIntoDraft(initialDate, 1)) {
+            draftEntries = createStarterDraft();
+          }
+
+          bindEvents();
+          startTimerLoop();
+          setActiveTab('entry');
+          renderHistoryAndStandings();
+          renderRosterView();
+          updateControlUI();
+        } catch (err) {
+          console.error('Initialization error:', err);
+          try {
+            bindEvents();
+            setActiveTab('entry');
+          } catch (e) {}
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initApp);
+      } else {
+        initApp();
+      }
+    })();
+  </script>
+</body>
+</html>
