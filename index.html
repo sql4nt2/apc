@@ -8,6 +8,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Firebase Compat SDKs (work reliably on both GitHub Pages HTTPS and local file://) -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -76,11 +77,14 @@
 <body class="relative min-h-screen bg-slate-950 text-slate-100 pb-16">
   <div class="apc-bg-pattern" aria-hidden="true"></div>
 
-  <!-- Top Header -->
-  <header class="sticky top-0 z-30 border-b border-slate-800/90 bg-slate-950/85 backdrop-blur-md">
-    <div class="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-3 sm:px-6">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-500 via-emerald-600 to-teal-800 text-white shadow-lg shadow-emerald-950/60">
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="pointer-events-none fixed top-24 left-1/2 z-50 w-[92%] max-w-md -translate-x-1/2 space-y-2"></div>
+
+  <!-- ==================== AUTHENTICATION LOGIN GATE ==================== -->
+  <section id="auth-gate" class="relative z-10 mx-auto flex min-h-screen max-w-md items-center px-4 py-10">
+    <div class="w-full rounded-2xl border border-slate-800 bg-slate-900/95 p-6 shadow-2xl space-y-5">
+      <div class="flex items-center gap-3">
+        <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-500 via-emerald-600 to-teal-800 text-white shadow-lg shadow-emerald-950/60">
           <svg class="h-6 w-6" viewBox="0 0 32 32" fill="none" aria-hidden="true">
             <path d="M8 15C3 13 2 7 6 4C6.5 8 8.5 11 11 12Z" fill="#FEF3C7"/>
             <path d="M24 15C29 13 30 7 26 4C25.5 8 23.5 11 21 12Z" fill="#FEF3C7"/>
@@ -91,389 +95,536 @@
             <rect x="10" y="25" width="12" height="3" rx="1.5" fill="#F59E0B"/>
           </svg>
         </div>
-        <div class="truncate">
-          <h1 class="text-base font-extrabold tracking-tight text-white sm:text-lg truncate">Abington Poker Crew</h1>
-          <p class="text-[11px] font-medium text-emerald-400/90 truncate">4-2-1 (&lt;$150) &bull; 8-4-2-1 (&ge;$150)</p>
+        <div>
+          <h1 class="text-lg font-extrabold tracking-tight text-white">Abington Poker Crew</h1>
+          <p class="text-xs text-slate-400">Crew sign-in required for live games &amp; standings</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <span
-          id="fb-sync-pill"
-          class="inline-flex items-center gap-1.5 rounded-full border border-amber-500/40 bg-amber-500/15 px-2.5 py-1 text-[11px] font-bold text-amber-300"
-          title="Firebase Realtime Database connection status"
-        >
-          <span id="fb-sync-dot" class="h-2 w-2 rounded-full bg-amber-400 animate-pulse"></span>
-          <span id="fb-sync-text">Connecting...</span>
-        </span>
+      <form id="auth-login-form" class="space-y-4">
+        <div>
+          <label for="auth-email-input" class="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-400">
+            Email Address
+          </label>
+          <input
+            id="auth-email-input"
+            name="email"
+            type="email"
+            autocomplete="email"
+            required
+            placeholder="player@example.com"
+            class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
+          />
+        </div>
+
+        <div>
+          <label for="auth-password-input" class="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-400">
+            Password
+          </label>
+          <input
+            id="auth-password-input"
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            required
+            placeholder="Enter password"
+            class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
+          />
+        </div>
+
         <button
-          type="button"
-          data-action="open-backup-modal"
-          class="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800/90 px-3 py-2 text-xs font-semibold text-slate-200 transition hover:bg-slate-700 active:scale-95"
+          id="auth-login-submit-btn"
+          type="submit"
+          class="w-full rounded-xl bg-emerald-500 py-3 text-sm font-extrabold text-slate-950 shadow-lg transition hover:bg-emerald-400 active:scale-[0.98]"
         >
-          <span>Export / Data</span>
+          Sign In
+        </button>
+      </form>
+
+      <div class="flex items-center justify-between border-t border-slate-800 pt-3 text-xs">
+        <span class="text-slate-500">Password managers supported</span>
+        <button
+          id="auth-forgot-password-btn"
+          type="button"
+          class="font-semibold text-cyan-300 underline hover:text-cyan-200"
+        >
+          Forgot Password?
         </button>
       </div>
-    </div>
 
-    <div class="mx-auto max-w-6xl px-3 pb-2.5 sm:px-6">
-      <div class="grid grid-cols-3 gap-1.5 rounded-2xl bg-slate-900 p-1 border border-slate-800" role="tablist">
-        <button
-          id="tab-btn-entry"
-          type="button"
-          role="tab"
-          data-action="switch-tab"
-          data-tab="entry"
-          class="rounded-xl py-2.5 text-xs sm:text-sm font-bold transition-all bg-emerald-600 text-white shadow-sm"
-        >
-          Data Entry
-        </button>
-        <button
-          id="tab-btn-history"
-          type="button"
-          role="tab"
-          data-action="switch-tab"
-          data-tab="history"
-          class="rounded-xl py-2.5 text-xs sm:text-sm font-bold transition-all text-slate-400 hover:text-white"
-        >
-          History &amp; Standings
-        </button>
-        <button
-          id="tab-btn-roster"
-          type="button"
-          role="tab"
-          data-action="switch-tab"
-          data-tab="roster"
-          class="rounded-xl py-2.5 text-xs sm:text-sm font-bold transition-all text-slate-400 hover:text-white"
-        >
-          Roster
-        </button>
+      <p id="auth-gate-message" role="status" class="min-h-[18px] text-xs font-semibold text-slate-300"></p>
+    </div>
+  </section>
+
+  <!-- ==================== MAIN AUTHENTICATED APP ==================== -->
+  <div id="authenticated-app" class="hidden">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 border-b border-slate-800/90 bg-slate-950/85 backdrop-blur-md">
+      <div class="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-3 sm:px-6">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-500 via-emerald-600 to-teal-800 text-white shadow-lg shadow-emerald-950/60">
+            <svg class="h-6 w-6" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+              <path d="M8 15C3 13 2 7 6 4C6.5 8 8.5 11 11 12Z" fill="#FEF3C7"/>
+              <path d="M24 15C29 13 30 7 26 4C25.5 8 23.5 11 21 12Z" fill="#FEF3C7"/>
+              <path d="M7 18C7 11 25 11 25 18H7Z" fill="#FBBF24"/>
+              <rect x="6" y="17" width="20" height="3" rx="1.5" fill="#D97706"/>
+              <rect x="14.5" y="12" width="3" height="9" rx="1" fill="#FEF08A"/>
+              <path d="M12 20H20L19 25H13L12 20Z" fill="#B45309"/>
+              <rect x="10" y="25" width="12" height="3" rx="1.5" fill="#F59E0B"/>
+            </svg>
+          </div>
+          <div class="truncate">
+            <h1 class="text-base font-extrabold tracking-tight text-white sm:text-lg truncate">Abington Poker Crew</h1>
+            <p class="text-[11px] font-medium text-emerald-400/90 truncate">4-2-1 (&lt;$150) &bull; 8-4-2-1 (&ge;$150)</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <span
+            id="fb-sync-pill"
+            class="inline-flex items-center gap-1.5 rounded-full border border-amber-500/40 bg-amber-500/15 px-2.5 py-1 text-[11px] font-bold text-amber-300"
+            title="Firebase Realtime Database connection status"
+          >
+            <span id="fb-sync-dot" class="h-2 w-2 rounded-full bg-amber-400 animate-pulse"></span>
+            <span id="fb-sync-text">Connecting...</span>
+          </span>
+          <button
+            type="button"
+            data-action="toggle-account-password-panel"
+            class="inline-flex items-center gap-1 rounded-xl border border-slate-700 bg-slate-800/90 px-2.5 py-2 text-xs font-semibold text-cyan-200 transition hover:bg-slate-700 active:scale-95"
+            title="Change your account password"
+          >
+            <span>Password</span>
+          </button>
+          <button
+            type="button"
+            data-action="open-backup-modal"
+            class="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800/90 px-3 py-2 text-xs font-semibold text-slate-200 transition hover:bg-slate-700 active:scale-95"
+          >
+            <span>Export / Data</span>
+          </button>
+          <button
+            type="button"
+            data-action="auth-sign-out"
+            class="inline-flex items-center rounded-xl border border-rose-500/35 bg-rose-500/10 px-2.5 py-2 text-xs font-semibold text-rose-200 transition hover:bg-rose-500/20 active:scale-95"
+          >
+            <span>Sign Out</span>
+          </button>
+        </div>
       </div>
-    </div>
-  </header>
 
-  <!-- Toast Notification Container -->
-  <div id="toast-container" class="pointer-events-none fixed top-24 left-1/2 z-50 w-[92%] max-w-md -translate-x-1/2 space-y-2"></div>
+      <!-- Signed-in Account & Change Password Bar -->
+      <div class="mx-auto max-w-6xl px-3 pb-2 sm:px-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+          <span>Signed in as <strong id="signed-in-email-label" class="text-slate-200"></strong></span>
+          <span class="text-slate-500">Use Password button to update your password anytime</span>
+        </div>
 
-  <!-- Main Content Area -->
-  <main class="relative z-10 mx-auto max-w-6xl px-3 pt-4 sm:px-6 sm:pt-6">
-    <!-- ==================== TAB 1: DATA ENTRY ==================== -->
-    <section id="view-entry" class="space-y-5">
-      <div id="control-lease-card" class="rounded-2xl border border-amber-500/35 bg-slate-900/95 p-4 shadow-xl">
-        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div class="space-y-1">
-            <div class="flex flex-wrap items-center gap-2">
-              <span id="control-status-badge" class="inline-flex items-center rounded-full border border-amber-500/40 bg-amber-500/15 px-2.5 py-0.5 text-xs font-bold text-amber-300">
-                Control Available
-              </span>
-              <span id="control-timer-readout" class="text-xs font-semibold text-cyan-300"></span>
+        <div id="account-change-pw-panel" class="mt-2 hidden rounded-xl border border-cyan-500/30 bg-slate-900/95 p-3.5 shadow-xl">
+          <div class="mb-2 flex items-center justify-between">
+            <span class="text-xs font-bold text-cyan-300">Change Your Account Password</span>
+            <button type="button" data-action="close-account-password-panel" class="text-xs font-bold text-slate-400 hover:text-white">&#10005;</button>
+          </div>
+          <form id="account-change-pw-form" class="grid grid-cols-1 gap-2.5 sm:grid-cols-3 sm:items-end">
+            <input id="account-pw-username-hint" type="email" autocomplete="username" class="hidden" aria-hidden="true" tabindex="-1" />
+            <div>
+              <label for="account-current-pw" class="mb-1 block text-[11px] font-semibold text-slate-400">Current Password</label>
+              <input
+                id="account-current-pw"
+                type="password"
+                autocomplete="current-password"
+                required
+                class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-white focus:border-cyan-500 focus:outline-none"
+              />
             </div>
-            <p id="control-lease-detail" class="text-xs text-slate-400">
-              Click "Take Control" to verify club passcode, check the 6-minute window, refresh data, and start a 5-minute control lease.
-            </p>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-2 shrink-0">
-            <button
-              id="take-control-btn"
-              type="button"
-              data-action="take-control"
-              class="rounded-xl bg-amber-500 px-4 py-2.5 text-xs sm:text-sm font-extrabold text-slate-950 shadow-md transition hover:bg-amber-400 active:scale-95"
-            >
-              Take Control
-            </button>
-            <button
-              id="release-control-btn"
-              type="button"
-              data-action="release-control"
-              class="hidden rounded-xl border border-slate-700 bg-slate-800 px-3 py-2.5 text-xs font-semibold text-slate-200 transition hover:bg-slate-700 active:scale-95"
-            >
-              Release Control
-            </button>
-          </div>
-        </div>
-
-        <div id="control-conflict-banner" class="mt-3 hidden rounded-xl border border-rose-500/40 bg-rose-950/80 p-3.5 text-xs text-rose-100">
-          <div id="control-conflict-text" class="font-semibold"></div>
-          <div class="mt-2.5 flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              data-action="override-control"
-              class="rounded-lg bg-rose-500 px-3 py-1.5 text-xs font-extrabold text-white hover:bg-rose-400 active:scale-95"
-            >
-              Override Control
-            </button>
-            <button
-              type="button"
-              data-action="dismiss-conflict"
-              class="rounded-lg border border-rose-400/30 bg-rose-950 px-2.5 py-1.5 text-xs font-semibold text-rose-200 hover:bg-rose-900"
-            >
-              Cancel
-            </button>
-          </div>
+            <div>
+              <label for="account-new-pw" class="mb-1 block text-[11px] font-semibold text-slate-400">New Password (min 6 chars)</label>
+              <input
+                id="account-new-pw"
+                type="password"
+                autocomplete="new-password"
+                minlength="6"
+                required
+                class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-white focus:border-cyan-500 focus:outline-none"
+              />
+            </div>
+            <div class="flex gap-2">
+              <button
+                type="submit"
+                class="flex-1 rounded-lg bg-cyan-400 px-3 py-1.5 text-xs font-extrabold text-slate-950 hover:bg-cyan-300 active:scale-95"
+              >
+                Update Password
+              </button>
+              <button
+                type="button"
+                data-action="send-self-reset-email"
+                class="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-[11px] font-semibold text-slate-200 hover:bg-slate-700"
+                title="Email a password reset link instead"
+              >
+                Email Link
+              </button>
+            </div>
+          </form>
+          <p id="account-change-pw-status" role="status" class="mt-2 min-h-[16px] text-xs font-semibold text-slate-300"></p>
         </div>
       </div>
 
-      <div id="entry-workspace-panel" class="space-y-5">
-        <div class="rounded-2xl border border-slate-800 bg-slate-900/95 p-4 shadow-xl space-y-4">
-          <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 flex-1">
-              <div>
-                <label for="entry-date" class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-400">
-                  Game Night Date
-                </label>
-                <input
-                  id="entry-date"
-                  type="date"
-                  class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm font-semibold text-white focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:opacity-60"
-                />
+      <div class="mx-auto max-w-6xl px-3 pb-2.5 sm:px-6">
+        <div class="grid grid-cols-3 gap-1.5 rounded-2xl bg-slate-900 p-1 border border-slate-800" role="tablist">
+          <button
+            id="tab-btn-entry"
+            type="button"
+            role="tab"
+            data-action="switch-tab"
+            data-tab="entry"
+            class="rounded-xl py-2.5 text-xs sm:text-sm font-bold transition-all bg-emerald-600 text-white shadow-sm"
+          >
+            Data Entry
+          </button>
+          <button
+            id="tab-btn-history"
+            type="button"
+            role="tab"
+            data-action="switch-tab"
+            data-tab="history"
+            class="rounded-xl py-2.5 text-xs sm:text-sm font-bold transition-all text-slate-400 hover:text-white"
+          >
+            History &amp; Standings
+          </button>
+          <button
+            id="tab-btn-roster"
+            type="button"
+            role="tab"
+            data-action="switch-tab"
+            data-tab="roster"
+            class="rounded-xl py-2.5 text-xs sm:text-sm font-bold transition-all text-slate-400 hover:text-white"
+          >
+            Roster
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="relative z-10 mx-auto max-w-6xl px-3 pt-4 sm:px-6 sm:pt-6">
+      <!-- ==================== TAB 1: DATA ENTRY ==================== -->
+      <section id="view-entry" class="space-y-5">
+        <div id="control-lease-card" class="rounded-2xl border border-amber-500/35 bg-slate-900/95 p-4 shadow-xl">
+          <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="control-status-badge" class="inline-flex items-center rounded-full border border-amber-500/40 bg-amber-500/15 px-2.5 py-0.5 text-xs font-bold text-amber-300">
+                  Control Available
+                </span>
+                <span id="control-timer-readout" class="text-xs font-semibold text-cyan-300"></span>
+              </div>
+              <p id="control-lease-detail" class="text-xs text-slate-400">
+                Click "Take Control" to verify club passcode, check the 6-minute window, refresh data, and start a 5-minute control lease.
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <button
+                id="take-control-btn"
+                type="button"
+                data-action="take-control"
+                class="rounded-xl bg-amber-500 px-4 py-2.5 text-xs sm:text-sm font-extrabold text-slate-950 shadow-md transition hover:bg-amber-400 active:scale-95"
+              >
+                Take Control
+              </button>
+              <button
+                id="release-control-btn"
+                type="button"
+                data-action="release-control"
+                class="hidden rounded-xl border border-slate-700 bg-slate-800 px-3 py-2.5 text-xs font-semibold text-slate-200 transition hover:bg-slate-700 active:scale-95"
+              >
+                Release Control
+              </button>
+            </div>
+          </div>
+
+          <div id="control-conflict-banner" class="mt-3 hidden rounded-xl border border-rose-500/40 bg-rose-950/80 p-3.5 text-xs text-rose-100">
+            <div id="control-conflict-text" class="font-semibold"></div>
+            <div class="mt-2.5 flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                data-action="override-control"
+                class="rounded-lg bg-rose-500 px-3 py-1.5 text-xs font-extrabold text-white hover:bg-rose-400 active:scale-95"
+              >
+                Override Control
+              </button>
+              <button
+                type="button"
+                data-action="dismiss-conflict"
+                class="rounded-lg border border-rose-400/30 bg-rose-950 px-2.5 py-1.5 text-xs font-semibold text-rose-200 hover:bg-rose-900"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="entry-workspace-panel" class="space-y-5">
+          <div class="rounded-2xl border border-slate-800 bg-slate-900/95 p-4 shadow-xl space-y-4">
+            <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+              <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 flex-1">
+                <div>
+                  <label for="entry-date" class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-400">
+                    Game Night Date
+                  </label>
+                  <input
+                    id="entry-date"
+                    type="date"
+                    class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm font-semibold text-white focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:opacity-60"
+                  />
+                </div>
+
+                <div>
+                  <label class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-400">
+                    Game Selector
+                  </label>
+                  <div class="grid grid-cols-2 gap-2 rounded-xl bg-slate-950 p-1 border border-slate-800">
+                    <button
+                      id="game-slot-1"
+                      type="button"
+                      data-action="select-game-slot"
+                      data-slot="1"
+                      class="rounded-lg py-2 text-xs sm:text-sm font-bold transition bg-emerald-600 text-white shadow"
+                    >
+                      Game 1
+                    </button>
+                    <button
+                      id="game-slot-2"
+                      type="button"
+                      data-action="select-game-slot"
+                      data-slot="2"
+                      class="rounded-lg py-2 text-xs sm:text-sm font-bold transition text-slate-400 hover:text-white flex items-center justify-center gap-1.5"
+                    >
+                      <span id="game-slot-2-label">Game 2</span>
+                    </button>
+                  </div>
+                  <p id="game-slot-lock-hint" class="mt-1 text-[11px] text-amber-300/90 hidden">
+                    Game 2 is locked for this date until Game 1 is finalized.
+                  </p>
+                </div>
               </div>
 
-              <div>
-                <label class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-400">
-                  Game Selector
+              <div class="flex flex-col gap-1.5 lg:w-80">
+                <label for="add-player-select" class="block text-xs font-semibold uppercase tracking-wider text-slate-400">
+                  Seat Player
                 </label>
-                <div class="grid grid-cols-2 gap-2 rounded-xl bg-slate-950 p-1 border border-slate-800">
-                  <button
-                    id="game-slot-1"
-                    type="button"
-                    data-action="select-game-slot"
-                    data-slot="1"
-                    class="rounded-lg py-2 text-xs sm:text-sm font-bold transition bg-emerald-600 text-white shadow"
+                <div class="flex gap-2">
+                  <select
+                    id="add-player-select"
+                    class="min-w-0 flex-1 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm font-medium text-white focus:border-emerald-500 focus:outline-none disabled:opacity-60"
                   >
-                    Game 1
-                  </button>
+                    <option value="">Select player...</option>
+                  </select>
                   <button
-                    id="game-slot-2"
+                    id="add-player-btn"
                     type="button"
-                    data-action="select-game-slot"
-                    data-slot="2"
-                    class="rounded-lg py-2 text-xs sm:text-sm font-bold transition text-slate-400 hover:text-white flex items-center justify-center gap-1.5"
+                    data-action="add-player-to-draft"
+                    class="shrink-0 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white shadow-md transition hover:bg-emerald-500 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
-                    <span id="game-slot-2-label">Game 2</span>
+                    + Seat
                   </button>
                 </div>
-                <p id="game-slot-lock-hint" class="mt-1 text-[11px] text-amber-300/90 hidden">
-                  Game 2 is locked for this date until Game 1 is finalized.
-                </p>
               </div>
             </div>
 
-            <div class="flex flex-col gap-1.5 lg:w-80">
-              <label for="add-player-select" class="block text-xs font-semibold uppercase tracking-wider text-slate-400">
-                Seat Player
-              </label>
-              <div class="flex gap-2">
-                <select
-                  id="add-player-select"
-                  class="min-w-0 flex-1 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm font-medium text-white focus:border-emerald-500 focus:outline-none disabled:opacity-60"
+            <!-- Corrections Bar -->
+            <div class="flex flex-col gap-2 rounded-xl border border-cyan-500/25 bg-slate-950/85 p-3 sm:flex-row sm:items-center sm:justify-between">
+              <div class="flex items-center gap-2">
+                <button
+                  id="toggle-corrections-btn"
+                  type="button"
+                  data-action="toggle-corrections-picker"
+                  class="shrink-0 rounded-lg border border-cyan-500/40 bg-cyan-500/15 px-3 py-1.5 text-xs font-extrabold text-cyan-300 transition hover:bg-cyan-500/25 active:scale-95"
                 >
-                  <option value="">Select player...</option>
+                  Corrections
+                </button>
+                <span class="text-xs text-slate-400">Load any previously posted game to edit buy-ins or finishing order.</span>
+              </div>
+
+              <div id="corrections-picker-row" class="flex flex-1 items-center gap-2 sm:max-w-sm">
+                <select
+                  id="corrections-session-select"
+                  class="min-w-0 flex-1 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs font-semibold text-white focus:border-cyan-500 focus:outline-none"
+                >
+                  <option value="">Select posted game to edit...</option>
                 </select>
                 <button
-                  id="add-player-btn"
                   type="button"
-                  data-action="add-player-to-draft"
-                  class="shrink-0 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white shadow-md transition hover:bg-emerald-500 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
+                  data-action="load-correction-session"
+                  class="shrink-0 rounded-lg bg-cyan-500 px-3 py-1.5 text-xs font-extrabold text-slate-950 hover:bg-cyan-400 active:scale-95"
                 >
-                  + Seat
+                  Load
                 </button>
               </div>
             </div>
-          </div>
 
-          <!-- Corrections Bar -->
-          <div class="flex flex-col gap-2 rounded-xl border border-cyan-500/25 bg-slate-950/85 p-3 sm:flex-row sm:items-center sm:justify-between">
-            <div class="flex items-center gap-2">
-              <button
-                id="toggle-corrections-btn"
-                type="button"
-                data-action="toggle-corrections-picker"
-                class="shrink-0 rounded-lg border border-cyan-500/40 bg-cyan-500/15 px-3 py-1.5 text-xs font-extrabold text-cyan-300 transition hover:bg-cyan-500/25 active:scale-95"
-              >
-                Corrections
-              </button>
-              <span class="text-xs text-slate-400">Load any previously posted game to edit buy-ins or finishing order.</span>
-            </div>
-
-            <div id="corrections-picker-row" class="flex flex-1 items-center gap-2 sm:max-w-sm">
-              <select
-                id="corrections-session-select"
-                class="min-w-0 flex-1 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs font-semibold text-white focus:border-cyan-500 focus:outline-none"
-              >
-                <option value="">Select posted game to edit...</option>
-              </select>
-              <button
-                type="button"
-                data-action="load-correction-session"
-                class="shrink-0 rounded-lg bg-cyan-500 px-3 py-1.5 text-xs font-extrabold text-slate-950 hover:bg-cyan-400 active:scale-95"
-              >
-                Load
-              </button>
-            </div>
-          </div>
-
-          <div id="existing-session-banner" class="hidden rounded-xl border border-amber-500/35 bg-amber-500/15 px-3.5 py-2.5 text-xs text-amber-200 flex flex-wrap items-center justify-between gap-2">
-            <span>
-              <strong class="text-amber-300">Corrections Mode:</strong> Viewing finalized results for this Date &amp; Game. Take Control, adjust entries, and click <strong>Save Corrections</strong> to update standings live.
-            </span>
-            <button type="button" data-action="load-saved-session" class="font-bold underline text-amber-300 shrink-0">
-              Reload Saved
-            </button>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <div class="rounded-2xl border border-slate-800 bg-slate-900/95 p-3.5">
-            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Total Buy-In Pot</div>
-            <div id="summary-total-buyin" class="mt-1 text-2xl font-extrabold text-emerald-400">$0</div>
-            <div id="summary-player-count" class="mt-0.5 text-[11px] text-slate-400">0 players seated</div>
-          </div>
-
-          <div class="rounded-2xl border border-slate-800 bg-slate-900/95 p-3.5">
-            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Total Payout</div>
-            <div id="summary-total-payout" class="mt-1 text-2xl font-extrabold text-white">$0</div>
-            <div id="summary-payout-tier" class="mt-0.5 text-[11px] font-medium text-amber-300">4-2-1 (&lt;$150)</div>
-          </div>
-
-          <div class="col-span-2 rounded-2xl border border-slate-800 bg-slate-900/95 p-3.5">
-            <div class="flex items-center justify-between">
-              <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Place Payouts &amp; Points</span>
-              <span id="summary-fourth-badge" class="rounded-full bg-slate-800 px-2 py-0.5 text-[10px] font-semibold text-slate-400">
-                4th Unlocks at $150
+            <div id="existing-session-banner" class="hidden rounded-xl border border-amber-500/35 bg-amber-500/15 px-3.5 py-2.5 text-xs text-amber-200 flex flex-wrap items-center justify-between gap-2">
+              <span>
+                <strong class="text-amber-300">Corrections Mode:</strong> Viewing finalized results for this Date &amp; Game. Take Control, adjust entries, and click <strong>Save Corrections</strong> to update standings live.
               </span>
+              <button type="button" data-action="load-saved-session" class="font-bold underline text-amber-300 shrink-0">
+                Reload Saved
+              </button>
             </div>
-            <div id="payout-schedule-pills" class="mt-2 grid grid-cols-4 gap-1.5 text-center"></div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div class="rounded-2xl border border-slate-800 bg-slate-900/95 p-3.5">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Total Buy-In Pot</div>
+              <div id="summary-total-buyin" class="mt-1 text-2xl font-extrabold text-emerald-400">$0</div>
+              <div id="summary-player-count" class="mt-0.5 text-[11px] text-slate-400">0 players seated</div>
+            </div>
+
+            <div class="rounded-2xl border border-slate-800 bg-slate-900/95 p-3.5">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Total Payout</div>
+              <div id="summary-total-payout" class="mt-1 text-2xl font-extrabold text-white">$0</div>
+              <div id="summary-payout-tier" class="mt-0.5 text-[11px] font-medium text-amber-300">4-2-1 (&lt;$150)</div>
+            </div>
+
+            <div class="col-span-2 rounded-2xl border border-slate-800 bg-slate-900/95 p-3.5">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Place Payouts &amp; Points</span>
+                <span id="summary-fourth-badge" class="rounded-full bg-slate-800 px-2 py-0.5 text-[10px] font-semibold text-slate-400">
+                  4th Unlocks at $150
+                </span>
+              </div>
+              <div id="payout-schedule-pills" class="mt-2 grid grid-cols-4 gap-1.5 text-center"></div>
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <div class="flex items-center justify-between px-1">
+              <h2 class="text-sm font-bold uppercase tracking-wider text-slate-300">Seated Players</h2>
+              <button
+                id="clear-draft-btn"
+                type="button"
+                data-action="clear-draft"
+                class="text-xs font-semibold text-rose-400 hover:text-rose-300 transition disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                Clear Table
+              </button>
+            </div>
+            <div id="draft-players-container" class="space-y-3"></div>
+          </div>
+
+          <div class="rounded-2xl border border-emerald-500/35 bg-gradient-to-r from-felt-900 via-slate-900 to-slate-900 p-4 shadow-2xl">
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <div id="finalize-box-title" class="text-sm font-bold text-white">Finalize Game Results</div>
+                <p id="save-validation-hint" class="text-xs text-slate-400">
+                  Click "Take Control" above to unlock data entry and game finalization.
+                </p>
+              </div>
+              <button
+                id="finalize-game-btn"
+                type="button"
+                data-action="finalize-game"
+                class="w-full sm:w-auto rounded-xl bg-slate-800 border border-slate-700 px-6 py-3.5 text-sm font-bold text-slate-500 cursor-not-allowed"
+              >
+                Finalize Game
+              </button>
+            </div>
           </div>
         </div>
+      </section>
 
-        <div class="space-y-3">
-          <div class="flex items-center justify-between px-1">
-            <h2 class="text-sm font-bold uppercase tracking-wider text-slate-300">Seated Players</h2>
-            <button
-              id="clear-draft-btn"
-              type="button"
-              data-action="clear-draft"
-              class="text-xs font-semibold text-rose-400 hover:text-rose-300 transition disabled:opacity-40 disabled:cursor-not-allowed"
-            >
-              Clear Table
-            </button>
-          </div>
-          <div id="draft-players-container" class="space-y-3"></div>
-        </div>
-
-        <div class="rounded-2xl border border-emerald-500/35 bg-gradient-to-r from-felt-900 via-slate-900 to-slate-900 p-4 shadow-2xl">
+      <!-- ==================== TAB 2: HISTORY & STANDINGS ==================== -->
+      <section id="view-history" class="hidden space-y-4">
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/95 p-4 shadow-xl">
           <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div class="flex flex-wrap items-center gap-3">
+              <div>
+                <label for="history-year-select" class="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                  Year Selector
+                </label>
+                <select
+                  id="history-year-select"
+                  class="rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2 text-sm font-bold text-white focus:border-emerald-500 focus:outline-none"
+                >
+                  <option value="All-Time">All-Time</option>
+                </select>
+              </div>
+
+              <div class="rounded-xl border border-slate-800 bg-slate-950/90 px-3.5 py-2">
+                <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Games Played</div>
+                <div id="history-games-count" class="text-sm font-extrabold text-emerald-400">0</div>
+              </div>
+
+              <div class="rounded-xl border border-slate-800 bg-slate-950/90 px-3.5 py-2">
+                <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Total Buy-Ins</div>
+                <div id="history-pot-total" class="text-sm font-extrabold text-white">$0</div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                data-action="export-csv"
+                class="rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-700 active:scale-95"
+              >
+                Export CSV
+              </button>
+              <button
+                type="button"
+                data-action="export-json"
+                class="rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-700 active:scale-95"
+              >
+                Export JSON
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/95 shadow-xl">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-slate-900 px-4 py-2.5 text-xs text-slate-400">
+            <span>Sorted by <strong class="text-emerald-400">Rank (Avg Pts, Low Buy-In)</strong> then <strong class="text-slate-200">Total Buy-In ($)</strong></span>
+            <span id="attendance-qualifier-badge" class="hidden inline-flex items-center gap-1.5 rounded-full border border-indigo-400/40 bg-indigo-500/20 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-200">
+              <span class="h-2 w-2 rounded-full bg-indigo-400"></span>
+              <span id="attendance-qualifier-text">Row Highlight: GP / Week &gt; 0.67</span>
+            </span>
+          </div>
+          <div id="history-matrix-container" class="matrix-scroll overflow-x-auto"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: ROSTER ==================== -->
+      <section id="view-roster" class="hidden space-y-4">
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/95 p-4 shadow-xl space-y-4">
+          <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <div id="finalize-box-title" class="text-sm font-bold text-white">Finalize Game Results</div>
-              <p id="save-validation-hint" class="text-xs text-slate-400">
-                Click "Take Control" above to unlock data entry and game finalization.
+              <h2 class="text-base font-bold text-white">Player Roster</h2>
+              <p class="text-xs text-slate-400">
+                Free to view anytime. Adding, editing, hiding, deleting stats, or deleting a user prompts for the club passcode if locked.
               </p>
             </div>
-            <button
-              id="finalize-game-btn"
-              type="button"
-              data-action="finalize-game"
-              class="w-full sm:w-auto rounded-xl bg-slate-800 border border-slate-700 px-6 py-3.5 text-sm font-bold text-slate-500 cursor-not-allowed"
-            >
-              Finalize Game
-            </button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== TAB 2: HISTORY & STANDINGS ==================== -->
-    <section id="view-history" class="hidden space-y-4">
-      <div class="rounded-2xl border border-slate-800 bg-slate-900/95 p-4 shadow-xl">
-        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div class="flex flex-wrap items-center gap-3">
-            <div>
-              <label for="history-year-select" class="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                Year Selector
-              </label>
-              <select
-                id="history-year-select"
-                class="rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2 text-sm font-bold text-white focus:border-emerald-500 focus:outline-none"
-              >
-                <option value="All-Time">All-Time</option>
-              </select>
-            </div>
-
-            <div class="rounded-xl border border-slate-800 bg-slate-950/90 px-3.5 py-2">
-              <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Games Played</div>
-              <div id="history-games-count" class="text-sm font-extrabold text-emerald-400">0</div>
-            </div>
-
-            <div class="rounded-xl border border-slate-800 bg-slate-950/90 px-3.5 py-2">
-              <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Total Buy-Ins</div>
-              <div id="history-pot-total" class="text-sm font-extrabold text-white">$0</div>
-            </div>
           </div>
 
-          <div class="flex flex-wrap items-center gap-2">
+          <div class="flex gap-2">
+            <input
+              id="new-roster-player-input"
+              type="text"
+              placeholder="New player name..."
+              class="min-w-0 flex-1 rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
+            />
             <button
               type="button"
-              data-action="export-csv"
-              class="rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-700 active:scale-95"
+              data-action="add-roster-player"
+              class="shrink-0 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-500 active:scale-95"
             >
-              Export CSV
-            </button>
-            <button
-              type="button"
-              data-action="export-json"
-              class="rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-700 active:scale-95"
-            >
-              Export JSON
+              Add Player
             </button>
           </div>
-        </div>
-      </div>
 
-      <div class="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/95 shadow-xl">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-slate-900 px-4 py-2.5 text-xs text-slate-400">
-          <span>Sorted by <strong class="text-emerald-400">Rank (Avg Pts, Low Buy-In)</strong> then <strong class="text-slate-200">Total Buy-In ($)</strong></span>
-          <span id="attendance-qualifier-badge" class="hidden inline-flex items-center gap-1.5 rounded-full border border-indigo-400/40 bg-indigo-500/20 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-200">
-            <span class="h-2 w-2 rounded-full bg-indigo-400"></span>
-            <span id="attendance-qualifier-text">Row Highlight: GP / Week &gt; 0.67</span>
-          </span>
+          <div id="roster-list-container" class="space-y-2.5"></div>
         </div>
-        <div id="history-matrix-container" class="matrix-scroll overflow-x-auto"></div>
-      </div>
-    </section>
-
-    <!-- ==================== TAB 3: ROSTER ==================== -->
-    <section id="view-roster" class="hidden space-y-4">
-      <div class="rounded-2xl border border-slate-800 bg-slate-900/95 p-4 shadow-xl space-y-4">
-        <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h2 class="text-base font-bold text-white">Player Roster</h2>
-            <p class="text-xs text-slate-400">
-              Free to view anytime. Adding, editing, hiding, deleting stats, or deleting a user prompts for the club passcode if locked.
-            </p>
-          </div>
-        </div>
-
-        <div class="flex gap-2">
-          <input
-            id="new-roster-player-input"
-            type="text"
-            placeholder="New player name..."
-            class="min-w-0 flex-1 rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
-          />
-          <button
-            type="button"
-            data-action="add-roster-player"
-            class="shrink-0 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-500 active:scale-95"
-          >
-            Add Player
-          </button>
-        </div>
-
-        <div id="roster-list-container" class="space-y-2.5"></div>
-      </div>
-    </section>
-  </main>
+      </section>
+    </main>
+  </div>
 
   <!-- ==================== MODAL: CLUB PASSCODE ==================== -->
   <div id="passcode-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
@@ -731,7 +882,10 @@
         ];
       }
 
+      var fbAuth = null;
       var fbDb = null;
+      var currentAuthUser = null;
+      var dbListenerAttached = false;
       var roster = [];
       var sessions = [];
       var cloudPasscode = DEFAULT_PASSCODE;
@@ -763,6 +917,60 @@
         } else {
           pill.className = 'inline-flex items-center gap-1.5 rounded-full border border-amber-500/40 bg-amber-500/15 px-2.5 py-1 text-[11px] font-bold text-amber-300';
           dot.className = 'h-2 w-2 rounded-full bg-amber-400 animate-pulse';
+        }
+      }
+
+      function setAuthGateMessage(msg, isError) {
+        var el = document.getElementById('auth-gate-message');
+        if (!el) return;
+        el.textContent = msg || '';
+        el.className = 'min-h-[18px] text-xs font-semibold ' + (isError ? 'text-rose-400' : 'text-emerald-300');
+      }
+
+      function setAccountPwStatus(msg, isError) {
+        var el = document.getElementById('account-change-pw-status');
+        if (!el) return;
+        el.textContent = msg || '';
+        el.className = 'mt-2 min-h-[16px] text-xs font-semibold ' + (isError ? 'text-rose-400' : 'text-emerald-300');
+      }
+
+      function friendlyAuthError(err) {
+        var code = err && err.code ? String(err.code) : '';
+        switch (code) {
+          case 'auth/invalid-credential':
+          case 'auth/wrong-password':
+          case 'auth/user-not-found':
+            return 'Invalid email or password.';
+          case 'auth/invalid-email':
+            return 'Enter a valid email address.';
+          case 'auth/weak-password':
+            return 'Password must be at least 6 characters.';
+          case 'auth/too-many-requests':
+            return 'Too many attempts. Wait a few minutes and try again.';
+          case 'auth/network-request-failed':
+            return 'Network error while contacting Firebase Authentication.';
+          default:
+            return (err && err.message) || 'Authentication error.';
+        }
+      }
+
+      function syncAuthVisibility(user) {
+        var gate = document.getElementById('auth-gate');
+        var appWrap = document.getElementById('authenticated-app');
+        var emailLbl = document.getElementById('signed-in-email-label');
+        var hintInput = document.getElementById('account-pw-username-hint');
+
+        if (user) {
+          if (gate) gate.classList.add('hidden');
+          if (appWrap) appWrap.classList.remove('hidden');
+          if (emailLbl) emailLbl.textContent = user.email || 'Crew Member';
+          if (hintInput) hintInput.value = user.email || '';
+        } else {
+          if (appWrap) appWrap.classList.add('hidden');
+          if (gate) gate.classList.remove('hidden');
+          var pwPanel = document.getElementById('account-change-pw-panel');
+          if (pwPanel) pwPanel.classList.add('hidden');
+          setAccountPwStatus('', false);
         }
       }
 
@@ -822,7 +1030,11 @@
 
       function getScorekeeperLabel() {
         var val = safeGetStorage(STORAGE_KEYS.SCOREKEEPER);
-        return val && String(val).trim() ? String(val).trim() : 'Scorekeeper (' + sessionId.slice(-4) + ')';
+        if (val && String(val).trim()) return String(val).trim();
+        if (currentAuthUser && currentAuthUser.email) {
+          return currentAuthUser.email.split('@')[0];
+        }
+        return 'Scorekeeper (' + sessionId.slice(-4) + ')';
       }
 
       function loadLocalCacheData() {
@@ -851,7 +1063,7 @@
 
       function persistRoster() {
         safeSetStorage(STORAGE_KEYS.ROSTER, JSON.stringify(roster));
-        if (fbDb) {
+        if (fbDb && currentAuthUser) {
           fbDb.ref(DB_PATHS.ROSTER).set(roster).catch(function (err) {
             console.error('Firebase roster write failed:', err);
             showToast('Saved locally; Firebase sync failed.', 'warn');
@@ -861,7 +1073,7 @@
 
       function persistSessions() {
         safeSetStorage(STORAGE_KEYS.SESSIONS, JSON.stringify(sessions));
-        if (fbDb) {
+        if (fbDb && currentAuthUser) {
           fbDb.ref(DB_PATHS.SESSIONS).set(sessions).catch(function (err) {
             console.error('Firebase sessions write failed:', err);
             showToast('Saved locally; Firebase sync failed.', 'warn');
@@ -872,7 +1084,7 @@
       function persistPasscode(nextCode) {
         cloudPasscode = nextCode;
         safeSetStorage(STORAGE_KEYS.PASSCODE, nextCode);
-        if (fbDb) {
+        if (fbDb && currentAuthUser) {
           fbDb.ref(DB_PATHS.PASSCODE).set(nextCode).catch(function (err) {
             console.error('Firebase passcode write failed:', err);
           });
@@ -886,7 +1098,7 @@
         } else {
           safeSetStorage(STORAGE_KEYS.LEASE, JSON.stringify(leaseObj));
         }
-        if (fbDb) {
+        if (fbDb && currentAuthUser) {
           fbDb.ref(DB_PATHS.LEASE).set(leaseObj || null).catch(function (err) {
             console.error('Firebase lease write failed:', err);
           });
@@ -952,92 +1164,224 @@
       }
 
       /* =====================================================================
-       * FIREBASE REALTIME DATABASE CONNECTION & LIVE LISTENERS
+       * FIREBASE AUTHENTICATION & REALTIME DATABASE SYNC
        * ===================================================================== */
-      function initFirebaseSync() {
+      function attachDatabaseListenersOnce() {
+        if (dbListenerAttached || !fbDb || !currentAuthUser) return;
+        dbListenerAttached = true;
+
+        fbDb.ref('.info/connected').on('value', function (snap) {
+          if (!currentAuthUser) return;
+          if (snap.val() === true) {
+            updateSyncBadge('live', 'Live Sync');
+          } else {
+            updateSyncBadge('connecting', 'Connecting...');
+          }
+        });
+
+        var rootRef = fbDb.ref(DB_PATHS.ROOT);
+
+        rootRef.once('value').then(function (initialSnap) {
+          if (!currentAuthUser) return;
+          if (!initialSnap.exists()) {
+            return rootRef.set({
+              roster: roster,
+              sessions: sessions,
+              passcode: getClubPasscode(),
+              lease: null,
+            });
+          }
+        }).catch(function (err) {
+          console.error('Initial Firebase check error:', err);
+        });
+
+        rootRef.on(
+          'value',
+          function (snapshot) {
+            if (!currentAuthUser) return;
+            var data = snapshot.val();
+            if (!data) return;
+
+            var nextRoster = normalizeArrayFromFirebase(data.roster);
+            if (nextRoster.length > 0) {
+              roster = nextRoster;
+              safeSetStorage(STORAGE_KEYS.ROSTER, JSON.stringify(roster));
+            }
+
+            sessions = normalizeSessionsFromFirebase(data.sessions);
+            safeSetStorage(STORAGE_KEYS.SESSIONS, JSON.stringify(sessions));
+
+            if (data.passcode && String(data.passcode).trim()) {
+              cloudPasscode = String(data.passcode).trim();
+              safeSetStorage(STORAGE_KEYS.PASSCODE, cloudPasscode);
+            }
+
+            cloudLease = data.lease && typeof data.lease === 'object' ? data.lease : null;
+            if (cloudLease) {
+              safeSetStorage(STORAGE_KEYS.LEASE, JSON.stringify(cloudLease));
+            } else {
+              safeRemoveStorage(STORAGE_KEYS.LEASE);
+            }
+
+            populateCorrectionsDropdown();
+            if (!hasControlNow()) {
+              var dateEl = document.getElementById('entry-date');
+              var dateVal = (dateEl && dateEl.value) || getDefaultDate();
+              if (!loadSessionIntoDraft(dateVal, currentGameSlot) && currentGameSlot === 1 && draftEntries.length === 0) {
+                draftEntries = createStarterDraft();
+              }
+            }
+            renderEntryView();
+            renderHistoryAndStandings();
+            renderRosterView();
+            updateControlUI();
+          },
+          function (error) {
+            console.error('Firebase listener error:', error);
+            updateSyncBadge('error', 'Sync Error');
+            showToast('Firebase read error—check Realtime Database rules or account access.', 'error');
+          }
+        );
+      }
+
+      function initFirebaseAndAuth() {
         try {
           if (typeof window.firebase === 'undefined') {
             updateSyncBadge('error', 'SDK Offline');
+            setAuthGateMessage('Firebase SDK failed to load. Check your connection.', true);
             return;
           }
 
           if (!window.firebase.apps.length) {
             window.firebase.initializeApp(firebaseConfig);
           }
+
+          fbAuth = window.firebase.auth();
           fbDb = window.firebase.database();
 
-          fbDb.ref('.info/connected').on('value', function (snap) {
-            if (snap.val() === true) {
-              updateSyncBadge('live', 'Live Sync');
-            } else {
+          fbAuth.onAuthStateChanged(function (user) {
+            currentAuthUser = user || null;
+            syncAuthVisibility(currentAuthUser);
+
+            if (currentAuthUser) {
+              setAuthGateMessage('', false);
               updateSyncBadge('connecting', 'Connecting...');
-            }
-          });
-
-          var rootRef = fbDb.ref(DB_PATHS.ROOT);
-
-          rootRef.once('value').then(function (initialSnap) {
-            if (!initialSnap.exists()) {
-              return rootRef.set({
-                roster: roster,
-                sessions: sessions,
-                passcode: getClubPasscode(),
-                lease: null,
-              });
-            }
-          }).catch(function (err) {
-            console.error('Initial Firebase check error:', err);
-          });
-
-          rootRef.on(
-            'value',
-            function (snapshot) {
-              var data = snapshot.val();
-              if (!data) return;
-
-              var nextRoster = normalizeArrayFromFirebase(data.roster);
-              if (nextRoster.length > 0) {
-                roster = nextRoster;
-                safeSetStorage(STORAGE_KEYS.ROSTER, JSON.stringify(roster));
-              }
-
-              sessions = normalizeSessionsFromFirebase(data.sessions);
-              safeSetStorage(STORAGE_KEYS.SESSIONS, JSON.stringify(sessions));
-
-              if (data.passcode && String(data.passcode).trim()) {
-                cloudPasscode = String(data.passcode).trim();
-                safeSetStorage(STORAGE_KEYS.PASSCODE, cloudPasscode);
-              }
-
-              cloudLease = data.lease && typeof data.lease === 'object' ? data.lease : null;
-              if (cloudLease) {
-                safeSetStorage(STORAGE_KEYS.LEASE, JSON.stringify(cloudLease));
-              } else {
-                safeRemoveStorage(STORAGE_KEYS.LEASE);
-              }
-
-              populateCorrectionsDropdown();
-              if (!hasControlNow()) {
-                var dateEl = document.getElementById('entry-date');
-                var dateVal = (dateEl && dateEl.value) || getDefaultDate();
-                if (!loadSessionIntoDraft(dateVal, currentGameSlot) && currentGameSlot === 1 && draftEntries.length === 0) {
-                  draftEntries = createStarterDraft();
-                }
-              }
+              attachDatabaseListenersOnce();
               renderEntryView();
               renderHistoryAndStandings();
               renderRosterView();
               updateControlUI();
-            },
-            function (error) {
-              console.error('Firebase listener error:', error);
-              updateSyncBadge('error', 'Sync Error');
-              showToast('Firebase read error—check Realtime Database rules.', 'error');
+            } else {
+              updateSyncBadge('connecting', 'Signed Out');
             }
-          );
+          });
         } catch (err) {
           console.error('Firebase init error:', err);
-          updateSyncBadge('error', 'Offline Mode');
+          updateSyncBadge('error', 'Auth Error');
+          setAuthGateMessage('Could not initialize Firebase Authentication.', true);
+        }
+      }
+
+      async function handleEmailSignIn(event) {
+        event.preventDefault();
+        if (!fbAuth) return;
+
+        var emailEl = document.getElementById('auth-email-input');
+        var pwEl = document.getElementById('auth-password-input');
+        var submitBtn = document.getElementById('auth-login-submit-btn');
+
+        var email = (emailEl ? emailEl.value : '').trim();
+        var password = pwEl ? pwEl.value : '';
+
+        if (!email || !password) {
+          setAuthGateMessage('Enter both email and password.', true);
+          return;
+        }
+
+        if (submitBtn) submitBtn.disabled = true;
+        setAuthGateMessage('Signing in...', false);
+
+        try {
+          await fbAuth.signInWithEmailAndPassword(email, password);
+          if (pwEl) pwEl.value = '';
+          setAuthGateMessage('', false);
+          showToast('Signed in as ' + email);
+        } catch (err) {
+          setAuthGateMessage(friendlyAuthError(err), true);
+        } finally {
+          if (submitBtn) submitBtn.disabled = false;
+        }
+      }
+
+      async function handleForgotPassword() {
+        if (!fbAuth) return;
+        var emailEl = document.getElementById('auth-email-input');
+        var email = (emailEl ? emailEl.value : '').trim();
+
+        if (!email) {
+          setAuthGateMessage('Enter your email address above first, then click Forgot Password?.', true);
+          if (emailEl) emailEl.focus();
+          return;
+        }
+
+        setAuthGateMessage('Sending reset email...', false);
+        try {
+          await fbAuth.sendPasswordResetEmail(email);
+          setAuthGateMessage('Password reset email sent to ' + email + '. Check inbox or spam.', false);
+        } catch (err) {
+          setAuthGateMessage(friendlyAuthError(err), true);
+        }
+      }
+
+      async function handleAccountPasswordUpdate(event) {
+        event.preventDefault();
+        if (!fbAuth || !currentAuthUser || !currentAuthUser.email) return;
+
+        var curEl = document.getElementById('account-current-pw');
+        var nextEl = document.getElementById('account-new-pw');
+        var currentPw = curEl ? curEl.value : '';
+        var newPw = nextEl ? nextEl.value : '';
+
+        if (newPw.length < 6) {
+          setAccountPwStatus('New password must be at least 6 characters.', true);
+          return;
+        }
+
+        setAccountPwStatus('Re-authenticating and updating password...', false);
+        try {
+          var credential = window.firebase.auth.EmailAuthProvider.credential(currentAuthUser.email, currentPw);
+          await currentAuthUser.reauthenticateWithCredential(credential);
+          await currentAuthUser.updatePassword(newPw);
+          if (curEl) curEl.value = '';
+          if (nextEl) nextEl.value = '';
+          setAccountPwStatus('Password updated! Save it in your password manager if prompted.', false);
+          showToast('Account password updated.');
+        } catch (err) {
+          setAccountPwStatus(friendlyAuthError(err), true);
+        }
+      }
+
+      async function handleSendSelfResetEmail() {
+        if (!fbAuth || !currentAuthUser || !currentAuthUser.email) return;
+        setAccountPwStatus('Sending password reset link...', false);
+        try {
+          await fbAuth.sendPasswordResetEmail(currentAuthUser.email);
+          setAccountPwStatus('Reset link sent to ' + currentAuthUser.email + '.', false);
+        } catch (err) {
+          setAccountPwStatus(friendlyAuthError(err), true);
+        }
+      }
+
+      async function handleAuthSignOut() {
+        if (!fbAuth) return;
+        try {
+          if (hasControlNow()) {
+            writeLease(null);
+          }
+          await fbAuth.signOut();
+          showToast('Signed out.');
+        } catch (err) {
+          showToast('Sign out failed.', 'error');
         }
       }
 
@@ -1238,7 +1582,7 @@
           showToast('Control active for 5:00 (' + holderLabel + ').');
         };
 
-        if (fbDb) {
+        if (fbDb && currentAuthUser) {
           fbDb.ref(DB_PATHS.ROOT).once('value').then(function (snap) {
             if (snap.exists()) {
               var data = snap.val();
@@ -1359,6 +1703,7 @@
         if (timerInterval) clearInterval(timerInterval);
         var prevOwned = hasControlNow();
         timerInterval = setInterval(function () {
+          if (!currentAuthUser) return;
           var nowOwned = hasControlNow();
           if (prevOwned && !nowOwned) {
             prevOwned = false;
@@ -2182,6 +2527,21 @@
        * EVENT DELEGATION & INITIALIZATION
        * ===================================================================== */
       function bindEvents() {
+        var loginForm = document.getElementById('auth-login-form');
+        if (loginForm) {
+          loginForm.addEventListener('submit', handleEmailSignIn);
+        }
+
+        var forgotBtn = document.getElementById('auth-forgot-password-btn');
+        if (forgotBtn) {
+          forgotBtn.addEventListener('click', handleForgotPassword);
+        }
+
+        var accountPwForm = document.getElementById('account-change-pw-form');
+        if (accountPwForm) {
+          accountPwForm.addEventListener('submit', handleAccountPasswordUpdate);
+        }
+
         document.addEventListener('click', function (event) {
           try {
             var actionBtn = event.target.closest('[data-action]');
@@ -2189,6 +2549,25 @@
             var action = actionBtn.getAttribute('data-action');
 
             switch (action) {
+              case 'auth-sign-out':
+                handleAuthSignOut();
+                break;
+              case 'toggle-account-password-panel': {
+                var panel = document.getElementById('account-change-pw-panel');
+                if (panel) {
+                  panel.classList.toggle('hidden');
+                  setAccountPwStatus('', false);
+                }
+                break;
+              }
+              case 'close-account-password-panel': {
+                var panel2 = document.getElementById('account-change-pw-panel');
+                if (panel2) panel2.classList.add('hidden');
+                break;
+              }
+              case 'send-self-reset-email':
+                handleSendSelfResetEmail();
+                break;
               case 'switch-tab': {
                 var tab = actionBtn.getAttribute('data-tab');
                 if (tab) setActiveTab(tab);
@@ -2528,6 +2907,10 @@
                 bm.classList.add('hidden');
                 bm.classList.remove('flex');
               }
+              var pwPanel = document.getElementById('account-change-pw-panel');
+              if (pwPanel && !pwPanel.classList.contains('hidden')) {
+                pwPanel.classList.add('hidden');
+              }
             }
           } catch (err) {
             console.error('Keydown handler error:', err);
@@ -2566,7 +2949,7 @@
           renderRosterView();
           updateControlUI();
 
-          initFirebaseSync();
+          initFirebaseAndAuth();
         } catch (err) {
           console.error('Initialization error:', err);
           try {
