@@ -1,0 +1,3133 @@
+<!--
+===============================================================================
+ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
+===============================================================================
+[2026-12-15 21:24 EST] Current Update:
+  1. Header Account/Status Alignment: Moved connection status and Sign Out link
+     left to immediately follow "user <email address>" instead of pushing to the
+     right edge.
+  2. Inline Take Control Link: Added a "Take Control" link right after
+     "user <email address>" (yellow when locked; remaining lease countdown in
+     red when unlocked) that triggers/manages control.
+  3. Seated Player Row Layout (20-Char Name): Updated Seated Players items to
+     support up to 20-character player names followed immediately by the
+     buy-in spinner, Place selector, and Remove control.
+  4. Roster Email Association & User Identification: Added one-to-one login
+     email mapping per player in the Roster form and matched the signed-in user
+     email to identify who is making changes.
+  5. Narrowed Data Entry Form: Sized form controls and rows to eliminate
+     horizontal scrolling on mobile screens.
+  6. Updated Points Schedule: Changed points to 8 (1st), 5 (2nd), 3 (3rd), and
+     1 (4th), preserving the rule that 4th place earns 0 points and $0 payout
+     unless the pot is $150 or more.
+
+[Prior Baseline — Pasted Previous index.html (2026-12-15 prior to 21:24 EST)]:
+  - Firebase Compat SDKs (10.14.1) with Email/Password auth gate, password
+    change/reset controls, and Realtime Database sync under "apc_club_v1".
+  - Viking helmet branding, custom SVG tile background pattern, and toast
+    notifications.
+  - Data Entry with Game 1 / Game 2 slot gating (Game 2 unlocks after Game 1
+    is finalized for the selected date), cycling buy-ins ($10 / $10 / $15),
+    4-2-1 (<$150) and 8-4-2-1 (>= $150) ceiling-rounded payout math, and
+    Corrections mode selector.
+  - 5-minute control lease and 6-minute recent-takeover conflict check with
+    override/cancel and passcode modal.
+  - Stats matrix with year filter (All-Time / specific year), GP/week > 0.67
+    row highlight, rank tie-breaking by lower total buy-in $, and CSV/JSON
+    export + sample data reset.
+  - Roster management with add, inline rename, hide/unhide, and two-step stat
+    or user deletion.
+===============================================================================
+-->
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#090d16" />
+  <title>Abington Poker Crew</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Firebase Compat SDKs (work reliably on both GitHub Pages HTTPS and local file://) -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          colors: {
+            felt: {
+              950: '#06130e',
+              900: '#0b2219',
+              800: '#103326',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #090d16;
+      color: #f8fafc;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+      max-width: 100%;
+    }
+    .matrix-scroll::-webkit-scrollbar {
+      height: 8px;
+      width: 8px;
+    }
+    .matrix-scroll::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    .matrix-scroll::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    .matrix-scroll::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+    .sticky-shadow-right {
+      box-shadow: 4px 0 12px -2px rgba(0, 0, 0, 0.55);
+    }
+    .apc-bg-pattern {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.22;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360' viewBox='0 0 360 360'%3E%3Cg fill='none'%3E%3Cg transform='translate(46 48) rotate(-14)'%3E%3Ccircle r='24' fill='%23ef4444' stroke='%23fca5a5' stroke-width='3'/%3E%3Ccircle r='16' stroke='%23ffffff' stroke-width='2.5' stroke-dasharray='5 4'/%3E%3Ccircle r='8' fill='%23991b1b'/%3E%3C/g%3E%3Cg transform='translate(178 56) rotate(12)'%3E%3Crect x='-22' y='-28' width='34' height='48' rx='5' fill='%23f8fafc' stroke='%2394a3b8' stroke-width='2' transform='rotate(-14)'/%3E%3Ctext x='-15' y='-10' fill='%23dc2626' font-family='sans-serif' font-size='13' font-weight='bold' transform='rotate(-14)'%3EA%E2%99%A5%3C/text%3E%3Crect x='-6' y='-24' width='34' height='48' rx='5' fill='%23ffffff' stroke='%23cbd5e1' stroke-width='2' transform='rotate(10)'/%3E%3Ctext x='2' y='-6' fill='%230f172a' font-family='sans-serif' font-size='13' font-weight='bold' transform='rotate(10)'%3EK%E2%99%A0%3C/text%3E%3C/g%3E%3Cg transform='translate(306 60) rotate(-8)'%3E%3Cpath d='M-14 -4 C-30 -10 -34 -26 -24 -34 C-22 -22 -16 -14 -8 -11 Z' fill='%23fef3c7' stroke='%23f59e0b' stroke-width='1.5'/%3E%3Cpath d='M14 -4 C30 -10 34 -26 24 -34 C22 -22 16 -14 8 -11 Z' fill='%23fef3c7' stroke='%23f59e0b' stroke-width='1.5'/%3E%3Cpath d='M-16 4 C-16 -12 16 -12 16 4 Z' fill='%23f59e0b' stroke='%23fde68a' stroke-width='1.5'/%3E%3Crect x='-18' y='2' width='36' height='5' rx='2' fill='%23d97706'/%3E%3Crect x='-2.5' y='-9' width='5' height='16' rx='1' fill='%23fbbf24'/%3E%3Cpath d='M-7 8 L7 8 L5 18 L-5 18 Z' fill='%23b45309'/%3E%3Crect x='-12' y='18' width='24' height='6' rx='2' fill='%2378350f' stroke='%23fbbf24' stroke-width='1'/%3E%3C/g%3E%3Cg transform='translate(72 186) rotate(22)'%3E%3Ccircle r='22' fill='%2310b981' stroke='%236ee7b7' stroke-width='3'/%3E%3Ccircle r='14' stroke='%23ffffff' stroke-width='2.5' stroke-dasharray='4 4'/%3E%3Ccircle r='7' fill='%23065f46'/%3E%3C/g%3E%3Cg transform='translate(192 184) rotate(9)'%3E%3Cpath d='M-15 -4 C-32 -10 -36 -27 -25 -35 C-23 -23 -17 -15 -8 -11 Z' fill='%23fef3c7' stroke='%23f59e0b' stroke-width='1.5'/%3E%3Cpath d='M15 -4 C32 -10 36 -27 25 -35 C23 -23 17 -15 8 -11 Z' fill='%23fef3c7' stroke='%23f59e0b' stroke-width='1.5'/%3E%3Cpath d='M-17 4 C-17 -13 17 -13 17 4 Z' fill='%23fbbf24' stroke='%23fef08a' stroke-width='1.5'/%3E%3Crect x='-19' y='2' width='38' height='5' rx='2' fill='%23d97706'/%3E%3Crect x='-2.5' y='-9' width='5' height='16' rx='1' fill='%23fde047'/%3E%3Cpath d='M-7 8 L7 8 L5 18 L-5 18 Z' fill='%23b45309'/%3E%3Crect x='-13' y='18' width='26' height='6' rx='2' fill='%2378350f' stroke='%23fbbf24' stroke-width='1'/%3E%3C/g%3E%3Cg transform='translate(310 196) rotate(-18)'%3E%3Ccircle r='23' fill='%233b82f6' stroke='%2393c5fd' stroke-width='3'/%3E%3Ccircle r='15' stroke='%23ffffff' stroke-width='2.5' stroke-dasharray='5 4'/%3E%3Ccircle r='7' fill='%231e3a8a'/%3E%3C/g%3E%3Cg transform='translate(64 304) rotate(-11)'%3E%3Crect x='-20' y='-26' width='32' height='46' rx='5' fill='%23f8fafc' stroke='%2394a3b8' stroke-width='2' transform='rotate(-12)'/%3E%3Ctext x='-13' y='-8' fill='%230f172a' font-family='sans-serif' font-size='13' font-weight='bold' transform='rotate(-12)'%3EQ%E2%99%A3%3C/text%3E%3Crect x='-5' y='-22' width='32' height='46' rx='5' fill='%23ffffff' stroke='%23cbd5e1' stroke-width='2' transform='rotate(12)'/%3E%3Ctext x='2' y='-4' fill='%23dc2626' font-family='sans-serif' font-size='13' font-weight='bold' transform='rotate(12)'%3EJ%E2%99%A6%3C/text%3E%3C/g%3E%3Cg transform='translate(184 312) rotate(15)'%3E%3Ccircle r='22' fill='%238b5cf6' stroke='%23c4b5fd' stroke-width='3'/%3E%3Ccircle r='14' stroke='%23fde047' stroke-width='2.5' stroke-dasharray='4 4'/%3E%3Ccircle r='7' fill='%234c1d95'/%3E%3C/g%3E%3Cg transform='translate(302 308) rotate(14)'%3E%3Cpath d='M-14 -4 C-30 -10 -34 -26 -24 -34 C-22 -22 -16 -14 -8 -11 Z' fill='%23fef3c7' stroke='%23f59e0b' stroke-width='1.5'/%3E%3Cpath d='M14 -4 C30 -10 34 -26 24 -34 C22 -22 16 -14 8 -11 Z' fill='%23fef3c7' stroke='%23f59e0b' stroke-width='1.5'/%3E%3Cpath d='M-16 4 C-16 -12 16 -12 16 4 Z' fill='%23f59e0b' stroke='%23fde68a' stroke-width='1.5'/%3E%3Crect x='-18' y='2' width='36' height='5' rx='2' fill='%23d97706'/%3E%3Crect x='-2.5' y='-9' width='5' height='16' rx='1' fill='%23fbbf24'/%3E%3Cpath d='M-7 8 L7 8 L5 18 L-5 18 Z' fill='%23b45309'/%3E%3Crect x='-12' y='18' width='24' height='6' rx='2' fill='%2378350f' stroke='%23fbbf24' stroke-width='1'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+      background-repeat: repeat;
+      background-size: 340px 340px;
+    }
+  </style>
+</head>
+<body class="relative min-h-screen bg-slate-950 text-slate-100 pb-16 overflow-x-hidden">
+  <div class="apc-bg-pattern" aria-hidden="true"></div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="pointer-events-none fixed top-24 left-1/2 z-50 w-[92%] max-w-md -translate-x-1/2 space-y-2"></div>
+
+  <!-- ==================== AUTHENTICATION LOGIN GATE ==================== -->
+  <section id="auth-gate" class="relative z-10 mx-auto flex min-h-screen max-w-md items-center px-4 py-10">
+    <div class="w-full rounded-2xl border border-slate-800 bg-slate-900/95 p-6 shadow-2xl space-y-5">
+      <div class="flex items-center gap-3">
+        <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-500 via-emerald-600 to-teal-800 text-white shadow-lg shadow-emerald-950/60">
+          <svg class="h-6 w-6" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <path d="M8 15C3 13 2 7 6 4C6.5 8 8.5 11 11 12Z" fill="#FEF3C7"/>
+            <path d="M24 15C29 13 30 7 26 4C25.5 8 23.5 11 21 12Z" fill="#FEF3C7"/>
+            <path d="M7 18C7 11 25 11 25 18H7Z" fill="#FBBF24"/>
+            <rect x="6" y="17" width="20" height="3" rx="1.5" fill="#D97706"/>
+            <rect x="14.5" y="12" width="3" height="9" rx="1" fill="#FEF08A"/>
+            <path d="M12 20H20L19 25H13L12 20Z" fill="#B45309"/>
+            <rect x="10" y="25" width="12" height="3" rx="1.5" fill="#F59E0B"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg font-extrabold tracking-tight text-white">Abington Poker Crew</h1>
+          <p class="text-xs text-slate-400">Crew sign-in required for live games &amp; stats</p>
+        </div>
+      </div>
+
+      <form id="auth-login-form" class="space-y-4">
+        <div>
+          <label for="auth-email-input" class="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-400">
+            Email Address
+          </label>
+          <input
+            id="auth-email-input"
+            name="email"
+            type="email"
+            autocomplete="email"
+            required
+            placeholder="player@example.com"
+            class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
+          />
+        </div>
+
+        <div>
+          <label for="auth-password-input" class="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-400">
+            Password
+          </label>
+          <input
+            id="auth-password-input"
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            required
+            placeholder="Enter password"
+            class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
+          />
+        </div>
+
+        <button
+          id="auth-login-submit-btn"
+          type="submit"
+          class="w-full rounded-xl bg-emerald-500 py-3 text-sm font-extrabold text-slate-950 shadow-lg transition hover:bg-emerald-400 active:scale-[0.98]"
+        >
+          Sign In
+        </button>
+      </form>
+
+      <div class="flex items-center justify-between border-t border-slate-800 pt-3 text-xs">
+        <span class="text-slate-500">Password managers supported</span>
+        <button
+          id="auth-forgot-password-btn"
+          type="button"
+          class="font-semibold text-cyan-300 underline hover:text-cyan-200"
+        >
+          Forgot Password?
+        </button>
+      </div>
+
+      <p id="auth-gate-message" role="status" class="min-h-[18px] text-xs font-semibold text-slate-300"></p>
+    </div>
+  </section>
+
+  <!-- ==================== MAIN AUTHENTICATED APP ==================== -->
+  <div id="authenticated-app" class="hidden max-w-full overflow-x-hidden">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 border-b border-slate-800/90 bg-slate-950/85 backdrop-blur-md">
+      <!-- Line 1: Viking helmet icon + "Abington Poker Crew" title alone -->
+      <div class="mx-auto flex max-w-6xl items-center justify-center px-3 pt-2.5 pb-1.5 sm:px-6">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-500 via-emerald-600 to-teal-800 text-white shadow-lg shadow-emerald-950/60">
+            <svg class="h-5 w-5" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+              <path d="M8 15C3 13 2 7 6 4C6.5 8 8.5 11 11 12Z" fill="#FEF3C7"/>
+              <path d="M24 15C29 13 30 7 26 4C25.5 8 23.5 11 21 12Z" fill="#FEF3C7"/>
+              <path d="M7 18C7 11 25 11 25 18H7Z" fill="#FBBF24"/>
+              <rect x="6" y="17" width="20" height="3" rx="1.5" fill="#D97706"/>
+              <rect x="14.5" y="12" width="3" height="9" rx="1" fill="#FEF08A"/>
+              <path d="M12 20H20L19 25H13L12 20Z" fill="#B45309"/>
+              <rect x="10" y="25" width="12" height="3" rx="1.5" fill="#F59E0B"/>
+            </svg>
+          </div>
+          <h1 class="text-base font-extrabold tracking-tight text-white sm:text-lg truncate">Abington Poker Crew</h1>
+        </div>
+      </div>
+
+      <!-- Account & Connection Line: "user <email>" + Take Control link + status + "Sign Out" left-aligned -->
+      <div class="mx-auto max-w-6xl px-3 pb-2 sm:px-6">
+        <div class="flex flex-wrap items-center justify-start gap-x-2 gap-y-1 text-[11px] font-medium min-w-0">
+          <button
+            type="button"
+            data-action="toggle-account-password-panel"
+            title="Click to change your account password"
+            class="truncate max-w-[175px] sm:max-w-[230px] text-slate-300 underline decoration-slate-600 underline-offset-2 hover:text-cyan-300 text-left"
+          >
+            user <span id="signed-in-email-label" class="font-semibold"></span>
+          </button>
+
+          <button
+            id="header-take-control-link"
+            type="button"
+            data-action="take-control"
+            class="shrink-0 font-bold text-amber-300 underline decoration-amber-400/60 underline-offset-2 hover:opacity-90"
+          >
+            Take Control
+          </button>
+
+          <span class="text-slate-600 shrink-0">&bull;</span>
+          <span id="fb-sync-status" class="font-bold text-amber-300 shrink-0">Connecting</span>
+
+          <button
+            id="header-auth-action-btn"
+            type="button"
+            data-action="auth-sign-out"
+            class="shrink-0 font-bold text-rose-300 underline decoration-rose-500/50 underline-offset-2 hover:text-rose-200"
+          >
+            Sign Out
+          </button>
+        </div>
+
+        <div id="account-change-pw-panel" class="mt-2 hidden rounded-xl border border-cyan-500/30 bg-slate-900/95 p-3.5 shadow-xl">
+          <div class="mb-2 flex items-center justify-between">
+            <span class="text-xs font-bold text-cyan-300">Change Your Account Password</span>
+            <button type="button" data-action="close-account-password-panel" class="text-xs font-bold text-slate-400 hover:text-white">&#10005;</button>
+          </div>
+          <form id="account-change-pw-form" class="grid grid-cols-1 gap-2.5 sm:grid-cols-3 sm:items-end">
+            <input id="account-pw-username-hint" type="email" autocomplete="username" class="hidden" aria-hidden="true" tabindex="-1" />
+            <div>
+              <label for="account-current-pw" class="mb-1 block text-[11px] font-semibold text-slate-400">Current Password</label>
+              <input
+                id="account-current-pw"
+                type="password"
+                autocomplete="current-password"
+                required
+                class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-white focus:border-cyan-500 focus:outline-none"
+              />
+            </div>
+            <div>
+              <label for="account-new-pw" class="mb-1 block text-[11px] font-semibold text-slate-400">New Password (min 6 chars)</label>
+              <input
+                id="account-new-pw"
+                type="password"
+                autocomplete="new-password"
+                minlength="6"
+                required
+                class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-white focus:border-cyan-500 focus:outline-none"
+              />
+            </div>
+            <div class="flex gap-2">
+              <button
+                type="submit"
+                class="flex-1 rounded-lg bg-cyan-400 px-3 py-1.5 text-xs font-extrabold text-slate-950 hover:bg-cyan-300 active:scale-95"
+              >
+                Update Password
+              </button>
+              <button
+                type="button"
+                data-action="send-self-reset-email"
+                class="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-[11px] font-semibold text-slate-200 hover:bg-slate-700"
+                title="Email a password reset link instead"
+              >
+                Email Link
+              </button>
+            </div>
+          </form>
+          <p id="account-change-pw-status" role="status" class="mt-2 min-h-[16px] text-xs font-semibold text-slate-300"></p>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <div class="mx-auto max-w-6xl px-3 pb-2.5 sm:px-6">
+        <div class="grid grid-cols-3 gap-1.5 rounded-2xl bg-slate-900 p-1 border border-slate-800" role="tablist">
+          <button
+            id="tab-btn-entry"
+            type="button"
+            role="tab"
+            data-action="switch-tab"
+            data-tab="entry"
+            class="rounded-xl py-2.5 text-xs sm:text-sm font-bold transition-all bg-emerald-600 text-white shadow-sm"
+          >
+            Data Entry
+          </button>
+          <button
+            id="tab-btn-history"
+            type="button"
+            role="tab"
+            data-action="switch-tab"
+            data-tab="history"
+            class="rounded-xl py-2.5 text-xs sm:text-sm font-bold transition-all text-slate-400 hover:text-white"
+          >
+            Stats
+          </button>
+          <button
+            id="tab-btn-roster"
+            type="button"
+            role="tab"
+            data-action="switch-tab"
+            data-tab="roster"
+            class="rounded-xl py-2.5 text-xs sm:text-sm font-bold transition-all text-slate-400 hover:text-white"
+          >
+            Roster
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="relative z-10 mx-auto max-w-4xl px-2.5 pt-3.5 sm:px-5 sm:pt-5 overflow-x-hidden">
+      <!-- ==================== TAB 1: DATA ENTRY ==================== -->
+      <section id="view-entry" class="space-y-3 max-w-full overflow-x-hidden">
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/95 p-3 shadow-xl space-y-2.5 max-w-full overflow-hidden">
+          <!-- Take Control Strip: Button + Status (+ optional Release) -->
+          <div class="flex items-center justify-between gap-1.5 rounded-xl border border-amber-500/25 bg-slate-950/85 px-2.5 py-2 min-w-0">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <button
+                id="take-control-btn"
+                type="button"
+                data-action="take-control"
+                class="shrink-0 rounded-lg border border-amber-500/40 bg-amber-500/15 px-2.5 py-1 text-xs font-extrabold text-amber-300 transition hover:bg-amber-500/25 active:scale-95"
+              >
+                Take Control
+              </button>
+              <span id="control-status-tag" class="truncate text-xs font-bold text-amber-300">Locked</span>
+              <span id="control-timer-readout" class="shrink-0 text-[11px] font-semibold text-cyan-300"></span>
+            </div>
+
+            <button
+              id="release-control-btn"
+              type="button"
+              data-action="release-control"
+              class="hidden shrink-0 rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-xs font-semibold text-slate-300 hover:bg-slate-800 active:scale-95"
+            >
+              Release
+            </button>
+          </div>
+
+          <!-- Temporary Help shown only when Take Control is clicked -->
+          <p id="control-lease-help" class="hidden text-xs text-slate-400 px-1">
+            Control active for a 5-minute lease (6-minute handoff check if another session recently took control).
+          </p>
+
+          <div id="control-conflict-banner" class="hidden rounded-xl border border-rose-500/40 bg-rose-950/80 p-3 text-xs text-rose-100">
+            <div id="control-conflict-text" class="font-semibold"></div>
+            <div class="mt-2 flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                data-action="override-control"
+                class="rounded-lg bg-rose-500 px-3 py-1 text-xs font-extrabold text-white hover:bg-rose-400 active:scale-95"
+              >
+                Override Control
+              </button>
+              <button
+                type="button"
+                data-action="dismiss-conflict"
+                class="rounded-lg border border-rose-400/30 bg-rose-950 px-2.5 py-1 text-xs font-semibold text-rose-200 hover:bg-rose-900"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+
+          <!-- Game Night Date line -->
+          <div class="flex items-center justify-between gap-2 pt-0.5 min-w-0">
+            <label for="entry-date" class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 shrink-0">
+              Game Night Date
+            </label>
+            <input
+              id="entry-date"
+              type="date"
+              class="w-[142px] sm:w-auto shrink-0 rounded-lg border border-slate-700/80 bg-slate-950/80 px-2 py-1 text-xs sm:text-sm font-semibold text-white focus:border-emerald-500 focus:outline-none disabled:opacity-60"
+            />
+          </div>
+
+          <!-- Game Selector and Seat Player (narrowed to prevent horizontal scroll) -->
+          <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3 min-w-0">
+            <div class="min-w-0">
+              <label class="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                Game Selector
+              </label>
+              <div class="grid grid-cols-2 gap-1.5 rounded-xl bg-slate-950 p-1 border border-slate-800">
+                <button
+                  id="game-slot-1"
+                  type="button"
+                  data-action="select-game-slot"
+                  data-slot="1"
+                  class="rounded-lg py-1.5 text-xs font-bold transition bg-emerald-600 text-white shadow truncate"
+                >
+                  Game 1
+                </button>
+                <button
+                  id="game-slot-2"
+                  type="button"
+                  data-action="select-game-slot"
+                  data-slot="2"
+                  class="rounded-lg py-1.5 text-xs font-bold transition text-slate-400 hover:text-white flex items-center justify-center gap-1 truncate"
+                >
+                  <span id="game-slot-2-label" class="truncate">Game 2</span>
+                </button>
+              </div>
+              <p id="game-slot-lock-hint" class="mt-1 text-[11px] text-amber-300/90 hidden">
+                Game 2 is locked for this date until Game 1 is finalized.
+              </p>
+            </div>
+
+            <div class="min-w-0">
+              <label for="add-player-select" class="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                Seat Player
+              </label>
+              <div class="flex gap-1.5 min-w-0">
+                <select
+                  id="add-player-select"
+                  class="min-w-0 flex-1 rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-2 text-xs sm:text-sm font-medium text-white focus:border-emerald-500 focus:outline-none disabled:opacity-60"
+                >
+                  <option value="">Select player...</option>
+                </select>
+                <button
+                  id="add-player-btn"
+                  type="button"
+                  data-action="add-player-to-draft"
+                  class="shrink-0 rounded-xl bg-emerald-600 px-3 py-2 text-xs sm:text-sm font-bold text-white shadow-md transition hover:bg-emerald-500 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  + Seat
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Only shown when a previous game is loaded AND control is held -->
+          <div id="existing-session-banner" class="hidden rounded-xl border border-amber-500/35 bg-amber-500/15 px-3 py-2 text-xs text-amber-200 flex items-center justify-between gap-2 min-w-0">
+            <span class="min-w-0">
+              <strong class="text-amber-300">Corrections Mode:</strong> Editing posted game. Adjust entries and tap <strong>Post Updates and Release Control</strong>.
+            </span>
+            <button type="button" data-action="load-saved-session" class="font-bold underline text-amber-300 shrink-0">
+              Reload
+            </button>
+          </div>
+        </div>
+
+        <!-- Pot & Place Payouts Card -->
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/95 p-3 shadow-xl max-w-full overflow-hidden">
+          <div class="flex flex-wrap items-center justify-between gap-1.5">
+            <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+              <span id="pot-amount-heading" class="text-sm sm:text-base font-extrabold text-emerald-400">Pot $0</span>
+              <span id="summary-player-count" class="text-xs text-slate-400">(0 seated)</span>
+              <span id="summary-payout-tier" class="text-[11px] font-semibold text-amber-300">4-2-1 (&lt;$150)</span>
+            </div>
+            <span id="summary-fourth-badge" class="rounded-full bg-slate-800 px-2 py-0.5 text-[10px] font-semibold text-slate-400 shrink-0">
+              4th Unlocks at $150
+            </span>
+          </div>
+          <div id="payout-schedule-pills" class="mt-2 grid grid-cols-4 gap-1 text-center"></div>
+        </div>
+
+        <!-- Compact Seated Players Section (20-char name + Buy-ins + Place + Remove) -->
+        <div class="space-y-1.5 max-w-full overflow-hidden">
+          <div class="flex items-center justify-between px-1">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">Seated Players (20 max)</h2>
+            <button
+              id="clear-draft-btn"
+              type="button"
+              data-action="clear-draft"
+              class="text-xs font-semibold text-rose-400 hover:text-rose-300 transition disabled:opacity-40 disabled:cursor-not-allowed"
+            >
+              Clear Table
+            </button>
+          </div>
+          <div id="draft-players-container" class="space-y-1.5 max-w-full"></div>
+        </div>
+
+        <!-- Finalize Box -->
+        <div class="rounded-2xl border border-emerald-500/35 bg-gradient-to-r from-felt-900 via-slate-900 to-slate-900 p-3.5 shadow-2xl max-w-full overflow-hidden">
+          <div class="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+            <div class="min-w-0">
+              <div id="finalize-box-title" class="text-sm font-bold text-white">Finalize Game Results</div>
+              <p id="save-validation-hint" class="text-xs text-slate-400">
+                Click "Take Control" above to unlock editing and saving games.
+              </p>
+            </div>
+            <button
+              id="finalize-game-btn"
+              type="button"
+              data-action="finalize-game"
+              class="w-full sm:w-auto shrink-0 rounded-xl bg-slate-800 border border-slate-700 px-5 py-2.5 text-sm font-bold text-slate-500 cursor-not-allowed"
+            >
+              Finalize Game
+            </button>
+          </div>
+        </div>
+
+        <!-- Corrections Bar -->
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/95 p-3 shadow-xl max-w-full overflow-hidden">
+          <div class="flex flex-col gap-2 rounded-xl border border-cyan-500/25 bg-slate-950/85 p-2.5 sm:flex-row sm:items-center sm:justify-between min-w-0">
+            <div class="flex items-center gap-2 min-w-0">
+              <button
+                id="toggle-corrections-btn"
+                type="button"
+                data-action="toggle-corrections-picker"
+                class="shrink-0 rounded-lg border border-cyan-500/40 bg-cyan-500/15 px-2.5 py-1 text-xs font-extrabold text-cyan-300 transition hover:bg-cyan-500/25 active:scale-95"
+              >
+                Corrections
+              </button>
+              <span class="text-xs text-slate-400 truncate">Load any previously posted game to edit.</span>
+            </div>
+
+            <div id="corrections-picker-row" class="flex items-center gap-1.5 min-w-0 sm:max-w-sm">
+              <select
+                id="corrections-session-select"
+                class="min-w-0 flex-1 rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-xs font-semibold text-white focus:border-cyan-500 focus:outline-none"
+              >
+                <option value="">Select posted game to edit...</option>
+              </select>
+              <button
+                type="button"
+                data-action="load-correction-session"
+                class="shrink-0 rounded-lg bg-cyan-500 px-2.5 py-1.5 text-xs font-extrabold text-slate-950 hover:bg-cyan-400 active:scale-95"
+              >
+                Load
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: STATS ==================== -->
+      <section id="view-history" class="hidden space-y-4">
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/95 p-4 shadow-xl">
+          <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div class="flex flex-wrap items-center gap-3">
+              <div>
+                <label for="history-year-select" class="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                  Year Selector
+                </label>
+                <select
+                  id="history-year-select"
+                  class="rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2 text-sm font-bold text-white focus:border-emerald-500 focus:outline-none"
+                >
+                  <option value="All-Time">All-Time</option>
+                </select>
+              </div>
+
+              <div class="rounded-xl border border-slate-800 bg-slate-950/90 px-3.5 py-2">
+                <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Games Played</div>
+                <div id="history-games-count" class="text-sm font-extrabold text-emerald-400">0</div>
+              </div>
+
+              <div class="rounded-xl border border-slate-800 bg-slate-950/90 px-3.5 py-2">
+                <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Total Buy-Ins</div>
+                <div id="history-pot-total" class="text-sm font-extrabold text-white">$0</div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                data-action="open-backup-modal"
+                class="rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3 py-2 text-xs font-bold text-emerald-200 hover:bg-emerald-500/25 active:scale-95"
+              >
+                Export / Data
+              </button>
+              <button
+                type="button"
+                data-action="export-csv"
+                class="rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-700 active:scale-95"
+              >
+                Export CSV
+              </button>
+              <button
+                type="button"
+                data-action="export-json"
+                class="rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-700 active:scale-95"
+              >
+                Export JSON
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/95 shadow-xl">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-slate-900 px-4 py-2.5 text-xs text-slate-400">
+            <span>Sorted by <strong class="text-emerald-400">Rank (Avg Pts, Low Buy-In)</strong> then <strong class="text-slate-200">Total Buy-In ($)</strong></span>
+            <span id="attendance-qualifier-badge" class="hidden inline-flex items-center gap-1.5 rounded-full border border-indigo-400/40 bg-indigo-500/20 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-200">
+              <span class="h-2 w-2 rounded-full bg-indigo-400"></span>
+              <span id="attendance-qualifier-text">Row Highlight: GP / Week &gt; 0.67</span>
+            </span>
+          </div>
+          <div id="history-matrix-container" class="matrix-scroll overflow-x-auto"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: ROSTER ==================== -->
+      <section id="view-roster" class="hidden space-y-4">
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/95 p-4 shadow-xl space-y-4">
+          <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 class="text-base font-bold text-white">Player Roster</h2>
+              <p class="text-xs text-slate-400">
+                Free to view anytime. Each login email can be linked to one player. Adding, editing, hiding, deleting stats, or deleting a user prompts for the club passcode if locked.
+              </p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 gap-2 sm:grid-cols-12">
+            <input
+              id="new-roster-player-input"
+              type="text"
+              maxlength="20"
+              placeholder="Player name (max 20 chars)..."
+              class="sm:col-span-5 min-w-0 rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
+            />
+            <input
+              id="new-roster-email-input"
+              type="email"
+              placeholder="Login email (1 per player)..."
+              class="sm:col-span-5 min-w-0 rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
+            />
+            <button
+              type="button"
+              data-action="add-roster-player"
+              class="sm:col-span-2 shrink-0 rounded-xl bg-emerald-600 px-3 py-2.5 text-sm font-bold text-white hover:bg-emerald-500 active:scale-95"
+            >
+              Add
+            </button>
+          </div>
+
+          <div id="roster-list-container" class="space-y-2.5"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== MODAL: CLUB PASSCODE ==================== -->
+  <div id="passcode-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-2xl border border-slate-700 bg-slate-900 p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div>
+          <h3 class="text-base font-bold text-white">Club Passcode</h3>
+          <p id="passcode-modal-subtitle" class="text-xs text-slate-400">Enter club passcode to continue.</p>
+        </div>
+        <button type="button" data-action="close-passcode-modal" class="rounded-lg px-2.5 py-1 text-sm font-bold text-slate-400 hover:bg-slate-800 hover:text-white">
+          &#10005;
+        </button>
+      </div>
+
+      <div>
+        <label for="scorekeeper-name-input" class="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-400">
+          Scorekeeper / Session Label
+        </label>
+        <input
+          id="scorekeeper-name-input"
+          type="text"
+          maxlength="20"
+          placeholder="e.g. Mike (Table 1)"
+          class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2 text-sm text-white focus:border-amber-500 focus:outline-none"
+        />
+      </div>
+
+      <div id="passcode-unlock-box" class="rounded-xl border border-slate-800 bg-slate-950 p-3.5 space-y-2">
+        <label for="passcode-input" class="block text-xs font-semibold uppercase tracking-wider text-slate-400">
+          Passcode
+        </label>
+        <div class="flex gap-2">
+          <input
+            id="passcode-input"
+            type="password"
+            inputmode="numeric"
+            placeholder="Passcode"
+            class="min-w-0 flex-1 rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2 text-sm text-white focus:border-amber-500 focus:outline-none"
+          />
+          <button
+            type="button"
+            data-action="unlock-passcode"
+            class="rounded-xl bg-amber-500 px-4 py-2 text-sm font-extrabold text-slate-950 hover:bg-amber-400 active:scale-95"
+          >
+            Submit
+          </button>
+        </div>
+        <p id="passcode-modal-error" class="text-xs font-semibold text-rose-400 min-h-[16px]"></p>
+      </div>
+
+      <div id="change-passcode-panel" class="hidden rounded-xl border border-slate-800 bg-slate-950/60 p-3.5 space-y-2">
+        <div class="text-xs font-bold text-slate-200">Change Passcode</div>
+        <input
+          id="current-passcode-input"
+          type="password"
+          inputmode="numeric"
+          placeholder="Current passcode"
+          class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs text-white focus:border-amber-500 focus:outline-none"
+        />
+        <input
+          id="new-passcode-input"
+          type="password"
+          inputmode="numeric"
+          placeholder="New passcode (at least 4 characters)"
+          class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs text-white focus:border-amber-500 focus:outline-none"
+        />
+        <button
+          type="button"
+          data-action="change-passcode"
+          class="w-full rounded-lg border border-emerald-500/40 bg-emerald-500/15 py-2 text-xs font-bold text-emerald-300 hover:bg-emerald-500/25"
+        >
+          Save New Passcode
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: EXPORT & RESET DATA ==================== -->
+  <div id="backup-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-2xl border border-slate-700 bg-slate-900 p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div>
+          <h3 class="text-base font-bold text-white">Data Export &amp; Reset</h3>
+          <p class="text-xs text-slate-400">Download CSV/JSON backups or restore sample league data.</p>
+        </div>
+        <button type="button" data-action="close-backup-modal" class="rounded-lg px-2.5 py-1 text-sm font-bold text-slate-400 hover:bg-slate-800 hover:text-white">
+          &#10005;
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <button
+          type="button"
+          data-action="export-csv"
+          class="rounded-xl border border-slate-700 bg-slate-800 py-2.5 text-xs font-bold text-white hover:bg-slate-700"
+        >
+          Download CSV
+        </button>
+        <button
+          type="button"
+          data-action="export-json"
+          class="rounded-xl border border-slate-700 bg-slate-800 py-2.5 text-xs font-bold text-white hover:bg-slate-700"
+        >
+          Download JSON
+        </button>
+      </div>
+
+      <div class="rounded-xl border border-amber-500/30 bg-amber-950/30 p-3.5 space-y-2">
+        <div class="text-xs font-bold text-amber-200">Reset Sample / Cloud Data</div>
+        <p class="text-[11px] text-amber-200/80">
+          Restores the initial sample players and 2025–2026 games in Firebase and clears active control leases.
+        </p>
+        <button
+          type="button"
+          data-action="reset-sample-data"
+          class="w-full rounded-xl bg-amber-500 py-2 text-xs font-extrabold text-slate-950 hover:bg-amber-400"
+        >
+          Reset Sample Data
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var firebaseConfig = {
+        apiKey: 'AIzaSyCCWnPMoYJLhjmfVdxgu2cLKVNUkyKbvPc',
+        authDomain: 'apc-fbp.firebaseapp.com',
+        databaseURL: 'https://apc-fbp-default-rtdb.firebaseio.com',
+        projectId: 'apc-fbp',
+        storageBucket: 'apc-fbp.firebasestorage.app',
+        messagingSenderId: '1008235594025',
+        appId: '1:1008235594025:web:78e6beca91154bdf89f738',
+        measurementId: 'G-HC126T3X2Z',
+      };
+
+      var STORAGE_KEYS = {
+        ROSTER: 'apc_roster_v4',
+        SESSIONS: 'apc_sessions_v4',
+        PASSCODE: 'apc_passcode_v4',
+        UNLOCKED: 'apc_passcode_unlocked_v4',
+        LEASE: 'apc_control_lease_v4',
+        SESSION_ID: 'apc_session_id_v4',
+        SCOREKEEPER: 'apc_scorekeeper_label_v4',
+      };
+
+      var DB_PATHS = {
+        ROOT: 'apc_club_v1',
+        ROSTER: 'apc_club_v1/roster',
+        SESSIONS: 'apc_club_v1/sessions',
+        PASSCODE: 'apc_club_v1/passcode',
+        LEASE: 'apc_club_v1/lease',
+      };
+
+      var DEFAULT_PASSCODE = '2468';
+      var CONTROL_LEASE_MS = 5 * 60 * 1000;
+      var RECENT_TAKEOVER_WINDOW_MS = 6 * 60 * 1000;
+      var BUY_IN_VALUES = { b1: 10, b2: 10, b3: 15 };
+
+      var memoryStorage = new Map();
+
+      function safeGetStorage(key) {
+        try {
+          if (typeof window !== 'undefined' && window.localStorage) {
+            return window.localStorage.getItem(key);
+          }
+        } catch (err) {}
+        return memoryStorage.has(key) ? memoryStorage.get(key) : null;
+      }
+
+      function safeSetStorage(key, value) {
+        memoryStorage.set(key, String(value));
+        try {
+          if (typeof window !== 'undefined' && window.localStorage) {
+            window.localStorage.setItem(key, String(value));
+          }
+        } catch (err) {}
+      }
+
+      function safeRemoveStorage(key) {
+        memoryStorage.delete(key);
+        try {
+          if (typeof window !== 'undefined' && window.localStorage) {
+            window.localStorage.removeItem(key);
+          }
+        } catch (err) {}
+      }
+
+      var INITIAL_ROSTER = [
+        { id: 'plr_1', name: 'Alex Rivera', email: '', hidden: false },
+        { id: 'plr_2', name: 'Ben Carter', email: '', hidden: false },
+        { id: 'plr_3', name: 'Chris Patel', email: '', hidden: false },
+        { id: 'plr_4', name: 'Dana Morales', email: '', hidden: false },
+        { id: 'plr_5', name: 'Elena Vance', email: '', hidden: false },
+        { id: 'plr_6', name: 'Frank Miller', email: '', hidden: false },
+        { id: 'plr_7', name: 'Grace Kim', email: '', hidden: false },
+        { id: 'plr_8', name: 'Hannah Brooks', email: '', hidden: false },
+      ];
+
+      function buildInitialSessions() {
+        return [
+          {
+            id: '2026-12-11_1',
+            date: '2026-12-11',
+            gameNum: 1,
+            entries: [
+              { playerId: 'plr_1', b1: true, b2: true, b3: true, place: 1 },
+              { playerId: 'plr_2', b1: true, b2: true, b3: false, place: 2 },
+              { playerId: 'plr_3', b1: true, b2: true, b3: true, place: 3 },
+              { playerId: 'plr_4', b1: true, b2: true, b3: false, place: 4 },
+              { playerId: 'plr_5', b1: true, b2: false, b3: false, place: null },
+              { playerId: 'plr_6', b1: true, b2: true, b3: false, place: null },
+              { playerId: 'plr_7', b1: true, b2: false, b3: false, place: null },
+              { playerId: 'plr_8', b1: true, b2: false, b3: false, place: null },
+            ],
+          },
+          {
+            id: '2026-12-11_2',
+            date: '2026-12-11',
+            gameNum: 2,
+            entries: [
+              { playerId: 'plr_3', b1: true, b2: true, b3: false, place: 1 },
+              { playerId: 'plr_5', b1: true, b2: false, b3: false, place: 2 },
+              { playerId: 'plr_1', b1: true, b2: true, b3: false, place: 3 },
+              { playerId: 'plr_2', b1: true, b2: false, b3: false, place: 4 },
+              { playerId: 'plr_7', b1: true, b2: false, b3: false, place: null },
+              { playerId: 'plr_8', b1: true, b2: false, b3: false, place: null },
+            ],
+          },
+          {
+            id: '2026-11-20_1',
+            date: '2026-11-20',
+            gameNum: 1,
+            entries: [
+              { playerId: 'plr_4', b1: true, b2: true, b3: true, place: 1 },
+              { playerId: 'plr_1', b1: true, b2: true, b3: false, place: 2 },
+              { playerId: 'plr_6', b1: true, b2: true, b3: true, place: 3 },
+              { playerId: 'plr_8', b1: true, b2: true, b3: false, place: 4 },
+              { playerId: 'plr_2', b1: true, b2: false, b3: false, place: null },
+              { playerId: 'plr_3', b1: true, b2: true, b3: false, place: null },
+            ],
+          },
+          {
+            id: '2025-12-18_1',
+            date: '2025-12-18',
+            gameNum: 1,
+            entries: [
+              { playerId: 'plr_5', b1: true, b2: true, b3: false, place: 1 },
+              { playerId: 'plr_1', b1: true, b2: false, b3: false, place: 2 },
+              { playerId: 'plr_2', b1: true, b2: true, b3: false, place: 3 },
+              { playerId: 'plr_3', b1: true, b2: false, b3: false, place: null },
+            ],
+          },
+        ];
+      }
+
+      var fbAuth = null;
+      var fbDb = null;
+      var currentAuthUser = null;
+      var dbListenerAttached = false;
+      var currentConnStatus = 'connecting';
+      var currentConnLabel = 'Connecting';
+      var roster = [];
+      var sessions = [];
+      var cloudPasscode = DEFAULT_PASSCODE;
+      var cloudLease = null;
+      var activeTab = 'entry';
+      var currentGameSlot = 1;
+      var draftEntries = [];
+      var sessionId = '';
+      var isPasscodeUnlocked = false;
+      var pendingActionAfterUnlock = null;
+      var editingRosterId = null;
+      var confirmDeleteStatsId = null;
+      var confirmDeleteUserId = null;
+      var timerInterval = null;
+      var controlHelpTimeout = null;
+
+      function normalizeEmail(val) {
+        return String(val || '').trim().toLowerCase();
+      }
+
+      function findRosterPlayerByEmail(email) {
+        var norm = normalizeEmail(email);
+        if (!norm) return null;
+        return roster.find(function (p) { return normalizeEmail(p.email) === norm; }) || null;
+      }
+
+      function findDuplicateEmailPlayer(email, excludePlayerId) {
+        var norm = normalizeEmail(email);
+        if (!norm) return null;
+        return roster.find(function (p) {
+          return p.id !== excludePlayerId && normalizeEmail(p.email) === norm;
+        }) || null;
+      }
+
+      function revealControlHelpTemporarily() {
+        var helpEl = document.getElementById('control-lease-help');
+        if (!helpEl) return;
+        helpEl.classList.remove('hidden');
+        if (controlHelpTimeout) {
+          clearTimeout(controlHelpTimeout);
+        }
+        controlHelpTimeout = setTimeout(function () {
+          helpEl.classList.add('hidden');
+        }, 8000);
+      }
+
+      function updateSyncBadge(status, label) {
+        currentConnStatus = status;
+        currentConnLabel = label;
+
+        var statusEl = document.getElementById('fb-sync-status');
+        var authBtn = document.getElementById('header-auth-action-btn');
+
+        if (statusEl) {
+          statusEl.textContent = label;
+          if (status === 'live') {
+            statusEl.className = 'font-bold text-emerald-400 shrink-0';
+          } else if (status === 'error') {
+            statusEl.className = 'font-bold text-rose-400 shrink-0';
+          } else {
+            statusEl.className = 'font-bold text-amber-300 shrink-0';
+          }
+        }
+
+        if (authBtn) {
+          if (currentAuthUser) {
+            authBtn.textContent = 'Sign Out';
+            authBtn.setAttribute('data-action', 'auth-sign-out');
+            authBtn.className = 'shrink-0 font-bold text-rose-300 underline decoration-rose-500/50 underline-offset-2 hover:text-rose-200';
+          } else {
+            authBtn.textContent = 'Sign in';
+            authBtn.setAttribute('data-action', 'show-auth-gate');
+            authBtn.className = 'shrink-0 font-bold text-emerald-300 underline decoration-emerald-500/50 underline-offset-2 hover:text-emerald-200';
+          }
+        }
+      }
+
+      function setAuthGateMessage(msg, isError) {
+        var el = document.getElementById('auth-gate-message');
+        if (!el) return;
+        el.textContent = msg || '';
+        el.className = 'min-h-[18px] text-xs font-semibold ' + (isError ? 'text-rose-400' : 'text-emerald-300');
+      }
+
+      function setAccountPwStatus(msg, isError) {
+        var el = document.getElementById('account-change-pw-status');
+        if (!el) return;
+        el.textContent = msg || '';
+        el.className = 'mt-2 min-h-[16px] text-xs font-semibold ' + (isError ? 'text-rose-400' : 'text-emerald-300');
+      }
+
+      function friendlyAuthError(err) {
+        var code = err && err.code ? String(err.code) : '';
+        switch (code) {
+          case 'auth/invalid-credential':
+          case 'auth/wrong-password':
+          case 'auth/user-not-found':
+            return 'Invalid email or password.';
+          case 'auth/invalid-email':
+            return 'Enter a valid email address.';
+          case 'auth/weak-password':
+            return 'Password must be at least 6 characters.';
+          case 'auth/too-many-requests':
+            return 'Too many attempts. Wait a few minutes and try again.';
+          case 'auth/network-request-failed':
+            return 'Network error while contacting Firebase Authentication.';
+          default:
+            return (err && err.message) || 'Authentication error.';
+        }
+      }
+
+      function syncAuthVisibility(user) {
+        var gate = document.getElementById('auth-gate');
+        var appWrap = document.getElementById('authenticated-app');
+        var emailLbl = document.getElementById('signed-in-email-label');
+        var hintInput = document.getElementById('account-pw-username-hint');
+
+        if (user) {
+          if (gate) gate.classList.add('hidden');
+          if (appWrap) appWrap.classList.remove('hidden');
+          if (emailLbl) emailLbl.textContent = user.email || 'crew';
+          if (hintInput) hintInput.value = user.email || '';
+        } else {
+          if (appWrap) appWrap.classList.add('hidden');
+          if (gate) gate.classList.remove('hidden');
+          var pwPanel = document.getElementById('account-change-pw-panel');
+          if (pwPanel) pwPanel.classList.add('hidden');
+          setAccountPwStatus('', false);
+        }
+
+        updateSyncBadge(currentConnStatus, currentConnLabel);
+        updateControlUI();
+      }
+
+      function normalizeArrayFromFirebase(val) {
+        if (!val) return [];
+        if (Array.isArray(val)) return val.filter(Boolean);
+        if (typeof val === 'object') return Object.values(val).filter(Boolean);
+        return [];
+      }
+
+      function normalizeRosterFromFirebase(val) {
+        return normalizeArrayFromFirebase(val).map(function (p) {
+          return {
+            id: p.id,
+            name: String(p.name || '').slice(0, 20),
+            email: normalizeEmail(p.email),
+            hidden: Boolean(p.hidden),
+          };
+        });
+      }
+
+      function normalizeSessionsFromFirebase(val) {
+        var list = normalizeArrayFromFirebase(val);
+        return list.map(function (s) {
+          return {
+            id: s.id,
+            date: s.date,
+            gameNum: Number(s.gameNum) || 1,
+            updatedAt: s.updatedAt || null,
+            updatedBy: s.updatedBy || null,
+            updatedByEmail: s.updatedByEmail || null,
+            entries: normalizeArrayFromFirebase(s.entries).map(function (e) {
+              return {
+                playerId: e.playerId,
+                b1: Boolean(e.b1),
+                b2: Boolean(e.b2),
+                b3: Boolean(e.b3),
+                place: e.place ? Number(e.place) : null,
+              };
+            }),
+          };
+        });
+      }
+
+      function getSessionId() {
+        try {
+          if (typeof window !== 'undefined' && window.sessionStorage) {
+            var id = window.sessionStorage.getItem(STORAGE_KEYS.SESSION_ID);
+            if (!id) {
+              id = 's_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+              window.sessionStorage.setItem(STORAGE_KEYS.SESSION_ID, id);
+            }
+            return id;
+          }
+        } catch (err) {}
+        if (!memoryStorage.has('__apc_sid__')) {
+          memoryStorage.set('__apc_sid__', 's_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6));
+        }
+        return memoryStorage.get('__apc_sid__');
+      }
+
+      function getClubPasscode() {
+        if (cloudPasscode && String(cloudPasscode).trim()) {
+          return String(cloudPasscode).trim();
+        }
+        var stored = safeGetStorage(STORAGE_KEYS.PASSCODE);
+        return stored && String(stored).trim() ? String(stored).trim() : DEFAULT_PASSCODE;
+      }
+
+      // Match signed-in login email to Roster player; fall back to email prefix / label
+      function getScorekeeperLabel() {
+        if (currentAuthUser && currentAuthUser.email) {
+          var matched = findRosterPlayerByEmail(currentAuthUser.email);
+          if (matched && matched.name) return matched.name;
+          return currentAuthUser.email.split('@')[0];
+        }
+        var val = safeGetStorage(STORAGE_KEYS.SCOREKEEPER);
+        if (val && String(val).trim()) return String(val).trim();
+        return 'Scorekeeper (' + sessionId.slice(-4) + ')';
+      }
+
+      function loadLocalCacheData() {
+        try {
+          var rawRoster = safeGetStorage(STORAGE_KEYS.ROSTER);
+          var rawSessions = safeGetStorage(STORAGE_KEYS.SESSIONS);
+          var rawPass = safeGetStorage(STORAGE_KEYS.PASSCODE);
+          var rawLease = safeGetStorage(STORAGE_KEYS.LEASE);
+
+          roster = rawRoster ? normalizeRosterFromFirebase(JSON.parse(rawRoster)) : INITIAL_ROSTER.map(function (p) { return Object.assign({}, p); });
+          sessions = rawSessions ? normalizeSessionsFromFirebase(JSON.parse(rawSessions)) : buildInitialSessions();
+          if (rawPass && rawPass.trim()) cloudPasscode = rawPass.trim();
+          if (rawLease) cloudLease = JSON.parse(rawLease);
+
+          if (!Array.isArray(roster) || roster.length === 0) {
+            roster = INITIAL_ROSTER.map(function (p) { return Object.assign({}, p); });
+          }
+          if (!Array.isArray(sessions)) {
+            sessions = buildInitialSessions();
+          }
+        } catch (err) {
+          roster = INITIAL_ROSTER.map(function (p) { return Object.assign({}, p); });
+          sessions = buildInitialSessions();
+        }
+      }
+
+      function persistRoster() {
+        safeSetStorage(STORAGE_KEYS.ROSTER, JSON.stringify(roster));
+        if (fbDb && currentAuthUser) {
+          fbDb.ref(DB_PATHS.ROSTER).set(roster).catch(function (err) {
+            console.error('Firebase roster write failed:', err);
+            showToast('Saved locally; Firebase sync failed.', 'warn');
+          });
+        }
+      }
+
+      function persistSessions() {
+        safeSetStorage(STORAGE_KEYS.SESSIONS, JSON.stringify(sessions));
+        if (fbDb && currentAuthUser) {
+          fbDb.ref(DB_PATHS.SESSIONS).set(sessions).catch(function (err) {
+            console.error('Firebase sessions write failed:', err);
+            showToast('Saved locally; Firebase sync failed.', 'warn');
+          });
+        }
+      }
+
+      function persistPasscode(nextCode) {
+        cloudPasscode = nextCode;
+        safeSetStorage(STORAGE_KEYS.PASSCODE, nextCode);
+        if (fbDb && currentAuthUser) {
+          fbDb.ref(DB_PATHS.PASSCODE).set(nextCode).catch(function (err) {
+            console.error('Firebase passcode write failed:', err);
+          });
+        }
+      }
+
+      function writeLease(leaseObj) {
+        cloudLease = leaseObj || null;
+        if (!leaseObj) {
+          safeRemoveStorage(STORAGE_KEYS.LEASE);
+        } else {
+          safeSetStorage(STORAGE_KEYS.LEASE, JSON.stringify(leaseObj));
+        }
+        if (fbDb && currentAuthUser) {
+          fbDb.ref(DB_PATHS.LEASE).set(leaseObj || null).catch(function (err) {
+            console.error('Firebase lease write failed:', err);
+          });
+        }
+      }
+
+      function getPlayerById(id) {
+        return roster.find(function (p) { return p.id === id; }) || null;
+      }
+
+      function getPlayerName(id) {
+        var p = getPlayerById(id);
+        return p ? String(p.name || '').slice(0, 20) : 'Unknown Player';
+      }
+
+      function getDefaultDate() {
+        var now = new Date();
+        var y = now.getFullYear();
+        var m = String(now.getMonth() + 1).padStart(2, '0');
+        var d = String(now.getDate()).padStart(2, '0');
+        return y + '-' + m + '-' + d;
+      }
+
+      function formatMoney(num) {
+        return '$' + Math.round(Number(num) || 0).toLocaleString('en-US');
+      }
+
+      function formatMMSS(ms) {
+        var totalSec = Math.max(0, Math.ceil(ms / 1000));
+        var m = Math.floor(totalSec / 60);
+        var s = totalSec % 60;
+        return m + ':' + String(s).padStart(2, '0');
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function showToast(msg, variant) {
+        if (!variant) variant = 'success';
+        try {
+          var container = document.getElementById('toast-container');
+          if (!container) return;
+          var el = document.createElement('div');
+          var styles =
+            variant === 'error'
+              ? 'border-rose-500/40 bg-rose-950/95 text-rose-100'
+              : variant === 'warn'
+              ? 'border-amber-500/40 bg-amber-950/95 text-amber-100'
+              : 'border-emerald-500/40 bg-emerald-950/95 text-emerald-100';
+          el.className = 'rounded-xl border px-4 py-3 text-xs sm:text-sm font-semibold shadow-2xl backdrop-blur-md transition-opacity duration-200 ' + styles;
+          el.textContent = msg;
+          container.appendChild(el);
+          setTimeout(function () {
+            el.style.opacity = '0';
+            setTimeout(function () { el.remove(); }, 220);
+          }, 2800);
+        } catch (err) {}
+      }
+
+      /* =====================================================================
+       * FIREBASE AUTHENTICATION & REALTIME DATABASE SYNC
+       * ===================================================================== */
+      function attachDatabaseListenersOnce() {
+        if (dbListenerAttached || !fbDb || !currentAuthUser) return;
+        dbListenerAttached = true;
+
+        fbDb.ref('.info/connected').on('value', function (snap) {
+          if (!currentAuthUser) return;
+          if (snap.val() === true) {
+            updateSyncBadge('live', 'Live');
+          } else {
+            updateSyncBadge('connecting', 'Connecting');
+          }
+        });
+
+        var rootRef = fbDb.ref(DB_PATHS.ROOT);
+
+        rootRef.once('value').then(function (initialSnap) {
+          if (!currentAuthUser) return;
+          if (!initialSnap.exists()) {
+            return rootRef.set({
+              roster: roster,
+              sessions: sessions,
+              passcode: getClubPasscode(),
+              lease: null,
+            });
+          }
+        }).catch(function (err) {
+          console.error('Initial Firebase check error:', err);
+        });
+
+        rootRef.on(
+          'value',
+          function (snapshot) {
+            if (!currentAuthUser) return;
+            var data = snapshot.val();
+            if (!data) return;
+
+            var nextRoster = normalizeRosterFromFirebase(data.roster);
+            if (nextRoster.length > 0) {
+              roster = nextRoster;
+              safeSetStorage(STORAGE_KEYS.ROSTER, JSON.stringify(roster));
+            }
+
+            sessions = normalizeSessionsFromFirebase(data.sessions);
+            safeSetStorage(STORAGE_KEYS.SESSIONS, JSON.stringify(sessions));
+
+            if (data.passcode && String(data.passcode).trim()) {
+              cloudPasscode = String(data.passcode).trim();
+              safeSetStorage(STORAGE_KEYS.PASSCODE, cloudPasscode);
+            }
+
+            cloudLease = data.lease && typeof data.lease === 'object' ? data.lease : null;
+            if (cloudLease) {
+              safeSetStorage(STORAGE_KEYS.LEASE, JSON.stringify(cloudLease));
+            } else {
+              safeRemoveStorage(STORAGE_KEYS.LEASE);
+            }
+
+            populateCorrectionsDropdown();
+            if (!hasControlNow()) {
+              var dateEl = document.getElementById('entry-date');
+              var dateVal = (dateEl && dateEl.value) || getDefaultDate();
+              if (!loadSessionIntoDraft(dateVal, currentGameSlot) && currentGameSlot === 1 && draftEntries.length === 0) {
+                draftEntries = createStarterDraft();
+              }
+            }
+            renderEntryView();
+            renderHistoryAndStandings();
+            renderRosterView();
+            updateControlUI();
+          },
+          function (error) {
+            console.error('Firebase listener error:', error);
+            updateSyncBadge('error', 'Error');
+            showToast('Firebase read error—check Realtime Database rules or account access.', 'error');
+          }
+        );
+      }
+
+      function initFirebaseAndAuth() {
+        try {
+          if (typeof window.firebase === 'undefined') {
+            updateSyncBadge('error', 'Offline');
+            setAuthGateMessage('Firebase SDK failed to load. Check your connection.', true);
+            return;
+          }
+
+          if (!window.firebase.apps.length) {
+            window.firebase.initializeApp(firebaseConfig);
+          }
+
+          fbAuth = window.firebase.auth();
+          fbDb = window.firebase.database();
+
+          fbAuth.onAuthStateChanged(function (user) {
+            currentAuthUser = user || null;
+            if (!currentAuthUser) {
+              currentConnStatus = 'error';
+              currentConnLabel = 'Signed Out';
+            } else if (currentConnLabel === 'Signed Out' || currentConnLabel === 'Error') {
+              currentConnStatus = 'connecting';
+              currentConnLabel = 'Connecting';
+            }
+            syncAuthVisibility(currentAuthUser);
+
+            if (currentAuthUser) {
+              setAuthGateMessage('', false);
+              attachDatabaseListenersOnce();
+              renderEntryView();
+              renderHistoryAndStandings();
+              renderRosterView();
+              updateControlUI();
+            }
+          });
+        } catch (err) {
+          console.error('Firebase init error:', err);
+          updateSyncBadge('error', 'Error');
+          setAuthGateMessage('Could not initialize Firebase Authentication.', true);
+        }
+      }
+
+      async function handleEmailSignIn(event) {
+        event.preventDefault();
+        if (!fbAuth) return;
+
+        var emailEl = document.getElementById('auth-email-input');
+        var pwEl = document.getElementById('auth-password-input');
+        var submitBtn = document.getElementById('auth-login-submit-btn');
+
+        var email = (emailEl ? emailEl.value : '').trim();
+        var password = pwEl ? pwEl.value : '';
+
+        if (!email || !password) {
+          setAuthGateMessage('Enter both email and password.', true);
+          return;
+        }
+
+        if (submitBtn) submitBtn.disabled = true;
+        setAuthGateMessage('Signing in...', false);
+
+        try {
+          await fbAuth.signInWithEmailAndPassword(email, password);
+          if (pwEl) pwEl.value = '';
+          setAuthGateMessage('', false);
+          showToast('Signed in as ' + email);
+        } catch (err) {
+          setAuthGateMessage(friendlyAuthError(err), true);
+        } finally {
+          if (submitBtn) submitBtn.disabled = false;
+        }
+      }
+
+      async function handleForgotPassword() {
+        if (!fbAuth) return;
+        var emailEl = document.getElementById('auth-email-input');
+        var email = (emailEl ? emailEl.value : '').trim();
+
+        if (!email) {
+          setAuthGateMessage('Enter your email address above first, then click Forgot Password?.', true);
+          if (emailEl) emailEl.focus();
+          return;
+        }
+
+        setAuthGateMessage('Sending reset email...', false);
+        try {
+          await fbAuth.sendPasswordResetEmail(email);
+          setAuthGateMessage('Password reset email sent to ' + email + '. Check inbox or spam.', false);
+        } catch (err) {
+          setAuthGateMessage(friendlyAuthError(err), true);
+        }
+      }
+
+      async function handleAccountPasswordUpdate(event) {
+        event.preventDefault();
+        if (!fbAuth || !currentAuthUser || !currentAuthUser.email) return;
+
+        var curEl = document.getElementById('account-current-pw');
+        var nextEl = document.getElementById('account-new-pw');
+        var currentPw = curEl ? curEl.value : '';
+        var newPw = nextEl ? nextEl.value : '';
+
+        if (newPw.length < 6) {
+          setAccountPwStatus('New password must be at least 6 characters.', true);
+          return;
+        }
+
+        setAccountPwStatus('Re-authenticating and updating password...', false);
+        try {
+          var credential = window.firebase.auth.EmailAuthProvider.credential(currentAuthUser.email, currentPw);
+          await currentAuthUser.reauthenticateWithCredential(credential);
+          await currentAuthUser.updatePassword(newPw);
+          if (curEl) curEl.value = '';
+          if (nextEl) nextEl.value = '';
+          setAccountPwStatus('Password updated! Save it in your password manager if prompted.', false);
+          showToast('Account password updated.');
+        } catch (err) {
+          setAccountPwStatus(friendlyAuthError(err), true);
+        }
+      }
+
+      async function handleSendSelfResetEmail() {
+        if (!fbAuth || !currentAuthUser || !currentAuthUser.email) return;
+        setAccountPwStatus('Sending password reset link...', false);
+        try {
+          await fbAuth.sendPasswordResetEmail(currentAuthUser.email);
+          setAccountPwStatus('Reset link sent to ' + currentAuthUser.email + '.', false);
+        } catch (err) {
+          setAccountPwStatus(friendlyAuthError(err), true);
+        }
+      }
+
+      async function handleAuthSignOut() {
+        if (!fbAuth) return;
+        try {
+          if (hasControlNow()) {
+            writeLease(null);
+          }
+          await fbAuth.signOut();
+          showToast('Signed out.');
+        } catch (err) {
+          showToast('Sign out failed.', 'error');
+        }
+      }
+
+      /* =====================================================================
+       * PASSCODE MODAL & TAKE CONTROL LEASE
+       * ===================================================================== */
+      function readLease() {
+        if (cloudLease && typeof cloudLease === 'object') {
+          return cloudLease;
+        }
+        try {
+          var raw = safeGetStorage(STORAGE_KEYS.LEASE);
+          if (!raw) return null;
+          var parsed = JSON.parse(raw);
+          return parsed && typeof parsed === 'object' ? parsed : null;
+        } catch (err) {
+          return null;
+        }
+      }
+
+      function inspectLease() {
+        var now = Date.now();
+        var lease = readLease();
+        if (!lease) {
+          return {
+            lease: null,
+            active: false,
+            ownedByMe: false,
+            recentOtherSession: false,
+            remainingActiveMs: 0,
+            remainingWindowMs: 0,
+            elapsedWindowMs: 0,
+          };
+        }
+        var takenAt = Number(lease.takenAt) || 0;
+        var expiresAt = Number(lease.expiresAt) || 0;
+        var remainingActiveMs = Math.max(0, expiresAt - now);
+        var windowEndAt = takenAt + RECENT_TAKEOVER_WINDOW_MS;
+        var remainingWindowMs = Math.max(0, windowEndAt - now);
+        var elapsedWindowMs = Math.max(0, now - takenAt);
+        var active = remainingActiveMs > 0;
+        var ownedByMe = active && lease.holderSessionId === sessionId;
+        var recentOtherSession = lease.holderSessionId !== sessionId && remainingWindowMs > 0;
+
+        return {
+          lease: lease,
+          active: active,
+          ownedByMe: ownedByMe,
+          recentOtherSession: recentOtherSession,
+          remainingActiveMs: remainingActiveMs,
+          remainingWindowMs: remainingWindowMs,
+          elapsedWindowMs: elapsedWindowMs,
+        };
+      }
+
+      function hasControlNow() {
+        var info = inspectLease();
+        return info.active && info.ownedByMe;
+      }
+
+      function openPasscodeModal(subtitleText, afterUnlockFn) {
+        pendingActionAfterUnlock = typeof afterUnlockFn === 'function' ? afterUnlockFn : null;
+        var modal = document.getElementById('passcode-modal');
+        var subtitleEl = document.getElementById('passcode-modal-subtitle');
+        var nameInput = document.getElementById('scorekeeper-name-input');
+        var passInput = document.getElementById('passcode-input');
+        var errEl = document.getElementById('passcode-modal-error');
+        var unlockBox = document.getElementById('passcode-unlock-box');
+        var changePanel = document.getElementById('change-passcode-panel');
+
+        if (subtitleEl) subtitleEl.textContent = subtitleText || 'Enter club passcode to continue.';
+        if (nameInput) nameInput.value = getScorekeeperLabel();
+        if (passInput) passInput.value = '';
+        if (errEl) errEl.textContent = '';
+
+        if (isPasscodeUnlocked) {
+          unlockBox.classList.add('hidden');
+          changePanel.classList.remove('hidden');
+        } else {
+          unlockBox.classList.remove('hidden');
+          changePanel.classList.add('hidden');
+        }
+
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        if (!isPasscodeUnlocked && passInput) {
+          setTimeout(function () { passInput.focus(); }, 40);
+        }
+      }
+
+      function closePasscodeModal(clearPending) {
+        if (clearPending === undefined) clearPending = true;
+        var modal = document.getElementById('passcode-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        if (clearPending) {
+          pendingActionAfterUnlock = null;
+        }
+        updateControlUI();
+      }
+
+      function handleSubmitPasscode() {
+        var labelInput = document.getElementById('scorekeeper-name-input');
+        if (labelInput && labelInput.value.trim()) {
+          safeSetStorage(STORAGE_KEYS.SCOREKEEPER, labelInput.value.trim().slice(0, 20));
+        }
+        var passInput = document.getElementById('passcode-input');
+        var errEl = document.getElementById('passcode-modal-error');
+        var entered = (passInput ? passInput.value : '').trim();
+
+        if (entered !== getClubPasscode()) {
+          if (errEl) errEl.textContent = 'Invalid passcode. Please try again.';
+          showToast('Invalid passcode.', 'error');
+          return;
+        }
+
+        isPasscodeUnlocked = true;
+        try {
+          if (typeof window !== 'undefined' && window.sessionStorage) {
+            window.sessionStorage.setItem(STORAGE_KEYS.UNLOCKED, '1');
+          }
+        } catch (err) {}
+
+        var callback = pendingActionAfterUnlock;
+        pendingActionAfterUnlock = null;
+        closePasscodeModal(false);
+        showToast('Passcode verified.');
+        if (callback) {
+          callback();
+        }
+      }
+
+      function handleChangePasscode() {
+        var currVal = (document.getElementById('current-passcode-input').value || '').trim();
+        var nextVal = (document.getElementById('new-passcode-input').value || '').trim();
+        if (currVal !== getClubPasscode()) {
+          showToast('Current passcode is incorrect.', 'error');
+          return;
+        }
+        if (nextVal.length < 4) {
+          showToast('New passcode must be at least 4 characters.', 'warn');
+          return;
+        }
+        persistPasscode(nextVal);
+        document.getElementById('current-passcode-input').value = '';
+        document.getElementById('new-passcode-input').value = '';
+        showToast('Club passcode updated across all devices.');
+      }
+
+      function initiateTakeControl(forceOverride) {
+        revealControlHelpTemporarily();
+
+        if (!isPasscodeUnlocked) {
+          openPasscodeModal('Enter club passcode to take control.', function () {
+            initiateTakeControl(forceOverride);
+          });
+          return;
+        }
+
+        var proceed = function () {
+          var info = inspectLease();
+          if (!forceOverride && info.recentOtherSession) {
+            var holder = (info.lease && info.lease.holderLabel) || 'Another session';
+            var banner = document.getElementById('control-conflict-banner');
+            var textEl = document.getElementById('control-conflict-text');
+            textEl.textContent =
+              holder + ' took control ' + formatMMSS(info.elapsedWindowMs) + ' ago (within the 6-minute check window; ' + formatMMSS(info.remainingWindowMs) + ' remaining). Choose Override Control or Cancel.';
+            banner.classList.remove('hidden');
+            showToast('Another session took control within the last 6 minutes.', 'warn');
+            updateControlUI();
+            return;
+          }
+
+          document.getElementById('control-conflict-banner').classList.add('hidden');
+
+          var dateEl = document.getElementById('entry-date');
+          var dateVal = (dateEl && dateEl.value) || getDefaultDate();
+          if (!loadSessionIntoDraft(dateVal, currentGameSlot) && currentGameSlot === 1 && draftEntries.length === 0) {
+            draftEntries = createStarterDraft();
+          }
+
+          var now = Date.now();
+          var holderLabel = getScorekeeperLabel();
+          var holderEmail = currentAuthUser && currentAuthUser.email ? normalizeEmail(currentAuthUser.email) : '';
+          safeSetStorage(STORAGE_KEYS.SCOREKEEPER, holderLabel);
+          writeLease({
+            holderSessionId: sessionId,
+            holderLabel: holderLabel,
+            holderEmail: holderEmail,
+            takenAt: now,
+            expiresAt: now + CONTROL_LEASE_MS,
+          });
+
+          updateControlUI();
+          renderEntryView();
+          renderHistoryAndStandings();
+          renderRosterView();
+          showToast('Control active for 5:00 (' + holderLabel + ').');
+        };
+
+        if (fbDb && currentAuthUser) {
+          fbDb.ref(DB_PATHS.ROOT).once('value').then(function (snap) {
+            if (snap.exists()) {
+              var data = snap.val();
+              var nextRoster = normalizeRosterFromFirebase(data.roster);
+              if (nextRoster.length > 0) roster = nextRoster;
+              sessions = normalizeSessionsFromFirebase(data.sessions);
+              cloudLease = data.lease && typeof data.lease === 'object' ? data.lease : null;
+            }
+            proceed();
+          }).catch(function () {
+            proceed();
+          });
+        } else {
+          proceed();
+        }
+      }
+
+      function releaseControlLease(toastMsg) {
+        var lease = readLease();
+        if (lease && lease.holderSessionId === sessionId) {
+          writeLease(null);
+        }
+        document.getElementById('control-conflict-banner').classList.add('hidden');
+        updateControlUI();
+        renderEntryView();
+        if (toastMsg) {
+          showToast(toastMsg, 'warn');
+        }
+      }
+
+      function updateControlUI() {
+        var info = inspectLease();
+        var activeMine = info.active && info.ownedByMe;
+        var headerLink = document.getElementById('header-take-control-link');
+        var statusTag = document.getElementById('control-status-tag');
+        var timerEl = document.getElementById('control-timer-readout');
+        var takeBtn = document.getElementById('take-control-btn');
+        var releaseBtn = document.getElementById('release-control-btn');
+        var finalizeBtn = document.getElementById('finalize-game-btn');
+        var finalizeTitle = document.getElementById('finalize-box-title');
+
+        if (headerLink) {
+          if (activeMine) {
+            headerLink.textContent = formatMMSS(info.remainingActiveMs);
+            headerLink.className = 'shrink-0 font-extrabold text-rose-400 underline decoration-rose-500/60 underline-offset-2 hover:text-rose-300';
+            headerLink.title = 'Control unlocked — time remaining (tap to extend)';
+          } else {
+            headerLink.textContent = 'Take Control';
+            headerLink.className = 'shrink-0 font-bold text-amber-300 underline decoration-amber-400/60 underline-offset-2 hover:text-amber-200';
+            headerLink.title = 'Control locked — tap to take control';
+          }
+        }
+
+        if (statusTag && timerEl && takeBtn && releaseBtn) {
+          if (activeMine) {
+            statusTag.className = 'truncate text-xs font-bold text-emerald-400';
+            statusTag.textContent = 'Active (' + info.lease.holderLabel + ')';
+            timerEl.textContent = formatMMSS(info.remainingActiveMs);
+            takeBtn.textContent = 'Renew Control';
+            releaseBtn.classList.remove('hidden');
+          } else if (info.active) {
+            var holder = (info.lease && info.lease.holderLabel) || 'Another Session';
+            statusTag.className = 'truncate text-xs font-bold text-rose-400';
+            statusTag.textContent = 'Held by ' + holder;
+            timerEl.textContent = info.recentOtherSession
+              ? formatMMSS(info.remainingWindowMs)
+              : formatMMSS(info.remainingActiveMs);
+            takeBtn.textContent = 'Take Control';
+            releaseBtn.classList.add('hidden');
+          } else {
+            statusTag.className = 'truncate text-xs font-bold text-amber-300';
+            statusTag.textContent = info.recentOtherSession ? '6m Window' : 'Locked';
+            timerEl.textContent = info.recentOtherSession ? formatMMSS(info.remainingWindowMs) : '';
+            takeBtn.textContent = 'Take Control';
+            releaseBtn.classList.add('hidden');
+          }
+        }
+
+        var addSelectEl = document.getElementById('add-player-select');
+        var addBtnEl = document.getElementById('add-player-btn');
+        var clearBtnEl = document.getElementById('clear-draft-btn');
+
+        if (addSelectEl) addSelectEl.disabled = !activeMine;
+        if (addBtnEl) addBtnEl.disabled = !activeMine;
+        if (clearBtnEl) clearBtnEl.disabled = !activeMine;
+
+        document.querySelectorAll('#draft-players-container button, #draft-players-container select').forEach(function (ctrl) {
+          ctrl.disabled = !activeMine;
+          if (!activeMine) {
+            ctrl.classList.add('opacity-50', 'cursor-not-allowed');
+          } else {
+            ctrl.classList.remove('opacity-50', 'cursor-not-allowed');
+          }
+        });
+
+        var dateEl = document.getElementById('entry-date');
+        var dateVal = (dateEl && dateEl.value) || getDefaultDate();
+        var isEditingExisting = sessions.some(function (s) { return s.id === dateVal + '_' + currentGameSlot; });
+
+        if (finalizeTitle) {
+          finalizeTitle.textContent = isEditingExisting
+            ? 'Post Updates and Release Control'
+            : 'Finalize Game Results';
+        }
+
+        if (finalizeBtn) {
+          finalizeBtn.textContent = isEditingExisting ? 'Post Updates' : 'Finalize Game';
+          if (activeMine) {
+            finalizeBtn.disabled = false;
+            finalizeBtn.className = isEditingExisting
+              ? 'w-full sm:w-auto shrink-0 rounded-xl bg-cyan-400 px-5 py-2.5 text-sm font-extrabold text-slate-950 shadow-lg transition hover:bg-cyan-300 active:scale-[0.98]'
+              : 'w-full sm:w-auto shrink-0 rounded-xl bg-emerald-500 px-5 py-2.5 text-sm font-extrabold text-slate-950 shadow-lg transition hover:bg-emerald-400 active:scale-[0.98]';
+          } else {
+            finalizeBtn.disabled = true;
+            finalizeBtn.className = 'w-full sm:w-auto shrink-0 rounded-xl bg-slate-800 border border-slate-700 px-5 py-2.5 text-sm font-bold text-slate-500 cursor-not-allowed';
+          }
+        }
+      }
+
+      function startTimerLoop() {
+        if (timerInterval) clearInterval(timerInterval);
+        var prevOwned = hasControlNow();
+        timerInterval = setInterval(function () {
+          if (!currentAuthUser) return;
+          var nowOwned = hasControlNow();
+          if (prevOwned && !nowOwned) {
+            prevOwned = false;
+            showToast('5-minute control lease expired. Data entry is now locked.', 'warn');
+            renderEntryView();
+          } else {
+            prevOwned = nowOwned;
+          }
+          updateControlUI();
+        }, 1000);
+      }
+
+      /* =====================================================================
+       * PAYOUT & POINTS ENGINE (8 / 5 / 3 / 1; 4th requires pot >= $150)
+       * ===================================================================== */
+      function getBuyInLevel(entry) {
+        if (entry.b3) return 3;
+        if (entry.b2) return 2;
+        if (entry.b1) return 1;
+        return 1;
+      }
+
+      function setBuyInLevel(entry, level) {
+        entry.b1 = level >= 1;
+        entry.b2 = level >= 2;
+        entry.b3 = level >= 3;
+      }
+
+      function calcEntryBuyIn(entry) {
+        var lvl = getBuyInLevel(entry);
+        if (lvl === 1) return BUY_IN_VALUES.b1;
+        if (lvl === 2) return BUY_IN_VALUES.b1 + BUY_IN_VALUES.b2;
+        return BUY_IN_VALUES.b1 + BUY_IN_VALUES.b2 + BUY_IN_VALUES.b3;
+      }
+
+      function evaluateGame(entries) {
+        var rows = (entries || []).map(function (e) {
+          var lvl = getBuyInLevel(e);
+          return Object.assign({}, e, {
+            b1: lvl >= 1,
+            b2: lvl >= 2,
+            b3: lvl >= 3,
+            buyInLevel: lvl,
+            playerName: getPlayerName(e.playerId),
+            buyIn: calcEntryBuyIn(e),
+            won: 0,
+            points: 0,
+          });
+        });
+
+        var totalBuyIn = rows.reduce(function (sum, r) { return sum + r.buyIn; }, 0);
+        var fourthUnlocked = totalBuyIn >= 150;
+        var pointsMap = {
+          1: 8,
+          2: 5,
+          3: 3,
+          4: fourthUnlocked ? 1 : 0,
+        };
+        var payoutsMap = { 1: 0, 2: 0, 3: 0, 4: 0 };
+
+        if (totalBuyIn > 0) {
+          var lowerToHigher = fourthUnlocked
+            ? [
+                { place: 4, weight: 1 },
+                { place: 3, weight: 2 },
+                { place: 2, weight: 4 },
+              ]
+            : [
+                { place: 3, weight: 1 },
+                { place: 2, weight: 2 },
+              ];
+          var shares = fourthUnlocked ? 15 : 7;
+          var rem = totalBuyIn;
+
+          for (var i = 0; i < lowerToHigher.length; i++) {
+            var item = lowerToHigher[i];
+            var exact = (totalBuyIn * item.weight) / shares;
+            var roundedUp = Math.min(Math.ceil(exact), rem);
+            payoutsMap[item.place] = roundedUp;
+            rem -= roundedUp;
+          }
+          payoutsMap[1] = rem;
+        }
+
+        for (var j = 0; j < rows.length; j++) {
+          var r = rows[j];
+          var pl = Number(r.place);
+          if (pl >= 1 && pl <= 4) {
+            r.points = pointsMap[pl] || 0;
+            r.won = payoutsMap[pl] || 0;
+          }
+        }
+
+        var totalPayout = payoutsMap[1] + payoutsMap[2] + payoutsMap[3] + payoutsMap[4];
+
+        return {
+          rows: rows,
+          totalBuyIn: totalBuyIn,
+          totalPayout: totalPayout,
+          fourthUnlocked: fourthUnlocked,
+          ratioLabel: fourthUnlocked ? '8-4-2-1 (≥$150)' : '4-2-1 (<$150)',
+          payoutsMap: payoutsMap,
+          pointsMap: pointsMap,
+        };
+      }
+
+      /* =====================================================================
+       * CORRECTIONS SELECTOR & TAB SWITCHING
+       * ===================================================================== */
+      function populateCorrectionsDropdown() {
+        var sel = document.getElementById('corrections-session-select');
+        if (!sel) return;
+        var prev = sel.value;
+        var sorted = sessions.slice().sort(function (a, b) {
+          if (a.date !== b.date) return b.date.localeCompare(a.date);
+          return Number(b.gameNum) - Number(a.gameNum);
+        });
+
+        sel.innerHTML =
+          '<option value="">Select posted game (' + sorted.length + ')...</option>' +
+          sorted
+            .map(function (s) {
+              var ev = evaluateGame(s.entries || []);
+              return '<option value="' + escapeHtml(s.id) + '">' + escapeHtml(s.date) + ' — Game ' + s.gameNum + ' (' + ev.rows.length + 'p, ' + formatMoney(ev.totalBuyIn) + ')</option>';
+            })
+            .join('');
+
+        if (prev && sorted.some(function (s) { return s.id === prev; })) {
+          sel.value = prev;
+        }
+      }
+
+      function loadCorrectionSessionById(targetId) {
+        var found = sessions.find(function (s) { return s.id === targetId; });
+        if (!found) {
+          showToast('Select a posted game first.', 'warn');
+          return;
+        }
+        var dateEl = document.getElementById('entry-date');
+        if (dateEl) dateEl.value = found.date;
+        currentGameSlot = Number(found.gameNum) || 1;
+        loadSessionIntoDraft(found.date, currentGameSlot);
+        renderEntryView();
+
+        if (!hasControlNow()) {
+          showToast('Loaded ' + found.date + ' Game ' + currentGameSlot + '. Click "Take Control" to save edits.', 'warn');
+        } else {
+          showToast('Loaded ' + found.date + ' Game ' + currentGameSlot + ' into Corrections mode.');
+        }
+      }
+
+      function setActiveTab(tabKey) {
+        activeTab = tabKey;
+        var entrySec = document.getElementById('view-entry');
+        var historySec = document.getElementById('view-history');
+        var rosterSec = document.getElementById('view-roster');
+
+        if (entrySec) entrySec.classList.toggle('hidden', tabKey !== 'entry');
+        if (historySec) historySec.classList.toggle('hidden', tabKey !== 'history');
+        if (rosterSec) rosterSec.classList.toggle('hidden', tabKey !== 'roster');
+
+        var map = {
+          entry: document.getElementById('tab-btn-entry'),
+          history: document.getElementById('tab-btn-history'),
+          roster: document.getElementById('tab-btn-roster'),
+        };
+
+        Object.keys(map).forEach(function (k) {
+          var btn = map[k];
+          if (!btn) return;
+          btn.className =
+            k === tabKey
+              ? 'rounded-xl py-2.5 text-xs sm:text-sm font-bold transition-all bg-emerald-600 text-white shadow-sm'
+              : 'rounded-xl py-2.5 text-xs sm:text-sm font-bold transition-all text-slate-400 hover:text-white';
+        });
+
+        try {
+          if (tabKey === 'entry') renderEntryView();
+          if (tabKey === 'history') renderHistoryAndStandings();
+          if (tabKey === 'roster') renderRosterView();
+        } catch (err) {
+          console.error('Tab render error:', err);
+        }
+      }
+
+      function isGame1Finalized(dateStr) {
+        if (!dateStr) return false;
+        return sessions.some(function (s) { return s.id === dateStr + '_1'; });
+      }
+
+      function loadSessionIntoDraft(dateStr, slot) {
+        var found = sessions.find(function (s) { return s.id === dateStr + '_' + slot; });
+        if (!found) return false;
+        draftEntries = (found.entries || []).map(function (e) {
+          var lvl = getBuyInLevel(e);
+          return {
+            playerId: e.playerId,
+            b1: lvl >= 1,
+            b2: lvl >= 2,
+            b3: lvl >= 3,
+            place: e.place ? Number(e.place) : null,
+          };
+        });
+        return true;
+      }
+
+      function createStarterDraft() {
+        var visible = roster.filter(function (p) { return !p.hidden; });
+        return visible.slice(0, 3).map(function (p, idx) {
+          return {
+            playerId: p.id,
+            b1: true,
+            b2: false,
+            b3: false,
+            place: idx + 1,
+          };
+        });
+      }
+
+      function handleDateOrSlotChange(nextSlot) {
+        var dateEl = document.getElementById('entry-date');
+        var dateVal = (dateEl && dateEl.value) || getDefaultDate();
+        var g1Done = isGame1Finalized(dateVal);
+
+        if (nextSlot === 2 && !g1Done) {
+          showToast('Game 2 is locked for this date until Game 1 is finalized.', 'warn');
+          currentGameSlot = 1;
+        } else if (nextSlot === 1 || nextSlot === 2) {
+          currentGameSlot = nextSlot;
+        }
+
+        if (currentGameSlot === 2 && !g1Done) {
+          currentGameSlot = 1;
+        }
+
+        var loaded = loadSessionIntoDraft(dateVal, currentGameSlot);
+        if (!loaded) {
+          draftEntries = [];
+        }
+        renderEntryView();
+      }
+
+      function renderEntryView() {
+        populateCorrectionsDropdown();
+
+        var dateEl = document.getElementById('entry-date');
+        var dateVal = (dateEl && dateEl.value) || getDefaultDate();
+        var g1Done = isGame1Finalized(dateVal);
+        if (currentGameSlot === 2 && !g1Done) {
+          currentGameSlot = 1;
+        }
+
+        var g1Btn = document.getElementById('game-slot-1');
+        var g2Btn = document.getElementById('game-slot-2');
+        var g2Label = document.getElementById('game-slot-2-label');
+        var lockHint = document.getElementById('game-slot-lock-hint');
+
+        if (g1Btn) {
+          g1Btn.className =
+            currentGameSlot === 1
+              ? 'rounded-lg py-1.5 text-xs font-bold transition bg-emerald-600 text-white shadow truncate'
+              : 'rounded-lg py-1.5 text-xs font-bold transition text-slate-300 hover:bg-slate-800 hover:text-white truncate';
+        }
+
+        if (g2Btn && g2Label && lockHint) {
+          if (!g1Done) {
+            g2Btn.disabled = true;
+            g2Btn.className = 'rounded-lg py-1.5 text-xs font-bold transition bg-slate-900/60 text-slate-600 cursor-not-allowed flex items-center justify-center gap-1 truncate';
+            g2Label.textContent = 'Locked: Game 2';
+            lockHint.classList.remove('hidden');
+          } else {
+            g2Btn.disabled = false;
+            lockHint.classList.add('hidden');
+            g2Btn.className =
+              currentGameSlot === 2
+                ? 'rounded-lg py-1.5 text-xs font-bold transition bg-emerald-600 text-white shadow flex items-center justify-center gap-1 truncate'
+                : 'rounded-lg py-1.5 text-xs font-bold transition text-emerald-300 hover:bg-slate-800 hover:text-white flex items-center justify-center gap-1 truncate';
+            g2Label.textContent = 'Game 2';
+          }
+        }
+
+        var sessionIdForSlot = dateVal + '_' + currentGameSlot;
+        var sessionExists = sessions.some(function (s) { return s.id === sessionIdForSlot; });
+        var existingBanner = document.getElementById('existing-session-banner');
+        if (existingBanner) {
+          existingBanner.classList.toggle('hidden', !(sessionExists && hasControlNow()));
+        }
+
+        var corrSelect = document.getElementById('corrections-session-select');
+        if (corrSelect && sessionExists) {
+          corrSelect.value = sessionIdForSlot;
+        }
+
+        var evalRes = evaluateGame(draftEntries);
+        var seatedCount = evalRes.rows.length;
+
+        draftEntries.forEach(function (entry) {
+          if (entry.place != null && Number(entry.place) > seatedCount) {
+            entry.place = null;
+          }
+        });
+        evalRes = evaluateGame(draftEntries);
+
+        document.getElementById('pot-amount-heading').textContent = 'Pot ' + formatMoney(evalRes.totalBuyIn);
+        document.getElementById('summary-player-count').textContent = '(' + seatedCount + ' seated)';
+        document.getElementById('summary-payout-tier').textContent = evalRes.ratioLabel;
+
+        var fourthBadge = document.getElementById('summary-fourth-badge');
+        if (evalRes.fourthUnlocked) {
+          fourthBadge.textContent = '4th Place Active (≥$150)';
+          fourthBadge.className = 'rounded-full bg-emerald-500/20 border border-emerald-500/40 px-2 py-0.5 text-[10px] font-bold text-emerald-300';
+        } else {
+          fourthBadge.textContent = '4th Unlocks at $150';
+          fourthBadge.className = 'rounded-full bg-slate-800 px-2 py-0.5 text-[10px] font-semibold text-slate-400';
+        }
+
+        var placeNames = { 1: '1st', 2: '2nd', 3: '3rd', 4: '4th' };
+        document.getElementById('payout-schedule-pills').innerHTML = [1, 2, 3, 4]
+          .map(function (pl) {
+            var active = pl <= 3 || evalRes.fourthUnlocked;
+            var amt = evalRes.payoutsMap[pl] || 0;
+            var pts = evalRes.pointsMap[pl] || 0;
+            return (
+              '<div class="rounded-xl border ' +
+              (active ? 'border-slate-700 bg-slate-950/90' : 'border-slate-800/50 bg-slate-950/30 opacity-45') +
+              ' px-1 py-1 min-w-0">' +
+              '<div class="text-[10px] font-bold text-slate-400 truncate">' + placeNames[pl] + ' (' + pts + 'pt)</div>' +
+              '<div class="text-xs font-extrabold ' + (amt > 0 ? 'text-emerald-400' : 'text-slate-500') + '">' + formatMoney(amt) + '</div>' +
+              '</div>'
+            );
+          })
+          .join('');
+
+        var seatedIds = new Set(draftEntries.map(function (e) { return e.playerId; }));
+        var available = roster
+          .filter(function (p) { return !p.hidden && !seatedIds.has(p.id); })
+          .sort(function (a, b) { return a.name.localeCompare(b.name); });
+
+        var selectEl = document.getElementById('add-player-select');
+        if (selectEl) {
+          selectEl.innerHTML =
+            available.length > 0
+              ? '<option value="">Select available player...</option>' +
+                available.map(function (p) { return '<option value="' + escapeHtml(p.id) + '">' + escapeHtml(String(p.name || '').slice(0, 20)) + '</option>'; }).join('')
+              : '<option value="">No unseated players available</option>';
+        }
+
+        var container = document.getElementById('draft-players-container');
+        if (evalRes.rows.length === 0) {
+          container.innerHTML =
+            '<div class="rounded-xl border border-dashed border-slate-800 bg-slate-900/50 p-5 text-center">' +
+            '<p class="text-sm font-semibold text-slate-300">No players seated for ' + escapeHtml(dateVal) + ' — Game ' + currentGameSlot + '</p>' +
+            '<p class="mt-1 text-xs text-slate-500">Take control, select a player, and tap "+ Seat" (or load a game via Corrections).</p>' +
+            '</div>';
+        } else {
+          container.innerHTML = evalRes.rows
+            .map(function (row, idx) {
+              var placeOpts = [{ v: '', t: 'Place' }];
+              for (var pNum = 1; pNum <= seatedCount; pNum++) {
+                var ptsLabel = pNum === 1 ? '8p' : pNum === 2 ? '5p' : pNum === 3 ? '3p' : pNum === 4 && evalRes.fourthUnlocked ? '1p' : '0p';
+                placeOpts.push({ v: pNum, t: '#' + pNum + ' (' + ptsLabel + ')' });
+              }
+
+              var optsHtml = placeOpts
+                .map(function (o) {
+                  var selAttr = String(row.place == null ? '' : row.place) === String(o.v) ? 'selected' : '';
+                  return '<option value="' + o.v + '" ' + selAttr + '>' + o.t + '</option>';
+                })
+                .join('');
+
+              var biBadgeCls =
+                row.buyInLevel === 3
+                  ? 'border-amber-400/60 bg-amber-500/20 text-amber-200'
+                  : row.buyInLevel === 2
+                  ? 'border-cyan-400/50 bg-cyan-500/15 text-cyan-200'
+                  : 'border-emerald-500/50 bg-emerald-500/15 text-emerald-200';
+
+              var displayName = String(row.playerName || '').slice(0, 20);
+
+              return (
+                '<div class="rounded-xl border border-slate-800 bg-slate-900/95 px-2 py-1.5 shadow-sm max-w-full overflow-hidden">' +
+                '<div class="flex items-center gap-1.5 min-w-0">' +
+                '<span class="w-[144px] sm:w-[175px] shrink-0 truncate text-xs font-bold text-white" title="' + escapeHtml(displayName) + '">' + escapeHtml(displayName) + '</span>' +
+                '<button type="button" data-action="cycle-buyin" data-index="' + idx + '" title="Cycle buy-in: 1 ($10) → 2 ($20) → 3 ($35)" class="shrink-0 rounded-lg border px-1.5 py-1 text-[11px] font-extrabold transition active:scale-95 ' + biBadgeCls + '">' +
+                'BI ' + row.buyInLevel + ' (' + formatMoney(row.buyIn) + ')' +
+                '</button>' +
+                '<select data-action="change-place" data-index="' + idx + '" class="shrink-0 rounded-lg border border-slate-700 bg-slate-950 px-1 py-1 text-[11px] font-semibold text-white focus:border-emerald-500 focus:outline-none">' +
+                optsHtml +
+                '</select>' +
+                '<button type="button" data-action="remove-draft-row" data-index="' + idx + '" class="shrink-0 rounded-lg px-1 py-1 text-[11px] font-semibold text-rose-400 hover:bg-rose-500/15">Remove</button>' +
+                '</div>' +
+                '</div>'
+              );
+            })
+            .join('');
+        }
+
+        var hintEl = document.getElementById('save-validation-hint');
+        if (!hasControlNow()) {
+          hintEl.textContent = 'Click "Take Control" above to unlock editing and saving games.';
+        } else if (evalRes.rows.length === 0 || evalRes.totalBuyIn <= 0) {
+          hintEl.textContent = 'Seat players and tap their buy-in button (1 / 2 / 3) before saving.';
+        } else {
+          hintEl.textContent = 'Pot ' + formatMoney(evalRes.totalBuyIn) + ' • Payout ' + formatMoney(evalRes.totalPayout) + ' • Saving syncs to Firebase & releases control.';
+        }
+
+        updateControlUI();
+      }
+
+      function handleFinalizeGame() {
+        if (!hasControlNow()) {
+          showToast('Click "Take Control" first to save a game.', 'warn');
+          updateControlUI();
+          return;
+        }
+
+        var dateEl = document.getElementById('entry-date');
+        var dateVal = (dateEl && dateEl.value) || getDefaultDate();
+        var evalRes = evaluateGame(draftEntries);
+        if (evalRes.rows.length === 0 || evalRes.totalBuyIn <= 0) {
+          showToast('Seat at least one player with a buy-in before saving.', 'error');
+          return;
+        }
+
+        var editorLabel = getScorekeeperLabel();
+        var editorEmail = currentAuthUser && currentAuthUser.email ? normalizeEmail(currentAuthUser.email) : '';
+
+        var sessionObj = {
+          id: dateVal + '_' + currentGameSlot,
+          date: dateVal,
+          gameNum: currentGameSlot,
+          updatedAt: Date.now(),
+          updatedBy: editorLabel,
+          updatedByEmail: editorEmail,
+          entries: evalRes.rows.map(function (r) {
+            return {
+              playerId: r.playerId,
+              b1: r.buyInLevel >= 1,
+              b2: r.buyInLevel >= 2,
+              b3: r.buyInLevel >= 3,
+              place: r.place ? Number(r.place) : null,
+            };
+          }),
+        };
+
+        var idx = sessions.findIndex(function (s) { return s.id === sessionObj.id; });
+        var wasUpdate = idx >= 0;
+        if (wasUpdate) {
+          sessions[idx] = sessionObj;
+        } else {
+          sessions.push(sessionObj);
+        }
+        persistSessions();
+        writeLease(null);
+        document.getElementById('control-conflict-banner').classList.add('hidden');
+        updateControlUI();
+        renderEntryView();
+        renderHistoryAndStandings();
+        renderRosterView();
+        showToast(
+          wasUpdate
+            ? 'Posted updates by ' + editorLabel + ' for ' + dateVal + ' — Game ' + currentGameSlot + '. Control released.'
+            : 'Finalized by ' + editorLabel + ' for ' + dateVal + ' — Game ' + currentGameSlot + '. Control released.'
+        );
+      }
+
+      /* =====================================================================
+       * STATS & STANDINGS MATRIX
+       * ===================================================================== */
+      function getWeekNumber(dateObj) {
+        var d = new Date(Date.UTC(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate()));
+        var dayNum = d.getUTCDay() || 7;
+        d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+        var yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+        return Math.ceil(((d - yearStart) / 86400000 + 1) / 7);
+      }
+
+      function getSeasonWeekDivisor(yearStr) {
+        var yr = Number(yearStr);
+        var now = new Date();
+        var curYr = now.getFullYear();
+        if (yr < curYr) return 52;
+        if (yr === curYr) return Math.max(1, getWeekNumber(now));
+        var dates = sessions
+          .filter(function (s) { return s.date && s.date.indexOf(yearStr) === 0; })
+          .map(function (s) { return s.date; })
+          .sort();
+        if (dates.length > 0) {
+          return Math.max(1, getWeekNumber(new Date(dates[dates.length - 1] + 'T12:00:00')));
+        }
+        return 1;
+      }
+
+      function syncYearOptions() {
+        var sel = document.getElementById('history-year-select');
+        if (!sel) return;
+        var prev = sel.value || 'All-Time';
+        var yearSet = new Set();
+        sessions.forEach(function (s) {
+          if (s.date && s.date.length >= 4) yearSet.add(s.date.slice(0, 4));
+        });
+        var years = Array.from(yearSet).sort(function (a, b) { return b.localeCompare(a); });
+        sel.innerHTML =
+          '<option value="All-Time">All-Time</option>' +
+          years.map(function (y) { return '<option value="' + y + '">' + y + '</option>'; }).join('');
+        sel.value = prev === 'All-Time' || years.indexOf(prev) >= 0 ? prev : 'All-Time';
+      }
+
+      function renderHistoryAndStandings() {
+        syncYearOptions();
+        var sel = document.getElementById('history-year-select');
+        var selectedYear = sel ? sel.value : 'All-Time';
+        var isSpecificYear = selectedYear !== 'All-Time';
+        var weekDivisor = isSpecificYear ? getSeasonWeekDivisor(selectedYear) : null;
+
+        var badge = document.getElementById('attendance-qualifier-badge');
+        var badgeText = document.getElementById('attendance-qualifier-text');
+        if (badge && badgeText) {
+          if (isSpecificYear) {
+            badge.classList.remove('hidden');
+            badgeText.textContent = 'Row Highlight: GP / Wk ' + weekDivisor + ' > 0.67';
+          } else {
+            badge.classList.add('hidden');
+          }
+        }
+
+        var yearSessions = sessions.filter(function (s) {
+          return !isSpecificYear ? true : s.date && s.date.indexOf(selectedYear) === 0;
+        });
+        var sortedSessions = yearSessions.slice().sort(function (a, b) {
+          if (a.date !== b.date) return b.date.localeCompare(a.date);
+          return Number(a.gameNum) - Number(b.gameNum);
+        });
+
+        var statsByPlayer = new Map();
+        var totalPot = 0;
+
+        sortedSessions.forEach(function (s) {
+          var ev = evaluateGame(s.entries || []);
+          totalPot += ev.totalBuyIn;
+
+          ev.rows.forEach(function (r) {
+            var rp = getPlayerById(r.playerId);
+            if (rp && rp.hidden) return;
+            if (!statsByPlayer.has(r.playerId)) {
+              statsByPlayer.set(r.playerId, {
+                playerId: r.playerId,
+                name: rp ? String(rp.name || '').slice(0, 20) : 'Unknown Player',
+                totalPoints: 0,
+                gamesPlayed: 0,
+                totalBuyIn: 0,
+                totalWin: 0,
+                avgPts: 0,
+                rank: 0,
+                bySession: new Map(),
+              });
+            }
+            var st = statsByPlayer.get(r.playerId);
+            st.totalPoints += r.points;
+            st.gamesPlayed += 1;
+            st.totalBuyIn += r.buyIn;
+            st.totalWin += r.won;
+            st.bySession.set(s.id, { points: r.points, buyIn: r.buyIn, won: r.won });
+          });
+        });
+
+        document.getElementById('history-games-count').textContent = String(sortedSessions.length);
+        document.getElementById('history-pot-total').textContent = formatMoney(totalPot);
+
+        var container = document.getElementById('history-matrix-container');
+        if (statsByPlayer.size === 0 || sortedSessions.length === 0) {
+          container.innerHTML = '<div class="p-8 text-center text-sm text-slate-400">No visible game stats recorded for ' + escapeHtml(selectedYear) + '.</div>';
+          return;
+        }
+
+        var list = Array.from(statsByPlayer.values()).map(function (p) {
+          return Object.assign({}, p, {
+            avgPts: p.gamesPlayed > 0 ? p.totalPoints / p.gamesPlayed : 0,
+          });
+        });
+
+        var rankedList = list.slice().sort(function (a, b) {
+          if (Math.abs(b.avgPts - a.avgPts) > 1e-9) return b.avgPts - a.avgPts;
+          if (a.totalBuyIn !== b.totalBuyIn) return a.totalBuyIn - b.totalBuyIn;
+          return a.name.localeCompare(b.name);
+        });
+
+        rankedList.forEach(function (p, idx) {
+          var prev = rankedList[idx - 1];
+          if (idx > 0 && Math.abs(p.avgPts - prev.avgPts) <= 1e-9 && p.totalBuyIn === prev.totalBuyIn) {
+            p.rank = prev.rank;
+          } else {
+            p.rank = idx + 1;
+          }
+        });
+
+        rankedList.sort(function (a, b) {
+          if (a.rank !== b.rank) return a.rank - b.rank;
+          if (b.totalBuyIn !== a.totalBuyIn) return b.totalBuyIn - a.totalBuyIn;
+          return a.name.localeCompare(b.name);
+        });
+
+        var html = '<table class="min-w-full border-collapse text-left text-xs sm:text-sm"><thead>';
+        html += '<tr class="border-b border-slate-800 bg-slate-950 text-[11px] font-bold uppercase tracking-wider text-slate-400">';
+        html += '<th class="sticky left-0 z-20 bg-slate-950 px-3 py-2.5 border-r border-slate-800 sticky-shadow-right">Player Name</th>';
+        html += '<th class="px-3 py-2.5 text-center border-r border-slate-800/70">Rank</th>';
+        html += '<th class="px-3 py-2.5 text-right border-r border-slate-800/70">Total Pts</th>';
+        html += '<th class="px-3 py-2.5 text-center border-r border-slate-800/70">GP</th>';
+        html += '<th class="px-3 py-2.5 text-right border-r border-slate-800/70">Buy-In ($)</th>';
+        html += '<th class="px-3 py-2.5 text-right border-r border-slate-800/70">Won ($)</th>';
+        html += '<th class="px-3 py-2.5 text-right border-r border-slate-800">Avg Pts</th>';
+
+        sortedSessions.forEach(function (s) {
+          var parts = (s.date || '').split('-');
+          var shortD = parts.length === 3 ? Number(parts[1]) + '/' + Number(parts[2]) + '/' + parts[0].slice(2) : s.date;
+          html += '<th colspan="3" class="px-3 py-2.5 border-r border-slate-800 text-center text-emerald-300 bg-felt-950/70">' + shortD + ' &bull; G' + s.gameNum + '</th>';
+        });
+        html += '</tr>';
+
+        html += '<tr class="border-b border-slate-800 bg-slate-900 text-[10px] font-bold uppercase tracking-wider text-slate-400">';
+        html += '<th class="sticky left-0 z-20 bg-slate-900 px-3 py-2 border-r border-slate-800 sticky-shadow-right">Summary</th>';
+        html += '<th colspan="6" class="px-3 py-2 border-r border-slate-800 text-center">Season / Period Totals</th>';
+        sortedSessions.forEach(function () {
+          html += '<th class="px-2 py-2 text-center border-r border-slate-800/50 text-amber-300">Pts</th>';
+          html += '<th class="px-2 py-2 text-right border-r border-slate-800/50 text-slate-300">Buy-In ($)</th>';
+          html += '<th class="px-2 py-2 text-right border-r border-slate-800 text-emerald-300">Won ($)</th>';
+        });
+        html += '</tr></thead><tbody class="divide-y divide-slate-800/80">';
+
+        rankedList.forEach(function (p) {
+          var highlightRow = isSpecificYear && weekDivisor > 0 && p.gamesPlayed / weekDivisor > 0.67;
+          var rowClass = highlightRow ? 'bg-indigo-950/80 hover:bg-indigo-900/75' : 'hover:bg-slate-800/40';
+          var stickyClass = highlightRow ? 'bg-indigo-950 text-indigo-100' : 'bg-slate-900 text-white';
+
+          html += '<tr class="' + rowClass + '">';
+          html += '<td class="sticky left-0 z-10 ' + stickyClass + ' px-3 py-2.5 font-bold border-r border-slate-800 sticky-shadow-right whitespace-nowrap">' + escapeHtml(p.name) + '</td>';
+          html += '<td class="px-3 py-2.5 text-center font-extrabold text-amber-300 border-r border-slate-800/60">#' + p.rank + '</td>';
+          html += '<td class="px-3 py-2.5 text-right font-extrabold text-white border-r border-slate-800/60">' + p.totalPoints + '</td>';
+          html += '<td class="px-3 py-2.5 text-center font-semibold text-slate-200 border-r border-slate-800/60">' + p.gamesPlayed + '</td>';
+          html += '<td class="px-3 py-2.5 text-right text-slate-300 border-r border-slate-800/60">' + formatMoney(p.totalBuyIn) + '</td>';
+          html += '<td class="px-3 py-2.5 text-right font-bold text-emerald-400 border-r border-slate-800/60">' + formatMoney(p.totalWin) + '</td>';
+          html += '<td class="px-3 py-2.5 text-right font-extrabold text-cyan-300 border-r border-slate-800">' + p.avgPts.toFixed(2) + '</td>';
+
+          sortedSessions.forEach(function (s) {
+            var cell = p.bySession.get(s.id);
+            if (cell) {
+              html += '<td class="px-2 py-2.5 text-center font-bold text-amber-300 border-r border-slate-800/40">' + cell.points + '</td>';
+              html += '<td class="px-2 py-2.5 text-right text-slate-300 border-r border-slate-800/40">' + formatMoney(cell.buyIn) + '</td>';
+              html += '<td class="px-2 py-2.5 text-right font-semibold text-emerald-400 border-r border-slate-800">' + formatMoney(cell.won) + '</td>';
+            } else {
+              html += '<td class="px-2 py-2.5 text-center text-slate-600 border-r border-slate-800/40">&mdash;</td>';
+              html += '<td class="px-2 py-2.5 text-right text-slate-600 border-r border-slate-800/40">&mdash;</td>';
+              html += '<td class="px-2 py-2.5 text-right text-slate-600 border-r border-slate-800">&mdash;</td>';
+            }
+          });
+
+          html += '</tr>';
+        });
+
+        html += '</tbody></table>';
+        container.innerHTML = html;
+      }
+
+      /* =====================================================================
+       * ROSTER VIEW (1 EMAIL PER PLAYER + 20-CHAR NAME)
+       * ===================================================================== */
+      function countPlayerStats(playerId) {
+        var count = 0;
+        sessions.forEach(function (s) {
+          if ((s.entries || []).some(function (e) { return e.playerId === playerId; })) count += 1;
+        });
+        return count;
+      }
+
+      function requireUnlockThen(fn) {
+        if (isPasscodeUnlocked) {
+          fn();
+        } else {
+          openPasscodeModal('Enter club passcode to modify the roster.', fn);
+        }
+      }
+
+      function renderRosterView() {
+        var container = document.getElementById('roster-list-container');
+        if (!container) return;
+
+        var sorted = roster.slice().sort(function (a, b) {
+          if (Boolean(a.hidden) !== Boolean(b.hidden)) return a.hidden ? 1 : -1;
+          return a.name.localeCompare(b.name);
+        });
+
+        container.innerHTML = sorted
+          .map(function (p) {
+            var gp = countPlayerStats(p.id);
+            var hidden = Boolean(p.hidden);
+            var emailVal = normalizeEmail(p.email);
+
+            if (editingRosterId === p.id) {
+              return (
+                '<div class="space-y-2 rounded-xl border border-emerald-500/50 bg-slate-950 p-3">' +
+                '<div class="grid grid-cols-1 gap-2 sm:grid-cols-2">' +
+                '<input id="roster-rename-input" type="text" maxlength="20" value="' + escapeHtml(String(p.name || '').slice(0, 20)) + '" placeholder="Player name (max 20)" class="min-w-0 rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-sm font-semibold text-white focus:border-emerald-500 focus:outline-none" />' +
+                '<input id="roster-email-edit-input" type="email" value="' + escapeHtml(emailVal) + '" placeholder="Login email (1 per player)" class="min-w-0 rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-sm text-white focus:border-emerald-500 focus:outline-none" />' +
+                '</div>' +
+                '<div class="flex items-center justify-end gap-2">' +
+                '<button type="button" data-action="save-roster-rename" data-player-id="' + escapeHtml(p.id) + '" class="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-500">Save</button>' +
+                '<button type="button" data-action="cancel-roster-edit" class="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-400 hover:bg-slate-800">Cancel</button>' +
+                '</div>' +
+                '</div>'
+              );
+            }
+
+            var confirmHtml = '';
+            if (confirmDeleteStatsId === p.id) {
+              confirmHtml =
+                '<div class="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-500/40 bg-amber-950/60 px-3 py-2 text-xs text-amber-100">' +
+                '<span>Delete ' + gp + ' game stat record(s) for ' + escapeHtml(p.name) + '?</span>' +
+                '<div class="flex items-center gap-1.5">' +
+                '<button type="button" data-action="confirm-delete-stats" data-player-id="' + escapeHtml(p.id) + '" class="rounded bg-amber-500 px-2.5 py-1 text-xs font-bold text-slate-950 hover:bg-amber-400">Yes, Delete Stats</button>' +
+                '<button type="button" data-action="cancel-roster-edit" class="rounded px-2 py-1 text-xs font-semibold text-slate-300 hover:bg-slate-800">Cancel</button>' +
+                '</div></div>';
+            } else if (confirmDeleteUserId === p.id) {
+              confirmHtml =
+                '<div class="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-rose-500/40 bg-rose-950/60 px-3 py-2 text-xs text-rose-100">' +
+                '<span>Permanently delete user ' + escapeHtml(p.name) + '?</span>' +
+                '<div class="flex items-center gap-1.5">' +
+                '<button type="button" data-action="confirm-delete-user" data-player-id="' + escapeHtml(p.id) + '" class="rounded bg-rose-600 px-2.5 py-1 text-xs font-bold text-white hover:bg-rose-500">Yes, Delete User</button>' +
+                '<button type="button" data-action="cancel-roster-edit" class="rounded px-2 py-1 text-xs font-semibold text-slate-300 hover:bg-slate-800">Cancel</button>' +
+                '</div></div>';
+            }
+
+            var extraBtn = '';
+            if (hidden) {
+              if (gp > 0) {
+                extraBtn = '<button type="button" data-action="request-delete-stats" data-player-id="' + escapeHtml(p.id) + '" class="rounded-lg border border-amber-500/40 bg-amber-500/15 px-2.5 py-1 text-xs font-bold text-amber-200 hover:bg-amber-500/25">Delete Stats (' + gp + ')</button>';
+              } else {
+                extraBtn = '<button type="button" data-action="request-delete-user" data-player-id="' + escapeHtml(p.id) + '" class="rounded-lg border border-rose-500/40 bg-rose-500/15 px-2.5 py-1 text-xs font-bold text-rose-200 hover:bg-rose-500/25">Delete User</button>';
+              }
+            }
+
+            return (
+              '<div class="rounded-xl border ' + (hidden ? 'border-slate-800/70 bg-slate-950/60' : 'border-slate-800 bg-slate-950') + ' p-3">' +
+              '<div class="flex flex-wrap items-center justify-between gap-2">' +
+              '<div class="flex flex-wrap items-center gap-2 min-w-0">' +
+              '<span class="truncate text-sm font-bold ' + (hidden ? 'text-slate-400 line-through' : 'text-white') + '">' + escapeHtml(String(p.name || '').slice(0, 20)) + '</span>' +
+              (emailVal ? '<span class="truncate text-[11px] text-cyan-300/90">' + escapeHtml(emailVal) + '</span>' : '') +
+              (hidden
+                ? '<span class="rounded-full bg-slate-800 px-2 py-0.5 text-[10px] font-bold uppercase text-slate-400">Hidden</span>'
+                : '<span class="text-xs text-slate-500">' + gp + ' GP</span>') +
+              '</div>' +
+              '<div class="flex flex-wrap items-center gap-1.5">' +
+              '<button type="button" data-action="start-rename-player" data-player-id="' + escapeHtml(p.id) + '" class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-xs font-semibold text-emerald-300 hover:bg-slate-800">Edit</button>' +
+              '<button type="button" data-action="toggle-hide-player" data-player-id="' + escapeHtml(p.id) + '" class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-xs font-semibold ' + (hidden ? 'text-cyan-300' : 'text-amber-300') + ' hover:bg-slate-800">' + (hidden ? 'Unhide' : 'Hide') + '</button>' +
+              extraBtn +
+              '</div>' +
+              '</div>' +
+              confirmHtml +
+              '</div>'
+            );
+          })
+          .join('');
+      }
+
+      /* =====================================================================
+       * EXPORT & RESET
+       * ===================================================================== */
+      function triggerDownload(filename, text, mime) {
+        var blob = new Blob([text], { type: mime });
+        var url = URL.createObjectURL(blob);
+        var link = document.createElement('a');
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      function handleExportJSON() {
+        var data = {
+          exportedAt: new Date().toISOString(),
+          roster: roster,
+          sessions: sessions.map(function (s) {
+            return Object.assign({}, s, { evaluated: evaluateGame(s.entries || []) });
+          }),
+        };
+        triggerDownload('abington-poker-crew.json', JSON.stringify(data, null, 2), 'application/json');
+        showToast('Exported JSON.');
+      }
+
+      function handleExportCSV() {
+        var header = ['Date', 'Game #', 'Player ID', 'Player Name', 'BI 1 ($10)', 'BI 2 ($10)', 'BI 3 ($15)', 'Place', 'Buy-In ($)', 'Won ($)', 'Points'];
+        var lines = [header];
+        sessions.forEach(function (s) {
+          var ev = evaluateGame(s.entries || []);
+          ev.rows.forEach(function (r) {
+            lines.push([
+              s.date,
+              s.gameNum,
+              r.playerId,
+              r.playerName,
+              r.b1 ? 10 : 0,
+              r.b2 ? 10 : 0,
+              r.b3 ? 15 : 0,
+              r.place || '',
+              r.buyIn,
+              r.won,
+              r.points,
+            ]);
+          });
+        });
+        var csv = lines.map(function (row) {
+          return row.map(function (cell) { return '"' + String(cell).replace(/"/g, '""') + '"'; }).join(',');
+        }).join('\n');
+        triggerDownload('abington-poker-crew.csv', csv, 'text/csv;charset=utf-8;');
+        showToast('Exported CSV.');
+      }
+
+      function handleResetSampleData() {
+        roster = INITIAL_ROSTER.map(function (p) { return Object.assign({}, p); });
+        sessions = buildInitialSessions();
+        persistRoster();
+        persistSessions();
+        writeLease(null);
+        editingRosterId = null;
+        confirmDeleteStatsId = null;
+        confirmDeleteUserId = null;
+        currentGameSlot = 1;
+        var defDate = getDefaultDate();
+        document.getElementById('entry-date').value = defDate;
+        draftEntries = loadSessionIntoDraft(defDate, 1) ? draftEntries : createStarterDraft();
+        document.getElementById('backup-modal').classList.add('hidden');
+        document.getElementById('backup-modal').classList.remove('flex');
+        renderEntryView();
+        renderHistoryAndStandings();
+        renderRosterView();
+        showToast('Sample league data restored.');
+      }
+
+      /* =====================================================================
+       * EVENT DELEGATION & INITIALIZATION
+       * ===================================================================== */
+      function bindEvents() {
+        var loginForm = document.getElementById('auth-login-form');
+        if (loginForm) {
+          loginForm.addEventListener('submit', handleEmailSignIn);
+        }
+
+        var forgotBtn = document.getElementById('auth-forgot-password-btn');
+        if (forgotBtn) {
+          forgotBtn.addEventListener('click', handleForgotPassword);
+        }
+
+        var accountPwForm = document.getElementById('account-change-pw-form');
+        if (accountPwForm) {
+          accountPwForm.addEventListener('submit', handleAccountPasswordUpdate);
+        }
+
+        document.addEventListener('click', function (event) {
+          try {
+            var actionBtn = event.target.closest('[data-action]');
+            if (!actionBtn) return;
+            var action = actionBtn.getAttribute('data-action');
+
+            switch (action) {
+              case 'auth-sign-out':
+                handleAuthSignOut();
+                break;
+              case 'show-auth-gate': {
+                var gate = document.getElementById('auth-gate');
+                var appWrap = document.getElementById('authenticated-app');
+                if (appWrap) appWrap.classList.add('hidden');
+                if (gate) gate.classList.remove('hidden');
+                break;
+              }
+              case 'toggle-account-password-panel': {
+                if (!currentAuthUser) {
+                  showToast('Sign in first to change your account password.', 'warn');
+                  return;
+                }
+                var panel = document.getElementById('account-change-pw-panel');
+                if (panel) {
+                  panel.classList.toggle('hidden');
+                  setAccountPwStatus('', false);
+                }
+                break;
+              }
+              case 'close-account-password-panel': {
+                var panel2 = document.getElementById('account-change-pw-panel');
+                if (panel2) panel2.classList.add('hidden');
+                break;
+              }
+              case 'send-self-reset-email':
+                handleSendSelfResetEmail();
+                break;
+              case 'switch-tab': {
+                var tab = actionBtn.getAttribute('data-tab');
+                if (tab) setActiveTab(tab);
+                break;
+              }
+              case 'close-passcode-modal':
+                closePasscodeModal(true);
+                break;
+              case 'unlock-passcode':
+                handleSubmitPasscode();
+                break;
+              case 'change-passcode':
+                handleChangePasscode();
+                break;
+              case 'open-backup-modal': {
+                var bm = document.getElementById('backup-modal');
+                if (bm) {
+                  bm.classList.remove('hidden');
+                  bm.classList.add('flex');
+                }
+                break;
+              }
+              case 'close-backup-modal': {
+                var bm2 = document.getElementById('backup-modal');
+                if (bm2) {
+                  bm2.classList.add('hidden');
+                  bm2.classList.remove('flex');
+                }
+                break;
+              }
+              case 'take-control':
+                initiateTakeControl(false);
+                break;
+              case 'override-control':
+                initiateTakeControl(true);
+                break;
+              case 'dismiss-conflict':
+                document.getElementById('control-conflict-banner').classList.add('hidden');
+                break;
+              case 'release-control':
+                releaseControlLease('Control released.');
+                break;
+              case 'select-game-slot': {
+                var slotNum = Number(actionBtn.getAttribute('data-slot'));
+                handleDateOrSlotChange(slotNum);
+                break;
+              }
+              case 'toggle-corrections-picker': {
+                var sel = document.getElementById('corrections-session-select');
+                if (sel) {
+                  sel.focus();
+                  showToast('Pick a posted game from the dropdown and tap Load.');
+                }
+                break;
+              }
+              case 'load-correction-session': {
+                var sel2 = document.getElementById('corrections-session-select');
+                var chosen = sel2 ? sel2.value : '';
+                loadCorrectionSessionById(chosen);
+                break;
+              }
+              case 'add-player-to-draft': {
+                if (!hasControlNow()) {
+                  showToast('Click "Take Control" first.', 'warn');
+                  return;
+                }
+                var sel3 = document.getElementById('add-player-select');
+                var chosenId = sel3 ? sel3.value : '';
+                if (!chosenId) {
+                  showToast('Select an available player first.', 'warn');
+                  return;
+                }
+                if (draftEntries.some(function (e) { return e.playerId === chosenId; })) {
+                  showToast('Player already seated.', 'error');
+                  return;
+                }
+                draftEntries.push({ playerId: chosenId, b1: true, b2: false, b3: false, place: null });
+                renderEntryView();
+                break;
+              }
+              case 'load-saved-session': {
+                var dVal = document.getElementById('entry-date').value || getDefaultDate();
+                if (loadSessionIntoDraft(dVal, currentGameSlot)) {
+                  renderEntryView();
+                  showToast('Reloaded saved session.');
+                }
+                break;
+              }
+              case 'remove-draft-row': {
+                if (!hasControlNow()) {
+                  showToast('Click "Take Control" first.', 'warn');
+                  return;
+                }
+                var idx = Number(actionBtn.getAttribute('data-index'));
+                if (!Number.isNaN(idx) && draftEntries[idx]) {
+                  draftEntries.splice(idx, 1);
+                  renderEntryView();
+                }
+                break;
+              }
+              case 'cycle-buyin': {
+                if (!hasControlNow()) {
+                  showToast('Click "Take Control" first.', 'warn');
+                  return;
+                }
+                var idx2 = Number(actionBtn.getAttribute('data-index'));
+                if (!Number.isNaN(idx2) && draftEntries[idx2]) {
+                  var curLvl = getBuyInLevel(draftEntries[idx2]);
+                  var nextLvl = curLvl >= 3 ? 1 : curLvl + 1;
+                  setBuyInLevel(draftEntries[idx2], nextLvl);
+                  renderEntryView();
+                }
+                break;
+              }
+              case 'clear-draft':
+                if (!hasControlNow()) {
+                  showToast('Click "Take Control" first.', 'warn');
+                  return;
+                }
+                draftEntries = [];
+                renderEntryView();
+                showToast('Table cleared.', 'warn');
+                break;
+              case 'finalize-game':
+                handleFinalizeGame();
+                break;
+              case 'export-csv':
+                handleExportCSV();
+                break;
+              case 'export-json':
+                handleExportJSON();
+                break;
+              case 'reset-sample-data':
+                handleResetSampleData();
+                break;
+              case 'add-roster-player': {
+                requireUnlockThen(function () {
+                  var inp = document.getElementById('new-roster-player-input');
+                  var emailInp = document.getElementById('new-roster-email-input');
+                  var name = (inp ? inp.value : '').trim().slice(0, 20);
+                  var email = normalizeEmail(emailInp ? emailInp.value : '');
+                  if (!name) {
+                    showToast('Enter a player name.', 'warn');
+                    return;
+                  }
+                  if (roster.some(function (p) { return p.name.toLowerCase() === name.toLowerCase(); })) {
+                    showToast('Player already exists.', 'warn');
+                    return;
+                  }
+                  if (email) {
+                    var dup = findDuplicateEmailPlayer(email, null);
+                    if (dup) {
+                      showToast('Email already associated with ' + dup.name + '.', 'error');
+                      return;
+                    }
+                  }
+                  roster.push({
+                    id: 'plr_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5),
+                    name: name,
+                    email: email,
+                    hidden: false,
+                  });
+                  persistRoster();
+                  if (inp) inp.value = '';
+                  if (emailInp) emailInp.value = '';
+                  renderRosterView();
+                  renderEntryView();
+                  showToast('Added ' + name + '.');
+                });
+                break;
+              }
+              case 'start-rename-player': {
+                var pid = actionBtn.getAttribute('data-player-id');
+                requireUnlockThen(function () {
+                  editingRosterId = pid;
+                  confirmDeleteStatsId = null;
+                  confirmDeleteUserId = null;
+                  renderRosterView();
+                  var renameInp = document.getElementById('roster-rename-input');
+                  if (renameInp) {
+                    renameInp.focus();
+                    renameInp.select();
+                  }
+                });
+                break;
+              }
+              case 'save-roster-rename': {
+                var pid2 = actionBtn.getAttribute('data-player-id');
+                var renameInp2 = document.getElementById('roster-rename-input');
+                var emailEditInp = document.getElementById('roster-email-edit-input');
+                var nextName = (renameInp2 ? renameInp2.value : '').trim().slice(0, 20);
+                var nextEmail = normalizeEmail(emailEditInp ? emailEditInp.value : '');
+                if (!nextName) {
+                  showToast('Name cannot be empty.', 'error');
+                  return;
+                }
+                if (roster.some(function (p) { return p.id !== pid2 && p.name.toLowerCase() === nextName.toLowerCase(); })) {
+                  showToast('Another player already has that name.', 'warn');
+                  return;
+                }
+                if (nextEmail) {
+                  var dup2 = findDuplicateEmailPlayer(nextEmail, pid2);
+                  if (dup2) {
+                    showToast('Email already associated with ' + dup2.name + '.', 'error');
+                    return;
+                  }
+                }
+                var target = getPlayerById(pid2);
+                if (target) {
+                  target.name = nextName;
+                  target.email = nextEmail;
+                  persistRoster();
+                  editingRosterId = null;
+                  renderRosterView();
+                  renderEntryView();
+                  renderHistoryAndStandings();
+                  updateControlUI();
+                  showToast('Updated ' + nextName + '.');
+                }
+                break;
+              }
+              case 'cancel-roster-edit':
+                editingRosterId = null;
+                confirmDeleteStatsId = null;
+                confirmDeleteUserId = null;
+                renderRosterView();
+                break;
+              case 'toggle-hide-player': {
+                var pid3 = actionBtn.getAttribute('data-player-id');
+                requireUnlockThen(function () {
+                  var target2 = getPlayerById(pid3);
+                  if (!target2) return;
+                  target2.hidden = !target2.hidden;
+                  confirmDeleteStatsId = null;
+                  confirmDeleteUserId = null;
+                  persistRoster();
+                  renderRosterView();
+                  renderEntryView();
+                  renderHistoryAndStandings();
+                  showToast(target2.hidden ? 'Hid ' + target2.name + '.' : 'Unhid ' + target2.name + '.');
+                });
+                break;
+              }
+              case 'request-delete-stats': {
+                var pid4 = actionBtn.getAttribute('data-player-id');
+                requireUnlockThen(function () {
+                  confirmDeleteStatsId = pid4;
+                  confirmDeleteUserId = null;
+                  renderRosterView();
+                });
+                break;
+              }
+              case 'confirm-delete-stats': {
+                var pid5 = actionBtn.getAttribute('data-player-id');
+                var target3 = getPlayerById(pid5);
+                if (!target3 || !target3.hidden) {
+                  showToast('Hide player first before deleting stats.', 'warn');
+                  return;
+                }
+                sessions = sessions
+                  .map(function (s) {
+                    return Object.assign({}, s, {
+                      entries: (s.entries || []).filter(function (e) { return e.playerId !== pid5; }),
+                    });
+                  })
+                  .filter(function (s) { return s.entries.length > 0; });
+                draftEntries = draftEntries.filter(function (e) { return e.playerId !== pid5; });
+                confirmDeleteStatsId = null;
+                persistSessions();
+                renderRosterView();
+                renderEntryView();
+                renderHistoryAndStandings();
+                showToast('Deleted stats for ' + target3.name + '.');
+                break;
+              }
+              case 'request-delete-user': {
+                var pid6 = actionBtn.getAttribute('data-player-id');
+                requireUnlockThen(function () {
+                  confirmDeleteUserId = pid6;
+                  confirmDeleteStatsId = null;
+                  renderRosterView();
+                });
+                break;
+              }
+              case 'confirm-delete-user': {
+                var pid7 = actionBtn.getAttribute('data-player-id');
+                var target4 = getPlayerById(pid7);
+                if (!target4) return;
+                if (countPlayerStats(pid7) > 0) {
+                  showToast('Delete player stats before deleting user.', 'warn');
+                  return;
+                }
+                roster = roster.filter(function (p) { return p.id !== pid7; });
+                draftEntries = draftEntries.filter(function (e) { return e.playerId !== pid7; });
+                confirmDeleteUserId = null;
+                persistRoster();
+                renderRosterView();
+                renderEntryView();
+                renderHistoryAndStandings();
+                showToast('Deleted user ' + target4.name + '.');
+                break;
+              }
+            }
+          } catch (err) {
+            console.error('Click handler error:', err);
+          }
+        });
+
+        document.addEventListener('change', function (event) {
+          try {
+            var el = event.target;
+            if (!el) return;
+
+            if (el.id === 'entry-date') {
+              handleDateOrSlotChange(null);
+            } else if (el.id === 'history-year-select') {
+              renderHistoryAndStandings();
+            } else if (el.id === 'corrections-session-select' && el.value) {
+              loadCorrectionSessionById(el.value);
+            } else if (el.getAttribute('data-action') === 'change-place') {
+              if (!hasControlNow()) {
+                showToast('Click "Take Control" first.', 'warn');
+                renderEntryView();
+                return;
+              }
+              var idx = Number(el.getAttribute('data-index'));
+              var val = el.value === '' ? null : Number(el.value);
+              if (!Number.isNaN(idx) && draftEntries[idx]) {
+                if (val !== null) {
+                  draftEntries.forEach(function (entry, i) {
+                    if (i !== idx && entry.place === val) {
+                      entry.place = null;
+                    }
+                  });
+                }
+                draftEntries[idx].place = val;
+                renderEntryView();
+              }
+            }
+          } catch (err) {
+            console.error('Change handler error:', err);
+          }
+        });
+
+        document.addEventListener('keydown', function (event) {
+          try {
+            if (event.key === 'Enter') {
+              if (document.activeElement && document.activeElement.id === 'passcode-input') {
+                event.preventDefault();
+                handleSubmitPasscode();
+              } else if (document.activeElement && (document.activeElement.id === 'roster-rename-input' || document.activeElement.id === 'roster-email-edit-input')) {
+                event.preventDefault();
+                var saveBtn = document.querySelector('[data-action="save-roster-rename"]');
+                if (saveBtn) saveBtn.click();
+              }
+            } else if (event.key === 'Escape') {
+              closePasscodeModal(true);
+              var bm = document.getElementById('backup-modal');
+              if (bm && !bm.classList.contains('hidden')) {
+                bm.classList.add('hidden');
+                bm.classList.remove('flex');
+              }
+              var pwPanel = document.getElementById('account-change-pw-panel');
+              if (pwPanel && !pwPanel.classList.contains('hidden')) {
+                pwPanel.classList.add('hidden');
+              }
+            }
+          } catch (err) {
+            console.error('Keydown handler error:', err);
+          }
+        });
+      }
+
+      function initApp() {
+        try {
+          sessionId = getSessionId();
+          try {
+            if (typeof window !== 'undefined' && window.sessionStorage) {
+              isPasscodeUnlocked = window.sessionStorage.getItem(STORAGE_KEYS.UNLOCKED) === '1';
+            }
+          } catch (err) {
+            isPasscodeUnlocked = false;
+          }
+
+          loadLocalCacheData();
+
+          var dateInput = document.getElementById('entry-date');
+          var initialDate = getDefaultDate();
+          if (dateInput) {
+            dateInput.value = initialDate;
+          }
+
+          currentGameSlot = 1;
+          if (!loadSessionIntoDraft(initialDate, 1)) {
+            draftEntries = createStarterDraft();
+          }
+
+          bindEvents();
+          startTimerLoop();
+          setActiveTab('entry');
+          renderHistoryAndStandings();
+          renderRosterView();
+          updateControlUI();
+
+          initFirebaseAndAuth();
+        } catch (err) {
+          console.error('Initialization error:', err);
+          try {
+            bindEvents();
+            setActiveTab('entry');
+          } catch (e) {}
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initApp);
+      } else {
+        initApp();
+      }
+    })();
+  </script>
+</body>
+</html>
