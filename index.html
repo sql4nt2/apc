@@ -2,39 +2,71 @@
 ===============================================================================
 ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
 ===============================================================================
-[2026-12-15 21:24 EST] Current Update:
+[2026-12-15 23:59 EST] Current Update:
+  1. Removed Take Control Strip: Removed the separate box containing the
+     "Take Control" button, "Release" button, and lease help text from Data
+     Entry (preserving only the 6-minute conflict override prompt when needed).
+  2. Header Take Control Link Post & Release: Clicking the top header link
+     while unlocked (showing red countdown timer) now posts any pending game
+     updates and releases control.
+  3. Compact Navigation Tabs: Reduced button height/text size for Data Entry,
+     Stats, and Roster tabs so they fit comfortably within mobile display
+     width without horizontal scrolling.
+  4. Bottom Conditional Corrections Banner: Moved the "Corrections Mode:"
+     banner to the bottom of Data Entry and restricted visibility to only when
+     a prior game is loaded for update and places 1st-3rd (plus 4th when pot
+     >= $150) are selected.
+  5. Strict Mobile Width Fit on Data Entry: Constrained all static and dynamic
+     Data Entry elements so horizontal scrolling is never required.
+  6. Roster Control Enforcement: Clicking Add, Edit, or Hide/Unhide on the
+     Roster tab now triggers the Take Control lease flow when locked.
+  7. Compact Inline Stats Summary & Export Updates:
+     - Made Year Selector, Games Played, and Total Buy-Ins compact inline items.
+     - Removed standalone Export CSV and Export JSON buttons from Stats,
+       retaining only "Export / Data".
+     - Added PIN "0000" protection to "Reset Sample Data" inside Export / Data.
+     - Formatted "Download CSV" to match the Stats matrix (1 player per row,
+       rank/summary columns populated, plus per-game columns).
+  8. Stats Table Refinements:
+     - Defaulted Year Selector to the current year (when data exists).
+     - Shortened headers: Total Pts -> PTS, Buy-In ($) -> BI$, Won ($) -> WON,
+       Avg Pts -> AVG, and reduced column widths.
+     - Added chronological yearly game number "(N)" after G1/G2 (e.g. G2 (6)).
+  9. Empty Initial Table & Game Deletion in Corrections:
+     - App opens with an empty Seated Players list if today has no recorded
+       session in Stats.
+     - Removing all players from a loaded prior game and posting updates
+       deletes that date's Game 1 or Game 2 from Stats.
+
+[2026-12-15 21:24 EST] Prior Update:
   1. Header Account/Status Alignment: Moved connection status and Sign Out link
-     left to immediately follow "user <email address>" instead of pushing to the
-     right edge.
-  2. Inline Take Control Link: Added a "Take Control" link right after
+     left to immediately follow "user <email address>".
+  2. Inline Take Control Link: Added "Take Control" link right after
      "user <email address>" (yellow when locked; remaining lease countdown in
-     red when unlocked) that triggers/manages control.
+     red when unlocked).
   3. Seated Player Row Layout (20-Char Name): Updated Seated Players items to
      support up to 20-character player names followed immediately by the
      buy-in spinner, Place selector, and Remove control.
   4. Roster Email Association & User Identification: Added one-to-one login
-     email mapping per player in the Roster form and matched the signed-in user
-     email to identify who is making changes.
+     email mapping per player in Roster and matched signed-in email to identify
+     the active editor.
   5. Narrowed Data Entry Form: Sized form controls and rows to eliminate
      horizontal scrolling on mobile screens.
   6. Updated Points Schedule: Changed points to 8 (1st), 5 (2nd), 3 (3rd), and
-     1 (4th), preserving the rule that 4th place earns 0 points and $0 payout
-     unless the pot is $150 or more.
+     1 (4th), with 4th earning 0 points and $0 payout unless pot >= $150.
 
 [Prior Baseline — Pasted Previous index.html (2026-12-15 prior to 21:24 EST)]:
   - Firebase Compat SDKs (10.14.1) with Email/Password auth gate, password
     change/reset controls, and Realtime Database sync under "apc_club_v1".
   - Viking helmet branding, custom SVG tile background pattern, and toast
     notifications.
-  - Data Entry with Game 1 / Game 2 slot gating (Game 2 unlocks after Game 1
-    is finalized for the selected date), cycling buy-ins ($10 / $10 / $15),
+  - Data Entry with Game 1 / Game 2 slot gating, cycling buy-ins ($10/$10/$15),
     4-2-1 (<$150) and 8-4-2-1 (>= $150) ceiling-rounded payout math, and
     Corrections mode selector.
   - 5-minute control lease and 6-minute recent-takeover conflict check with
     override/cancel and passcode modal.
-  - Stats matrix with year filter (All-Time / specific year), GP/week > 0.67
-    row highlight, rank tie-breaking by lower total buy-in $, and CSV/JSON
-    export + sample data reset.
+  - Stats matrix with year filter, GP/week > 0.67 row highlight, rank
+    tie-breaking by lower total buy-in $, and CSV/JSON export + sample reset.
   - Roster management with add, inline rename, hide/unhide, and two-step stat
     or user deletion.
 ===============================================================================
@@ -199,14 +231,14 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
   </section>
 
   <!-- ==================== MAIN AUTHENTICATED APP ==================== -->
-  <div id="authenticated-app" class="hidden max-w-full overflow-x-hidden">
+  <div id="authenticated-app" class="hidden w-full max-w-full overflow-x-hidden">
     <!-- Top Header -->
     <header class="sticky top-0 z-30 border-b border-slate-800/90 bg-slate-950/85 backdrop-blur-md">
-      <!-- Line 1: Viking helmet icon + "Abington Poker Crew" title alone -->
-      <div class="mx-auto flex max-w-6xl items-center justify-center px-3 pt-2.5 pb-1.5 sm:px-6">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-500 via-emerald-600 to-teal-800 text-white shadow-lg shadow-emerald-950/60">
-            <svg class="h-5 w-5" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+      <!-- Line 1: Viking helmet icon + "Abington Poker Crew" title -->
+      <div class="mx-auto flex max-w-4xl items-center justify-center px-2.5 pt-2 pb-1 sm:px-5">
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-amber-500 via-emerald-600 to-teal-800 text-white shadow-lg shadow-emerald-950/60">
+            <svg class="h-4 w-4" viewBox="0 0 32 32" fill="none" aria-hidden="true">
               <path d="M8 15C3 13 2 7 6 4C6.5 8 8.5 11 11 12Z" fill="#FEF3C7"/>
               <path d="M24 15C29 13 30 7 26 4C25.5 8 23.5 11 21 12Z" fill="#FEF3C7"/>
               <path d="M7 18C7 11 25 11 25 18H7Z" fill="#FBBF24"/>
@@ -216,18 +248,18 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
               <rect x="10" y="25" width="12" height="3" rx="1.5" fill="#F59E0B"/>
             </svg>
           </div>
-          <h1 class="text-base font-extrabold tracking-tight text-white sm:text-lg truncate">Abington Poker Crew</h1>
+          <h1 class="text-sm font-extrabold tracking-tight text-white sm:text-base truncate">Abington Poker Crew</h1>
         </div>
       </div>
 
       <!-- Account & Connection Line: "user <email>" + Take Control link + status + "Sign Out" left-aligned -->
-      <div class="mx-auto max-w-6xl px-3 pb-2 sm:px-6">
+      <div class="mx-auto max-w-4xl px-2.5 pb-1.5 sm:px-5">
         <div class="flex flex-wrap items-center justify-start gap-x-2 gap-y-1 text-[11px] font-medium min-w-0">
           <button
             type="button"
             data-action="toggle-account-password-panel"
             title="Click to change your account password"
-            class="truncate max-w-[175px] sm:max-w-[230px] text-slate-300 underline decoration-slate-600 underline-offset-2 hover:text-cyan-300 text-left"
+            class="truncate max-w-[165px] sm:max-w-[230px] text-slate-300 underline decoration-slate-600 underline-offset-2 hover:text-cyan-300 text-left"
           >
             user <span id="signed-in-email-label" class="font-semibold"></span>
           </button>
@@ -235,7 +267,7 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
           <button
             id="header-take-control-link"
             type="button"
-            data-action="take-control"
+            data-action="header-control-toggle"
             class="shrink-0 font-bold text-amber-300 underline decoration-amber-400/60 underline-offset-2 hover:opacity-90"
           >
             Take Control
@@ -254,12 +286,12 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
           </button>
         </div>
 
-        <div id="account-change-pw-panel" class="mt-2 hidden rounded-xl border border-cyan-500/30 bg-slate-900/95 p-3.5 shadow-xl">
+        <div id="account-change-pw-panel" class="mt-2 hidden rounded-xl border border-cyan-500/30 bg-slate-900/95 p-3 shadow-xl">
           <div class="mb-2 flex items-center justify-between">
             <span class="text-xs font-bold text-cyan-300">Change Your Account Password</span>
             <button type="button" data-action="close-account-password-panel" class="text-xs font-bold text-slate-400 hover:text-white">&#10005;</button>
           </div>
-          <form id="account-change-pw-form" class="grid grid-cols-1 gap-2.5 sm:grid-cols-3 sm:items-end">
+          <form id="account-change-pw-form" class="grid grid-cols-1 gap-2 sm:grid-cols-3 sm:items-end">
             <input id="account-pw-username-hint" type="email" autocomplete="username" class="hidden" aria-hidden="true" tabindex="-1" />
             <div>
               <label for="account-current-pw" class="mb-1 block text-[11px] font-semibold text-slate-400">Current Password</label>
@@ -268,7 +300,7 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
                 type="password"
                 autocomplete="current-password"
                 required
-                class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-white focus:border-cyan-500 focus:outline-none"
+                class="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-white focus:border-cyan-500 focus:outline-none"
               />
             </div>
             <div>
@@ -279,40 +311,40 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
                 autocomplete="new-password"
                 minlength="6"
                 required
-                class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-white focus:border-cyan-500 focus:outline-none"
+                class="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-white focus:border-cyan-500 focus:outline-none"
               />
             </div>
-            <div class="flex gap-2">
+            <div class="flex gap-1.5">
               <button
                 type="submit"
-                class="flex-1 rounded-lg bg-cyan-400 px-3 py-1.5 text-xs font-extrabold text-slate-950 hover:bg-cyan-300 active:scale-95"
+                class="flex-1 rounded-lg bg-cyan-400 px-2.5 py-1.5 text-xs font-extrabold text-slate-950 hover:bg-cyan-300 active:scale-95"
               >
                 Update Password
               </button>
               <button
                 type="button"
                 data-action="send-self-reset-email"
-                class="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-[11px] font-semibold text-slate-200 hover:bg-slate-700"
+                class="rounded-lg border border-slate-700 bg-slate-800 px-2 py-1.5 text-[11px] font-semibold text-slate-200 hover:bg-slate-700"
                 title="Email a password reset link instead"
               >
                 Email Link
               </button>
             </div>
           </form>
-          <p id="account-change-pw-status" role="status" class="mt-2 min-h-[16px] text-xs font-semibold text-slate-300"></p>
+          <p id="account-change-pw-status" role="status" class="mt-1.5 min-h-[16px] text-xs font-semibold text-slate-300"></p>
         </div>
       </div>
 
-      <!-- Navigation Tabs -->
-      <div class="mx-auto max-w-6xl px-3 pb-2.5 sm:px-6">
-        <div class="grid grid-cols-3 gap-1.5 rounded-2xl bg-slate-900 p-1 border border-slate-800" role="tablist">
+      <!-- Compact Navigation Tabs sized to fit available display without horizontal scroll -->
+      <div class="mx-auto w-full max-w-4xl px-2.5 pb-2 sm:px-5">
+        <div class="grid w-full grid-cols-3 gap-1 rounded-xl bg-slate-900 p-1 border border-slate-800" role="tablist">
           <button
             id="tab-btn-entry"
             type="button"
             role="tab"
             data-action="switch-tab"
             data-tab="entry"
-            class="rounded-xl py-2.5 text-xs sm:text-sm font-bold transition-all bg-emerald-600 text-white shadow-sm"
+            class="min-w-0 truncate rounded-lg py-1.5 px-1 text-[11px] sm:text-xs font-bold transition-all bg-emerald-600 text-white shadow-sm"
           >
             Data Entry
           </button>
@@ -322,7 +354,7 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
             role="tab"
             data-action="switch-tab"
             data-tab="history"
-            class="rounded-xl py-2.5 text-xs sm:text-sm font-bold transition-all text-slate-400 hover:text-white"
+            class="min-w-0 truncate rounded-lg py-1.5 px-1 text-[11px] sm:text-xs font-bold transition-all text-slate-400 hover:text-white"
           >
             Stats
           </button>
@@ -332,7 +364,7 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
             role="tab"
             data-action="switch-tab"
             data-tab="roster"
-            class="rounded-xl py-2.5 text-xs sm:text-sm font-bold transition-all text-slate-400 hover:text-white"
+            class="min-w-0 truncate rounded-lg py-1.5 px-1 text-[11px] sm:text-xs font-bold transition-all text-slate-400 hover:text-white"
           >
             Roster
           </button>
@@ -341,85 +373,56 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
     </header>
 
     <!-- Main Content Area -->
-    <main class="relative z-10 mx-auto max-w-4xl px-2.5 pt-3.5 sm:px-5 sm:pt-5 overflow-x-hidden">
+    <main class="relative z-10 mx-auto w-full max-w-4xl px-2.5 pt-3 sm:px-5 sm:pt-4 overflow-x-hidden">
       <!-- ==================== TAB 1: DATA ENTRY ==================== -->
-      <section id="view-entry" class="space-y-3 max-w-full overflow-x-hidden">
-        <div class="rounded-2xl border border-slate-800 bg-slate-900/95 p-3 shadow-xl space-y-2.5 max-w-full overflow-hidden">
-          <!-- Take Control Strip: Button + Status (+ optional Release) -->
-          <div class="flex items-center justify-between gap-1.5 rounded-xl border border-amber-500/25 bg-slate-950/85 px-2.5 py-2 min-w-0">
-            <div class="flex items-center gap-1.5 min-w-0">
-              <button
-                id="take-control-btn"
-                type="button"
-                data-action="take-control"
-                class="shrink-0 rounded-lg border border-amber-500/40 bg-amber-500/15 px-2.5 py-1 text-xs font-extrabold text-amber-300 transition hover:bg-amber-500/25 active:scale-95"
-              >
-                Take Control
-              </button>
-              <span id="control-status-tag" class="truncate text-xs font-bold text-amber-300">Locked</span>
-              <span id="control-timer-readout" class="shrink-0 text-[11px] font-semibold text-cyan-300"></span>
-            </div>
-
+      <section id="view-entry" class="w-full max-w-full space-y-2.5 overflow-x-hidden">
+        <!-- Conflict Override Banner (shown only if another user took control in the last 6 min) -->
+        <div id="control-conflict-banner" class="hidden w-full rounded-xl border border-rose-500/40 bg-rose-950/90 p-2.5 text-xs text-rose-100">
+          <div id="control-conflict-text" class="font-semibold break-words"></div>
+          <div class="mt-2 flex flex-wrap items-center gap-2">
             <button
-              id="release-control-btn"
               type="button"
-              data-action="release-control"
-              class="hidden shrink-0 rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-xs font-semibold text-slate-300 hover:bg-slate-800 active:scale-95"
+              data-action="override-control"
+              class="rounded-lg bg-rose-500 px-2.5 py-1 text-xs font-extrabold text-white hover:bg-rose-400 active:scale-95"
             >
-              Release
+              Override Control
+            </button>
+            <button
+              type="button"
+              data-action="dismiss-conflict"
+              class="rounded-lg border border-rose-400/30 bg-rose-950 px-2.5 py-1 text-xs font-semibold text-rose-200 hover:bg-rose-900"
+            >
+              Cancel
             </button>
           </div>
+        </div>
 
-          <!-- Temporary Help shown only when Take Control is clicked -->
-          <p id="control-lease-help" class="hidden text-xs text-slate-400 px-1">
-            Control active for a 5-minute lease (6-minute handoff check if another session recently took control).
-          </p>
-
-          <div id="control-conflict-banner" class="hidden rounded-xl border border-rose-500/40 bg-rose-950/80 p-3 text-xs text-rose-100">
-            <div id="control-conflict-text" class="font-semibold"></div>
-            <div class="mt-2 flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                data-action="override-control"
-                class="rounded-lg bg-rose-500 px-3 py-1 text-xs font-extrabold text-white hover:bg-rose-400 active:scale-95"
-              >
-                Override Control
-              </button>
-              <button
-                type="button"
-                data-action="dismiss-conflict"
-                class="rounded-lg border border-rose-400/30 bg-rose-950 px-2.5 py-1 text-xs font-semibold text-rose-200 hover:bg-rose-900"
-              >
-                Cancel
-              </button>
-            </div>
-          </div>
-
+        <div class="w-full max-w-full rounded-2xl border border-slate-800 bg-slate-900/95 p-2.5 sm:p-3 shadow-xl space-y-2.5 overflow-hidden">
           <!-- Game Night Date line -->
-          <div class="flex items-center justify-between gap-2 pt-0.5 min-w-0">
+          <div class="flex items-center justify-between gap-2 min-w-0">
             <label for="entry-date" class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 shrink-0">
               Game Night Date
             </label>
             <input
               id="entry-date"
               type="date"
-              class="w-[142px] sm:w-auto shrink-0 rounded-lg border border-slate-700/80 bg-slate-950/80 px-2 py-1 text-xs sm:text-sm font-semibold text-white focus:border-emerald-500 focus:outline-none disabled:opacity-60"
+              class="w-[136px] sm:w-auto shrink-0 rounded-lg border border-slate-700/80 bg-slate-950/80 px-2 py-1 text-xs font-semibold text-white focus:border-emerald-500 focus:outline-none disabled:opacity-60"
             />
           </div>
 
-          <!-- Game Selector and Seat Player (narrowed to prevent horizontal scroll) -->
-          <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3 min-w-0">
+          <!-- Game Selector and Seat Player (narrowed to fit display without horizontal scroll) -->
+          <div class="grid w-full grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3 min-w-0">
             <div class="min-w-0">
               <label class="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-400">
                 Game Selector
               </label>
-              <div class="grid grid-cols-2 gap-1.5 rounded-xl bg-slate-950 p-1 border border-slate-800">
+              <div class="grid w-full grid-cols-2 gap-1 rounded-xl bg-slate-950 p-1 border border-slate-800">
                 <button
                   id="game-slot-1"
                   type="button"
                   data-action="select-game-slot"
                   data-slot="1"
-                  class="rounded-lg py-1.5 text-xs font-bold transition bg-emerald-600 text-white shadow truncate"
+                  class="min-w-0 rounded-lg py-1.5 text-xs font-bold transition bg-emerald-600 text-white shadow truncate"
                 >
                   Game 1
                 </button>
@@ -428,12 +431,12 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
                   type="button"
                   data-action="select-game-slot"
                   data-slot="2"
-                  class="rounded-lg py-1.5 text-xs font-bold transition text-slate-400 hover:text-white flex items-center justify-center gap-1 truncate"
+                  class="min-w-0 rounded-lg py-1.5 text-xs font-bold transition text-slate-400 hover:text-white flex items-center justify-center gap-1 truncate"
                 >
                   <span id="game-slot-2-label" class="truncate">Game 2</span>
                 </button>
               </div>
-              <p id="game-slot-lock-hint" class="mt-1 text-[11px] text-amber-300/90 hidden">
+              <p id="game-slot-lock-hint" class="mt-1 text-[11px] text-amber-300/90 hidden break-words">
                 Game 2 is locked for this date until Game 1 is finalized.
               </p>
             </div>
@@ -442,10 +445,10 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
               <label for="add-player-select" class="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-400">
                 Seat Player
               </label>
-              <div class="flex gap-1.5 min-w-0">
+              <div class="flex w-full gap-1.5 min-w-0">
                 <select
                   id="add-player-select"
-                  class="min-w-0 flex-1 rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-2 text-xs sm:text-sm font-medium text-white focus:border-emerald-500 focus:outline-none disabled:opacity-60"
+                  class="min-w-0 flex-1 rounded-xl border border-slate-700 bg-slate-950 px-2 py-1.5 text-xs font-medium text-white focus:border-emerald-500 focus:outline-none disabled:opacity-60"
                 >
                   <option value="">Select player...</option>
                 </select>
@@ -453,30 +456,20 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
                   id="add-player-btn"
                   type="button"
                   data-action="add-player-to-draft"
-                  class="shrink-0 rounded-xl bg-emerald-600 px-3 py-2 text-xs sm:text-sm font-bold text-white shadow-md transition hover:bg-emerald-500 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
+                  class="shrink-0 rounded-xl bg-emerald-600 px-2.5 py-1.5 text-xs font-bold text-white shadow-md transition hover:bg-emerald-500 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   + Seat
                 </button>
               </div>
             </div>
           </div>
-
-          <!-- Only shown when a previous game is loaded AND control is held -->
-          <div id="existing-session-banner" class="hidden rounded-xl border border-amber-500/35 bg-amber-500/15 px-3 py-2 text-xs text-amber-200 flex items-center justify-between gap-2 min-w-0">
-            <span class="min-w-0">
-              <strong class="text-amber-300">Corrections Mode:</strong> Editing posted game. Adjust entries and tap <strong>Post Updates and Release Control</strong>.
-            </span>
-            <button type="button" data-action="load-saved-session" class="font-bold underline text-amber-300 shrink-0">
-              Reload
-            </button>
-          </div>
         </div>
 
         <!-- Pot & Place Payouts Card -->
-        <div class="rounded-2xl border border-slate-800 bg-slate-900/95 p-3 shadow-xl max-w-full overflow-hidden">
-          <div class="flex flex-wrap items-center justify-between gap-1.5">
+        <div class="w-full max-w-full rounded-2xl border border-slate-800 bg-slate-900/95 p-2.5 sm:p-3 shadow-xl overflow-hidden">
+          <div class="flex flex-wrap items-center justify-between gap-1.5 min-w-0">
             <div class="flex flex-wrap items-center gap-1.5 min-w-0">
-              <span id="pot-amount-heading" class="text-sm sm:text-base font-extrabold text-emerald-400">Pot $0</span>
+              <span id="pot-amount-heading" class="text-sm font-extrabold text-emerald-400">Pot $0</span>
               <span id="summary-player-count" class="text-xs text-slate-400">(0 seated)</span>
               <span id="summary-payout-tier" class="text-[11px] font-semibold text-amber-300">4-2-1 (&lt;$150)</span>
             </div>
@@ -484,49 +477,49 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
               4th Unlocks at $150
             </span>
           </div>
-          <div id="payout-schedule-pills" class="mt-2 grid grid-cols-4 gap-1 text-center"></div>
+          <div id="payout-schedule-pills" class="mt-2 grid w-full grid-cols-4 gap-1 text-center"></div>
         </div>
 
         <!-- Compact Seated Players Section (20-char name + Buy-ins + Place + Remove) -->
-        <div class="space-y-1.5 max-w-full overflow-hidden">
-          <div class="flex items-center justify-between px-1">
-            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">Seated Players (20 max)</h2>
+        <div class="w-full max-w-full space-y-1.5 overflow-hidden">
+          <div class="flex items-center justify-between px-1 min-w-0">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300 truncate">Seated Players</h2>
             <button
               id="clear-draft-btn"
               type="button"
               data-action="clear-draft"
-              class="text-xs font-semibold text-rose-400 hover:text-rose-300 transition disabled:opacity-40 disabled:cursor-not-allowed"
+              class="shrink-0 text-xs font-semibold text-rose-400 hover:text-rose-300 transition disabled:opacity-40 disabled:cursor-not-allowed"
             >
               Clear Table
             </button>
           </div>
-          <div id="draft-players-container" class="space-y-1.5 max-w-full"></div>
+          <div id="draft-players-container" class="w-full max-w-full space-y-1.5"></div>
         </div>
 
         <!-- Finalize Box -->
-        <div class="rounded-2xl border border-emerald-500/35 bg-gradient-to-r from-felt-900 via-slate-900 to-slate-900 p-3.5 shadow-2xl max-w-full overflow-hidden">
-          <div class="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+        <div class="w-full max-w-full rounded-2xl border border-emerald-500/35 bg-gradient-to-r from-felt-900 via-slate-900 to-slate-900 p-3 shadow-2xl overflow-hidden">
+          <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between min-w-0">
             <div class="min-w-0">
-              <div id="finalize-box-title" class="text-sm font-bold text-white">Finalize Game Results</div>
-              <p id="save-validation-hint" class="text-xs text-slate-400">
-                Click "Take Control" above to unlock editing and saving games.
+              <div id="finalize-box-title" class="text-sm font-bold text-white truncate">Finalize Game Results</div>
+              <p id="save-validation-hint" class="text-xs text-slate-400 break-words">
+                Tap "Take Control" at the top to unlock editing and saving games.
               </p>
             </div>
             <button
               id="finalize-game-btn"
               type="button"
               data-action="finalize-game"
-              class="w-full sm:w-auto shrink-0 rounded-xl bg-slate-800 border border-slate-700 px-5 py-2.5 text-sm font-bold text-slate-500 cursor-not-allowed"
+              class="w-full sm:w-auto shrink-0 rounded-xl bg-slate-800 border border-slate-700 px-4 py-2 text-xs sm:text-sm font-bold text-slate-500 cursor-not-allowed"
             >
               Finalize Game
             </button>
           </div>
         </div>
 
-        <!-- Corrections Bar -->
-        <div class="rounded-2xl border border-slate-800 bg-slate-900/95 p-3 shadow-xl max-w-full overflow-hidden">
-          <div class="flex flex-col gap-2 rounded-xl border border-cyan-500/25 bg-slate-950/85 p-2.5 sm:flex-row sm:items-center sm:justify-between min-w-0">
-            <div class="flex items-center gap-2 min-w-0">
+        <!-- Corrections Selector Bar -->
+        <div class="w-full max-w-full rounded-2xl border border-slate-800 bg-slate-900/95 p-2.5 sm:p-3 shadow-xl overflow-hidden">
+          <div class="flex flex-col gap-2 rounded-xl border border-cyan-500/25 bg-slate-950/85 p-2 sm:flex-row sm:items-center sm:justify-between min-w-0">
+            <div class="flex items-center gap-1.5 min-w-0">
               <button
                 id="toggle-corrections-btn"
                 type="button"
@@ -535,15 +528,15 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
               >
                 Corrections
               </button>
-              <span class="text-xs text-slate-400 truncate">Load any previously posted game to edit.</span>
+              <span class="text-xs text-slate-400 truncate">Load a posted game to edit.</span>
             </div>
 
-            <div id="corrections-picker-row" class="flex items-center gap-1.5 min-w-0 sm:max-w-sm">
+            <div id="corrections-picker-row" class="flex w-full items-center gap-1.5 min-w-0 sm:max-w-xs">
               <select
                 id="corrections-session-select"
                 class="min-w-0 flex-1 rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-xs font-semibold text-white focus:border-cyan-500 focus:outline-none"
               >
-                <option value="">Select posted game to edit...</option>
+                <option value="">Select posted game...</option>
               </select>
               <button
                 type="button"
@@ -555,67 +548,60 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
             </div>
           </div>
         </div>
+
+        <!-- Bottom Corrections Mode Help Box (shown ONLY when a prior game is loaded AND 1st-3rd [and 4th if pot >= $150] places are set) -->
+        <div id="existing-session-banner" class="hidden w-full max-w-full rounded-xl border border-amber-500/35 bg-amber-500/15 px-3 py-2 text-xs text-amber-200 flex items-center justify-between gap-2 min-w-0">
+          <span class="min-w-0 break-words">
+            <strong class="text-amber-300">Corrections Mode:</strong> Editing posted game. Adjust entries and tap <strong>Post Updates</strong> (or tap the timer at the top) to save and release control.
+          </span>
+          <button type="button" data-action="load-saved-session" class="font-bold underline text-amber-300 shrink-0">
+            Reload
+          </button>
+        </div>
       </section>
 
       <!-- ==================== TAB 2: STATS ==================== -->
-      <section id="view-history" class="hidden space-y-4">
-        <div class="rounded-2xl border border-slate-800 bg-slate-900/95 p-4 shadow-xl">
-          <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div class="flex flex-wrap items-center gap-3">
-              <div>
-                <label for="history-year-select" class="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                  Year Selector
-                </label>
+      <section id="view-history" class="hidden w-full max-w-full space-y-3 overflow-x-hidden">
+        <!-- Compact Inline Stats Header Bar -->
+        <div class="w-full rounded-2xl border border-slate-800 bg-slate-900/95 px-3 py-2.5 shadow-xl">
+          <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 text-xs">
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+              <label class="inline-flex items-center gap-1.5 font-semibold text-slate-300">
+                <span class="text-slate-400">Year Selector</span>
                 <select
                   id="history-year-select"
-                  class="rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2 text-sm font-bold text-white focus:border-emerald-500 focus:outline-none"
+                  class="rounded-lg border border-slate-700 bg-slate-950 px-2 py-1 text-xs font-bold text-white focus:border-emerald-500 focus:outline-none"
                 >
                   <option value="All-Time">All-Time</option>
                 </select>
-              </div>
+              </label>
 
-              <div class="rounded-xl border border-slate-800 bg-slate-950/90 px-3.5 py-2">
-                <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Games Played</div>
-                <div id="history-games-count" class="text-sm font-extrabold text-emerald-400">0</div>
-              </div>
+              <span class="inline-flex items-center gap-1 font-semibold text-slate-300">
+                <span class="text-slate-400">Games played</span>
+                <strong id="history-games-count" class="font-extrabold text-emerald-400">0</strong>
+              </span>
 
-              <div class="rounded-xl border border-slate-800 bg-slate-950/90 px-3.5 py-2">
-                <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Total Buy-Ins</div>
-                <div id="history-pot-total" class="text-sm font-extrabold text-white">$0</div>
-              </div>
+              <span class="inline-flex items-center gap-1 font-semibold text-slate-300">
+                <span class="text-slate-400">Total Buy-Ins</span>
+                <strong id="history-pot-total" class="font-extrabold text-white">$0</strong>
+              </span>
             </div>
 
-            <div class="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                data-action="open-backup-modal"
-                class="rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3 py-2 text-xs font-bold text-emerald-200 hover:bg-emerald-500/25 active:scale-95"
-              >
-                Export / Data
-              </button>
-              <button
-                type="button"
-                data-action="export-csv"
-                class="rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-700 active:scale-95"
-              >
-                Export CSV
-              </button>
-              <button
-                type="button"
-                data-action="export-json"
-                class="rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-700 active:scale-95"
-              >
-                Export JSON
-              </button>
-            </div>
+            <button
+              type="button"
+              data-action="open-backup-modal"
+              class="shrink-0 rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-1 text-xs font-bold text-emerald-200 hover:bg-emerald-500/25 active:scale-95"
+            >
+              Export / Data
+            </button>
           </div>
         </div>
 
         <div class="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/95 shadow-xl">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-slate-900 px-4 py-2.5 text-xs text-slate-400">
-            <span>Sorted by <strong class="text-emerald-400">Rank (Avg Pts, Low Buy-In)</strong> then <strong class="text-slate-200">Total Buy-In ($)</strong></span>
-            <span id="attendance-qualifier-badge" class="hidden inline-flex items-center gap-1.5 rounded-full border border-indigo-400/40 bg-indigo-500/20 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-200">
-              <span class="h-2 w-2 rounded-full bg-indigo-400"></span>
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-slate-900 px-3 py-2 text-[11px] text-slate-400">
+            <span>Sorted by <strong class="text-emerald-400">Rank (Avg Pts, Low BI$)</strong> then <strong class="text-slate-200">BI$</strong></span>
+            <span id="attendance-qualifier-badge" class="hidden inline-flex items-center gap-1.5 rounded-full border border-indigo-400/40 bg-indigo-500/20 px-2 py-0.5 text-[10px] font-semibold text-indigo-200">
+              <span class="h-1.5 w-1.5 rounded-full bg-indigo-400"></span>
               <span id="attendance-qualifier-text">Row Highlight: GP / Week &gt; 0.67</span>
             </span>
           </div>
@@ -624,15 +610,13 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
       </section>
 
       <!-- ==================== TAB 3: ROSTER ==================== -->
-      <section id="view-roster" class="hidden space-y-4">
-        <div class="rounded-2xl border border-slate-800 bg-slate-900/95 p-4 shadow-xl space-y-4">
-          <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <h2 class="text-base font-bold text-white">Player Roster</h2>
-              <p class="text-xs text-slate-400">
-                Free to view anytime. Each login email can be linked to one player. Adding, editing, hiding, deleting stats, or deleting a user prompts for the club passcode if locked.
-              </p>
-            </div>
+      <section id="view-roster" class="hidden w-full max-w-full space-y-3 overflow-x-hidden">
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/95 p-3.5 shadow-xl space-y-3">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-white">Player Roster</h2>
+            <p class="text-xs text-slate-400">
+              Each login email can be linked to one player. Adding, editing, or hiding a player requires taking control.
+            </p>
           </div>
 
           <div class="grid grid-cols-1 gap-2 sm:grid-cols-12">
@@ -641,24 +625,24 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
               type="text"
               maxlength="20"
               placeholder="Player name (max 20 chars)..."
-              class="sm:col-span-5 min-w-0 rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
+              class="sm:col-span-5 min-w-0 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs sm:text-sm text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
             />
             <input
               id="new-roster-email-input"
               type="email"
               placeholder="Login email (1 per player)..."
-              class="sm:col-span-5 min-w-0 rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
+              class="sm:col-span-5 min-w-0 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs sm:text-sm text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
             />
             <button
               type="button"
               data-action="add-roster-player"
-              class="sm:col-span-2 shrink-0 rounded-xl bg-emerald-600 px-3 py-2.5 text-sm font-bold text-white hover:bg-emerald-500 active:scale-95"
+              class="sm:col-span-2 shrink-0 rounded-xl bg-emerald-600 px-3 py-2 text-xs sm:text-sm font-bold text-white hover:bg-emerald-500 active:scale-95"
             >
               Add
             </button>
           </div>
 
-          <div id="roster-list-container" class="space-y-2.5"></div>
+          <div id="roster-list-container" class="space-y-2"></div>
         </div>
       </section>
     </main>
@@ -770,18 +754,28 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
         </button>
       </div>
 
-      <div class="rounded-xl border border-amber-500/30 bg-amber-950/30 p-3.5 space-y-2">
-        <div class="text-xs font-bold text-amber-200">Reset Sample / Cloud Data</div>
+      <div class="rounded-xl border border-amber-500/30 bg-amber-950/30 p-3.5 space-y-2.5">
+        <div class="text-xs font-bold text-amber-200">Reset Sample / Cloud Data (PIN Protected)</div>
         <p class="text-[11px] text-amber-200/80">
-          Restores the initial sample players and 2025–2026 games in Firebase and clears active control leases.
+          Restores the initial sample players and 2025–2026 games in Firebase and clears active control leases. Enter PIN to confirm:
         </p>
-        <button
-          type="button"
-          data-action="reset-sample-data"
-          class="w-full rounded-xl bg-amber-500 py-2 text-xs font-extrabold text-slate-950 hover:bg-amber-400"
-        >
-          Reset Sample Data
-        </button>
+        <div class="flex gap-2">
+          <input
+            id="reset-sample-pin-input"
+            type="password"
+            inputmode="numeric"
+            maxlength="8"
+            placeholder="Enter PIN (0000)"
+            class="min-w-0 flex-1 rounded-xl border border-amber-500/40 bg-slate-950 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-amber-400 focus:outline-none"
+          />
+          <button
+            type="button"
+            data-action="reset-sample-data"
+            class="shrink-0 rounded-xl bg-amber-500 px-3.5 py-2 text-xs font-extrabold text-slate-950 hover:bg-amber-400 active:scale-95"
+          >
+            Reset Sample Data
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -820,6 +814,7 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
       };
 
       var DEFAULT_PASSCODE = '2468';
+      var RESET_SAMPLE_PIN = '0000';
       var CONTROL_LEASE_MS = 5 * 60 * 1000;
       var RECENT_TAKEOVER_WINDOW_MS = 6 * 60 * 1000;
       var BUY_IN_VALUES = { b1: 10, b2: 10, b3: 15 };
@@ -941,7 +936,7 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
       var confirmDeleteStatsId = null;
       var confirmDeleteUserId = null;
       var timerInterval = null;
-      var controlHelpTimeout = null;
+      var statsYearInitialized = false;
 
       function normalizeEmail(val) {
         return String(val || '').trim().toLowerCase();
@@ -959,18 +954,6 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
         return roster.find(function (p) {
           return p.id !== excludePlayerId && normalizeEmail(p.email) === norm;
         }) || null;
-      }
-
-      function revealControlHelpTemporarily() {
-        var helpEl = document.getElementById('control-lease-help');
-        if (!helpEl) return;
-        helpEl.classList.remove('hidden');
-        if (controlHelpTimeout) {
-          clearTimeout(controlHelpTimeout);
-        }
-        controlHelpTimeout = setTimeout(function () {
-          helpEl.classList.add('hidden');
-        }, 8000);
       }
 
       function updateSyncBadge(status, label) {
@@ -1015,7 +998,7 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
         var el = document.getElementById('account-change-pw-status');
         if (!el) return;
         el.textContent = msg || '';
-        el.className = 'mt-2 min-h-[16px] text-xs font-semibold ' + (isError ? 'text-rose-400' : 'text-emerald-300');
+        el.className = 'mt-1.5 min-h-[16px] text-xs font-semibold ' + (isError ? 'text-rose-400' : 'text-emerald-300');
       }
 
       function friendlyAuthError(err) {
@@ -1127,7 +1110,6 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
         return stored && String(stored).trim() ? String(stored).trim() : DEFAULT_PASSCODE;
       }
 
-      // Match signed-in login email to Roster player; fall back to email prefix / label
       function getScorekeeperLabel() {
         if (currentAuthUser && currentAuthUser.email) {
           var matched = findRosterPlayerByEmail(currentAuthUser.email);
@@ -1329,8 +1311,8 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
             if (!hasControlNow()) {
               var dateEl = document.getElementById('entry-date');
               var dateVal = (dateEl && dateEl.value) || getDefaultDate();
-              if (!loadSessionIntoDraft(dateVal, currentGameSlot) && currentGameSlot === 1 && draftEntries.length === 0) {
-                draftEntries = createStarterDraft();
+              if (!loadSessionIntoDraft(dateVal, currentGameSlot)) {
+                draftEntries = [];
               }
             }
             renderEntryView();
@@ -1637,12 +1619,10 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
         showToast('Club passcode updated across all devices.');
       }
 
-      function initiateTakeControl(forceOverride) {
-        revealControlHelpTemporarily();
-
+      function initiateTakeControl(forceOverride, afterControlFn) {
         if (!isPasscodeUnlocked) {
           openPasscodeModal('Enter club passcode to take control.', function () {
-            initiateTakeControl(forceOverride);
+            initiateTakeControl(forceOverride, afterControlFn);
           });
           return;
         }
@@ -1665,8 +1645,8 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
 
           var dateEl = document.getElementById('entry-date');
           var dateVal = (dateEl && dateEl.value) || getDefaultDate();
-          if (!loadSessionIntoDraft(dateVal, currentGameSlot) && currentGameSlot === 1 && draftEntries.length === 0) {
-            draftEntries = createStarterDraft();
+          if (draftEntries.length === 0) {
+            loadSessionIntoDraft(dateVal, currentGameSlot);
           }
 
           var now = Date.now();
@@ -1686,6 +1666,10 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
           renderHistoryAndStandings();
           renderRosterView();
           showToast('Control active for 5:00 (' + holderLabel + ').');
+
+          if (typeof afterControlFn === 'function') {
+            afterControlFn();
+          }
         };
 
         if (fbDb && currentAuthUser) {
@@ -1706,6 +1690,30 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
         }
       }
 
+      // Clicking the header Take Control link:
+      // - When locked: activates Take Control
+      // - When unlocked (showing time remaining): posts updates (if valid/applicable) and releases control
+      function handleHeaderControlToggle() {
+        if (!hasControlNow()) {
+          initiateTakeControl(false);
+          return;
+        }
+
+        var dateEl = document.getElementById('entry-date');
+        var dateVal = (dateEl && dateEl.value) || getDefaultDate();
+        var sessionKey = dateVal + '_' + currentGameSlot;
+        var isEditingExisting = sessions.some(function (s) { return s.id === sessionKey; });
+        var evalRes = evaluateGame(draftEntries);
+
+        if (evalRes.rows.length > 0 && evalRes.totalBuyIn > 0) {
+          handleFinalizeGame();
+        } else if (isEditingExisting && evalRes.rows.length === 0) {
+          handleFinalizeGame();
+        } else {
+          releaseControlLease('Control released.');
+        }
+      }
+
       function releaseControlLease(toastMsg) {
         var lease = readLease();
         if (lease && lease.holderSessionId === sessionId) {
@@ -1723,10 +1731,6 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
         var info = inspectLease();
         var activeMine = info.active && info.ownedByMe;
         var headerLink = document.getElementById('header-take-control-link');
-        var statusTag = document.getElementById('control-status-tag');
-        var timerEl = document.getElementById('control-timer-readout');
-        var takeBtn = document.getElementById('take-control-btn');
-        var releaseBtn = document.getElementById('release-control-btn');
         var finalizeBtn = document.getElementById('finalize-game-btn');
         var finalizeTitle = document.getElementById('finalize-box-title');
 
@@ -1734,36 +1738,11 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
           if (activeMine) {
             headerLink.textContent = formatMMSS(info.remainingActiveMs);
             headerLink.className = 'shrink-0 font-extrabold text-rose-400 underline decoration-rose-500/60 underline-offset-2 hover:text-rose-300';
-            headerLink.title = 'Control unlocked — time remaining (tap to extend)';
+            headerLink.title = 'Tap to post updates and release control';
           } else {
             headerLink.textContent = 'Take Control';
             headerLink.className = 'shrink-0 font-bold text-amber-300 underline decoration-amber-400/60 underline-offset-2 hover:text-amber-200';
             headerLink.title = 'Control locked — tap to take control';
-          }
-        }
-
-        if (statusTag && timerEl && takeBtn && releaseBtn) {
-          if (activeMine) {
-            statusTag.className = 'truncate text-xs font-bold text-emerald-400';
-            statusTag.textContent = 'Active (' + info.lease.holderLabel + ')';
-            timerEl.textContent = formatMMSS(info.remainingActiveMs);
-            takeBtn.textContent = 'Renew Control';
-            releaseBtn.classList.remove('hidden');
-          } else if (info.active) {
-            var holder = (info.lease && info.lease.holderLabel) || 'Another Session';
-            statusTag.className = 'truncate text-xs font-bold text-rose-400';
-            statusTag.textContent = 'Held by ' + holder;
-            timerEl.textContent = info.recentOtherSession
-              ? formatMMSS(info.remainingWindowMs)
-              : formatMMSS(info.remainingActiveMs);
-            takeBtn.textContent = 'Take Control';
-            releaseBtn.classList.add('hidden');
-          } else {
-            statusTag.className = 'truncate text-xs font-bold text-amber-300';
-            statusTag.textContent = info.recentOtherSession ? '6m Window' : 'Locked';
-            timerEl.textContent = info.recentOtherSession ? formatMMSS(info.remainingWindowMs) : '';
-            takeBtn.textContent = 'Take Control';
-            releaseBtn.classList.add('hidden');
           }
         }
 
@@ -1799,11 +1778,11 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
           if (activeMine) {
             finalizeBtn.disabled = false;
             finalizeBtn.className = isEditingExisting
-              ? 'w-full sm:w-auto shrink-0 rounded-xl bg-cyan-400 px-5 py-2.5 text-sm font-extrabold text-slate-950 shadow-lg transition hover:bg-cyan-300 active:scale-[0.98]'
-              : 'w-full sm:w-auto shrink-0 rounded-xl bg-emerald-500 px-5 py-2.5 text-sm font-extrabold text-slate-950 shadow-lg transition hover:bg-emerald-400 active:scale-[0.98]';
+              ? 'w-full sm:w-auto shrink-0 rounded-xl bg-cyan-400 px-4 py-2 text-xs sm:text-sm font-extrabold text-slate-950 shadow-lg transition hover:bg-cyan-300 active:scale-[0.98]'
+              : 'w-full sm:w-auto shrink-0 rounded-xl bg-emerald-500 px-4 py-2 text-xs sm:text-sm font-extrabold text-slate-950 shadow-lg transition hover:bg-emerald-400 active:scale-[0.98]';
           } else {
             finalizeBtn.disabled = true;
-            finalizeBtn.className = 'w-full sm:w-auto shrink-0 rounded-xl bg-slate-800 border border-slate-700 px-5 py-2.5 text-sm font-bold text-slate-500 cursor-not-allowed';
+            finalizeBtn.className = 'w-full sm:w-auto shrink-0 rounded-xl bg-slate-800 border border-slate-700 px-4 py-2 text-xs sm:text-sm font-bold text-slate-500 cursor-not-allowed';
           }
         }
       }
@@ -1919,6 +1898,22 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
         };
       }
 
+      function areRequiredPlacesSelected(evalRes) {
+        if (!evalRes || !Array.isArray(evalRes.rows) || evalRes.rows.length === 0) return false;
+        var requiredCount = Math.min(evalRes.fourthUnlocked ? 4 : 3, evalRes.rows.length);
+        var assignedPlaces = new Set();
+        evalRes.rows.forEach(function (r) {
+          var pl = Number(r.place);
+          if (pl >= 1 && pl <= requiredCount) {
+            assignedPlaces.add(pl);
+          }
+        });
+        for (var p = 1; p <= requiredCount; p++) {
+          if (!assignedPlaces.has(p)) return false;
+        }
+        return true;
+      }
+
       /* =====================================================================
        * CORRECTIONS SELECTOR & TAB SWITCHING
        * ===================================================================== */
@@ -1936,7 +1931,7 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
           sorted
             .map(function (s) {
               var ev = evaluateGame(s.entries || []);
-              return '<option value="' + escapeHtml(s.id) + '">' + escapeHtml(s.date) + ' — Game ' + s.gameNum + ' (' + ev.rows.length + 'p, ' + formatMoney(ev.totalBuyIn) + ')</option>';
+              return '<option value="' + escapeHtml(s.id) + '">' + escapeHtml(s.date) + ' — G' + s.gameNum + ' (' + ev.rows.length + 'p, ' + formatMoney(ev.totalBuyIn) + ')</option>';
             })
             .join('');
 
@@ -1958,9 +1953,9 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
         renderEntryView();
 
         if (!hasControlNow()) {
-          showToast('Loaded ' + found.date + ' Game ' + currentGameSlot + '. Click "Take Control" to save edits.', 'warn');
+          showToast('Loaded ' + found.date + ' Game ' + currentGameSlot + '. Tap "Take Control" to save edits.', 'warn');
         } else {
-          showToast('Loaded ' + found.date + ' Game ' + currentGameSlot + ' into Corrections mode.');
+          showToast('Loaded ' + found.date + ' Game ' + currentGameSlot + ' for edits.');
         }
       }
 
@@ -1985,8 +1980,8 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
           if (!btn) return;
           btn.className =
             k === tabKey
-              ? 'rounded-xl py-2.5 text-xs sm:text-sm font-bold transition-all bg-emerald-600 text-white shadow-sm'
-              : 'rounded-xl py-2.5 text-xs sm:text-sm font-bold transition-all text-slate-400 hover:text-white';
+              ? 'min-w-0 truncate rounded-lg py-1.5 px-1 text-[11px] sm:text-xs font-bold transition-all bg-emerald-600 text-white shadow-sm'
+              : 'min-w-0 truncate rounded-lg py-1.5 px-1 text-[11px] sm:text-xs font-bold transition-all text-slate-400 hover:text-white';
         });
 
         try {
@@ -2017,19 +2012,6 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
           };
         });
         return true;
-      }
-
-      function createStarterDraft() {
-        var visible = roster.filter(function (p) { return !p.hidden; });
-        return visible.slice(0, 3).map(function (p, idx) {
-          return {
-            playerId: p.id,
-            b1: true,
-            b2: false,
-            b3: false,
-            place: idx + 1,
-          };
-        });
       }
 
       function handleDateOrSlotChange(nextSlot) {
@@ -2073,37 +2055,25 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
         if (g1Btn) {
           g1Btn.className =
             currentGameSlot === 1
-              ? 'rounded-lg py-1.5 text-xs font-bold transition bg-emerald-600 text-white shadow truncate'
-              : 'rounded-lg py-1.5 text-xs font-bold transition text-slate-300 hover:bg-slate-800 hover:text-white truncate';
+              ? 'min-w-0 rounded-lg py-1.5 text-xs font-bold transition bg-emerald-600 text-white shadow truncate'
+              : 'min-w-0 rounded-lg py-1.5 text-xs font-bold transition text-slate-300 hover:bg-slate-800 hover:text-white truncate';
         }
 
         if (g2Btn && g2Label && lockHint) {
           if (!g1Done) {
             g2Btn.disabled = true;
-            g2Btn.className = 'rounded-lg py-1.5 text-xs font-bold transition bg-slate-900/60 text-slate-600 cursor-not-allowed flex items-center justify-center gap-1 truncate';
-            g2Label.textContent = 'Locked: Game 2';
+            g2Btn.className = 'min-w-0 rounded-lg py-1.5 text-xs font-bold transition bg-slate-900/60 text-slate-600 cursor-not-allowed flex items-center justify-center gap-1 truncate';
+            g2Label.textContent = 'Locked: G2';
             lockHint.classList.remove('hidden');
           } else {
             g2Btn.disabled = false;
             lockHint.classList.add('hidden');
             g2Btn.className =
               currentGameSlot === 2
-                ? 'rounded-lg py-1.5 text-xs font-bold transition bg-emerald-600 text-white shadow flex items-center justify-center gap-1 truncate'
-                : 'rounded-lg py-1.5 text-xs font-bold transition text-emerald-300 hover:bg-slate-800 hover:text-white flex items-center justify-center gap-1 truncate';
+                ? 'min-w-0 rounded-lg py-1.5 text-xs font-bold transition bg-emerald-600 text-white shadow flex items-center justify-center gap-1 truncate'
+                : 'min-w-0 rounded-lg py-1.5 text-xs font-bold transition text-emerald-300 hover:bg-slate-800 hover:text-white flex items-center justify-center gap-1 truncate';
             g2Label.textContent = 'Game 2';
           }
-        }
-
-        var sessionIdForSlot = dateVal + '_' + currentGameSlot;
-        var sessionExists = sessions.some(function (s) { return s.id === sessionIdForSlot; });
-        var existingBanner = document.getElementById('existing-session-banner');
-        if (existingBanner) {
-          existingBanner.classList.toggle('hidden', !(sessionExists && hasControlNow()));
-        }
-
-        var corrSelect = document.getElementById('corrections-session-select');
-        if (corrSelect && sessionExists) {
-          corrSelect.value = sessionIdForSlot;
         }
 
         var evalRes = evaluateGame(draftEntries);
@@ -2116,17 +2086,33 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
         });
         evalRes = evaluateGame(draftEntries);
 
+        var sessionIdForSlot = dateVal + '_' + currentGameSlot;
+        var sessionExists = sessions.some(function (s) { return s.id === sessionIdForSlot; });
+        var existingBanner = document.getElementById('existing-session-banner');
+        if (existingBanner) {
+          var showCorrectionsHelp =
+            sessionExists &&
+            hasControlNow() &&
+            areRequiredPlacesSelected(evalRes);
+          existingBanner.classList.toggle('hidden', !showCorrectionsHelp);
+        }
+
+        var corrSelect = document.getElementById('corrections-session-select');
+        if (corrSelect && sessionExists) {
+          corrSelect.value = sessionIdForSlot;
+        }
+
         document.getElementById('pot-amount-heading').textContent = 'Pot ' + formatMoney(evalRes.totalBuyIn);
         document.getElementById('summary-player-count').textContent = '(' + seatedCount + ' seated)';
         document.getElementById('summary-payout-tier').textContent = evalRes.ratioLabel;
 
         var fourthBadge = document.getElementById('summary-fourth-badge');
         if (evalRes.fourthUnlocked) {
-          fourthBadge.textContent = '4th Place Active (≥$150)';
-          fourthBadge.className = 'rounded-full bg-emerald-500/20 border border-emerald-500/40 px-2 py-0.5 text-[10px] font-bold text-emerald-300';
+          fourthBadge.textContent = '4th Active (≥$150)';
+          fourthBadge.className = 'rounded-full bg-emerald-500/20 border border-emerald-500/40 px-2 py-0.5 text-[10px] font-bold text-emerald-300 shrink-0';
         } else {
           fourthBadge.textContent = '4th Unlocks at $150';
-          fourthBadge.className = 'rounded-full bg-slate-800 px-2 py-0.5 text-[10px] font-semibold text-slate-400';
+          fourthBadge.className = 'rounded-full bg-slate-800 px-2 py-0.5 text-[10px] font-semibold text-slate-400 shrink-0';
         }
 
         var placeNames = { 1: '1st', 2: '2nd', 3: '3rd', 4: '4th' };
@@ -2140,7 +2126,7 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
               (active ? 'border-slate-700 bg-slate-950/90' : 'border-slate-800/50 bg-slate-950/30 opacity-45') +
               ' px-1 py-1 min-w-0">' +
               '<div class="text-[10px] font-bold text-slate-400 truncate">' + placeNames[pl] + ' (' + pts + 'pt)</div>' +
-              '<div class="text-xs font-extrabold ' + (amt > 0 ? 'text-emerald-400' : 'text-slate-500') + '">' + formatMoney(amt) + '</div>' +
+              '<div class="text-xs font-extrabold ' + (amt > 0 ? 'text-emerald-400' : 'text-slate-500') + ' truncate">' + formatMoney(amt) + '</div>' +
               '</div>'
             );
           })
@@ -2155,17 +2141,17 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
         if (selectEl) {
           selectEl.innerHTML =
             available.length > 0
-              ? '<option value="">Select available player...</option>' +
+              ? '<option value="">Select player...</option>' +
                 available.map(function (p) { return '<option value="' + escapeHtml(p.id) + '">' + escapeHtml(String(p.name || '').slice(0, 20)) + '</option>'; }).join('')
-              : '<option value="">No unseated players available</option>';
+              : '<option value="">No unseated players</option>';
         }
 
         var container = document.getElementById('draft-players-container');
         if (evalRes.rows.length === 0) {
           container.innerHTML =
-            '<div class="rounded-xl border border-dashed border-slate-800 bg-slate-900/50 p-5 text-center">' +
-            '<p class="text-sm font-semibold text-slate-300">No players seated for ' + escapeHtml(dateVal) + ' — Game ' + currentGameSlot + '</p>' +
-            '<p class="mt-1 text-xs text-slate-500">Take control, select a player, and tap "+ Seat" (or load a game via Corrections).</p>' +
+            '<div class="w-full rounded-xl border border-dashed border-slate-800 bg-slate-900/50 p-4 text-center">' +
+            '<p class="text-xs sm:text-sm font-semibold text-slate-300">No players seated for ' + escapeHtml(dateVal) + ' — Game ' + currentGameSlot + '</p>' +
+            '<p class="mt-1 text-[11px] text-slate-500">Tap "Take Control" at the top, pick a player, and tap "+ Seat".</p>' +
             '</div>';
         } else {
           container.innerHTML = evalRes.rows
@@ -2193,16 +2179,16 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
               var displayName = String(row.playerName || '').slice(0, 20);
 
               return (
-                '<div class="rounded-xl border border-slate-800 bg-slate-900/95 px-2 py-1.5 shadow-sm max-w-full overflow-hidden">' +
-                '<div class="flex items-center gap-1.5 min-w-0">' +
-                '<span class="w-[144px] sm:w-[175px] shrink-0 truncate text-xs font-bold text-white" title="' + escapeHtml(displayName) + '">' + escapeHtml(displayName) + '</span>' +
-                '<button type="button" data-action="cycle-buyin" data-index="' + idx + '" title="Cycle buy-in: 1 ($10) → 2 ($20) → 3 ($35)" class="shrink-0 rounded-lg border px-1.5 py-1 text-[11px] font-extrabold transition active:scale-95 ' + biBadgeCls + '">' +
+                '<div class="w-full max-w-full rounded-xl border border-slate-800 bg-slate-900/95 px-2 py-1.5 shadow-sm overflow-hidden">' +
+                '<div class="flex w-full items-center gap-1 min-w-0">' +
+                '<span class="min-w-0 flex-1 max-w-[144px] sm:max-w-[175px] truncate text-xs font-bold text-white" title="' + escapeHtml(displayName) + '">' + escapeHtml(displayName) + '</span>' +
+                '<button type="button" data-action="cycle-buyin" data-index="' + idx + '" title="Cycle buy-in: 1 ($10) → 2 ($20) → 3 ($35)" class="shrink-0 rounded-lg border px-1.5 py-1 text-[10px] sm:text-[11px] font-extrabold transition active:scale-95 ' + biBadgeCls + '">' +
                 'BI ' + row.buyInLevel + ' (' + formatMoney(row.buyIn) + ')' +
                 '</button>' +
-                '<select data-action="change-place" data-index="' + idx + '" class="shrink-0 rounded-lg border border-slate-700 bg-slate-950 px-1 py-1 text-[11px] font-semibold text-white focus:border-emerald-500 focus:outline-none">' +
+                '<select data-action="change-place" data-index="' + idx + '" class="shrink-0 rounded-lg border border-slate-700 bg-slate-950 px-1 py-1 text-[10px] sm:text-[11px] font-semibold text-white focus:border-emerald-500 focus:outline-none">' +
                 optsHtml +
                 '</select>' +
-                '<button type="button" data-action="remove-draft-row" data-index="' + idx + '" class="shrink-0 rounded-lg px-1 py-1 text-[11px] font-semibold text-rose-400 hover:bg-rose-500/15">Remove</button>' +
+                '<button type="button" data-action="remove-draft-row" data-index="' + idx + '" class="shrink-0 rounded-lg px-1 py-1 text-[10px] sm:text-[11px] font-semibold text-rose-400 hover:bg-rose-500/15">Remove</button>' +
                 '</div>' +
                 '</div>'
               );
@@ -2212,7 +2198,9 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
 
         var hintEl = document.getElementById('save-validation-hint');
         if (!hasControlNow()) {
-          hintEl.textContent = 'Click "Take Control" above to unlock editing and saving games.';
+          hintEl.textContent = 'Tap "Take Control" at the top to unlock editing and saving games.';
+        } else if (sessionExists && evalRes.rows.length === 0) {
+          hintEl.textContent = 'Table is empty. Tap "Post Updates" to remove ' + dateVal + ' Game ' + currentGameSlot + ' from Stats.';
         } else if (evalRes.rows.length === 0 || evalRes.totalBuyIn <= 0) {
           hintEl.textContent = 'Seat players and tap their buy-in button (1 / 2 / 3) before saving.';
         } else {
@@ -2224,14 +2212,32 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
 
       function handleFinalizeGame() {
         if (!hasControlNow()) {
-          showToast('Click "Take Control" first to save a game.', 'warn');
+          showToast('Tap "Take Control" at the top first to save a game.', 'warn');
           updateControlUI();
           return;
         }
 
         var dateEl = document.getElementById('entry-date');
         var dateVal = (dateEl && dateEl.value) || getDefaultDate();
+        var sessionKey = dateVal + '_' + currentGameSlot;
+        var idx = sessions.findIndex(function (s) { return s.id === sessionKey; });
+        var wasUpdate = idx >= 0;
         var evalRes = evaluateGame(draftEntries);
+
+        // If corrections were loaded and all players were removed, remove that date's Game 1 or Game 2 from Stats
+        if (wasUpdate && evalRes.rows.length === 0) {
+          sessions.splice(idx, 1);
+          persistSessions();
+          writeLease(null);
+          document.getElementById('control-conflict-banner').classList.add('hidden');
+          updateControlUI();
+          renderEntryView();
+          renderHistoryAndStandings();
+          renderRosterView();
+          showToast('Removed ' + dateVal + ' — Game ' + currentGameSlot + ' from Stats. Control released.', 'warn');
+          return;
+        }
+
         if (evalRes.rows.length === 0 || evalRes.totalBuyIn <= 0) {
           showToast('Seat at least one player with a buy-in before saving.', 'error');
           return;
@@ -2241,7 +2247,7 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
         var editorEmail = currentAuthUser && currentAuthUser.email ? normalizeEmail(currentAuthUser.email) : '';
 
         var sessionObj = {
-          id: dateVal + '_' + currentGameSlot,
+          id: sessionKey,
           date: dateVal,
           gameNum: currentGameSlot,
           updatedAt: Date.now(),
@@ -2258,8 +2264,6 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
           }),
         };
 
-        var idx = sessions.findIndex(function (s) { return s.id === sessionObj.id; });
-        var wasUpdate = idx >= 0;
         if (wasUpdate) {
           sessions[idx] = sessionObj;
         } else {
@@ -2309,35 +2313,55 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
       function syncYearOptions() {
         var sel = document.getElementById('history-year-select');
         if (!sel) return;
-        var prev = sel.value || 'All-Time';
+        var currentYearStr = String(new Date().getFullYear());
         var yearSet = new Set();
         sessions.forEach(function (s) {
           if (s.date && s.date.length >= 4) yearSet.add(s.date.slice(0, 4));
         });
+        yearSet.add(currentYearStr);
         var years = Array.from(yearSet).sort(function (a, b) { return b.localeCompare(a); });
+
+        var prev = sel.value;
         sel.innerHTML =
           '<option value="All-Time">All-Time</option>' +
           years.map(function (y) { return '<option value="' + y + '">' + y + '</option>'; }).join('');
-        sel.value = prev === 'All-Time' || years.indexOf(prev) >= 0 ? prev : 'All-Time';
+
+        if (!statsYearInitialized) {
+          sel.value = currentYearStr;
+          statsYearInitialized = true;
+        } else if (prev === 'All-Time' || years.indexOf(prev) >= 0) {
+          sel.value = prev;
+        } else {
+          sel.value = currentYearStr;
+        }
       }
 
-      function renderHistoryAndStandings() {
-        syncYearOptions();
-        var sel = document.getElementById('history-year-select');
-        var selectedYear = sel ? sel.value : 'All-Time';
+      // Compute chronological game number within each calendar year (1-based)
+      function buildYearlyGameNumberMap() {
+        var map = new Map();
+        var byYear = new Map();
+        sessions.forEach(function (s) {
+          if (!s.date || s.date.length < 4) return;
+          var yr = s.date.slice(0, 4);
+          if (!byYear.has(yr)) byYear.set(yr, []);
+          byYear.get(yr).push(s);
+        });
+        byYear.forEach(function (list) {
+          list.sort(function (a, b) {
+            if (a.date !== b.date) return a.date.localeCompare(b.date);
+            return Number(a.gameNum) - Number(b.gameNum);
+          });
+          list.forEach(function (s, idx) {
+            map.set(s.id, idx + 1);
+          });
+        });
+        return map;
+      }
+
+      function computeStatsViewModel(selectedYear) {
         var isSpecificYear = selectedYear !== 'All-Time';
         var weekDivisor = isSpecificYear ? getSeasonWeekDivisor(selectedYear) : null;
-
-        var badge = document.getElementById('attendance-qualifier-badge');
-        var badgeText = document.getElementById('attendance-qualifier-text');
-        if (badge && badgeText) {
-          if (isSpecificYear) {
-            badge.classList.remove('hidden');
-            badgeText.textContent = 'Row Highlight: GP / Wk ' + weekDivisor + ' > 0.67';
-          } else {
-            badge.classList.add('hidden');
-          }
-        }
+        var yearlyGameNums = buildYearlyGameNumberMap();
 
         var yearSessions = sessions.filter(function (s) {
           return !isSpecificYear ? true : s.date && s.date.indexOf(selectedYear) === 0;
@@ -2379,15 +2403,6 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
           });
         });
 
-        document.getElementById('history-games-count').textContent = String(sortedSessions.length);
-        document.getElementById('history-pot-total').textContent = formatMoney(totalPot);
-
-        var container = document.getElementById('history-matrix-container');
-        if (statsByPlayer.size === 0 || sortedSessions.length === 0) {
-          container.innerHTML = '<div class="p-8 text-center text-sm text-slate-400">No visible game stats recorded for ' + escapeHtml(selectedYear) + '.</div>';
-          return;
-        }
-
         var list = Array.from(statsByPlayer.values()).map(function (p) {
           return Object.assign({}, p, {
             avgPts: p.gamesPlayed > 0 ? p.totalPoints / p.gamesPlayed : 0,
@@ -2415,57 +2430,96 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
           return a.name.localeCompare(b.name);
         });
 
-        var html = '<table class="min-w-full border-collapse text-left text-xs sm:text-sm"><thead>';
-        html += '<tr class="border-b border-slate-800 bg-slate-950 text-[11px] font-bold uppercase tracking-wider text-slate-400">';
-        html += '<th class="sticky left-0 z-20 bg-slate-950 px-3 py-2.5 border-r border-slate-800 sticky-shadow-right">Player Name</th>';
-        html += '<th class="px-3 py-2.5 text-center border-r border-slate-800/70">Rank</th>';
-        html += '<th class="px-3 py-2.5 text-right border-r border-slate-800/70">Total Pts</th>';
-        html += '<th class="px-3 py-2.5 text-center border-r border-slate-800/70">GP</th>';
-        html += '<th class="px-3 py-2.5 text-right border-r border-slate-800/70">Buy-In ($)</th>';
-        html += '<th class="px-3 py-2.5 text-right border-r border-slate-800/70">Won ($)</th>';
-        html += '<th class="px-3 py-2.5 text-right border-r border-slate-800">Avg Pts</th>';
+        return {
+          selectedYear: selectedYear,
+          isSpecificYear: isSpecificYear,
+          weekDivisor: weekDivisor,
+          sortedSessions: sortedSessions,
+          rankedList: rankedList,
+          totalPot: totalPot,
+          yearlyGameNums: yearlyGameNums,
+        };
+      }
 
-        sortedSessions.forEach(function (s) {
+      function renderHistoryAndStandings() {
+        syncYearOptions();
+        var sel = document.getElementById('history-year-select');
+        var selectedYear = sel ? sel.value : String(new Date().getFullYear());
+        var vm = computeStatsViewModel(selectedYear);
+
+        var badge = document.getElementById('attendance-qualifier-badge');
+        var badgeText = document.getElementById('attendance-qualifier-text');
+        if (badge && badgeText) {
+          if (vm.isSpecificYear) {
+            badge.classList.remove('hidden');
+            badgeText.textContent = 'Row Highlight: GP / Wk ' + vm.weekDivisor + ' > 0.67';
+          } else {
+            badge.classList.add('hidden');
+          }
+        }
+
+        document.getElementById('history-games-count').textContent = String(vm.sortedSessions.length);
+        document.getElementById('history-pot-total').textContent = formatMoney(vm.totalPot);
+
+        var container = document.getElementById('history-matrix-container');
+        if (vm.rankedList.length === 0 || vm.sortedSessions.length === 0) {
+          container.innerHTML = '<div class="p-8 text-center text-sm text-slate-400">No visible game stats recorded for ' + escapeHtml(selectedYear) + '.</div>';
+          return;
+        }
+
+        var html = '<table class="min-w-full border-collapse text-left text-[11px] sm:text-xs"><thead>';
+        html += '<tr class="border-b border-slate-800 bg-slate-950 text-[10px] font-bold uppercase tracking-wider text-slate-400">';
+        html += '<th class="sticky left-0 z-20 bg-slate-950 px-2 py-2 border-r border-slate-800 sticky-shadow-right">Player Name</th>';
+        html += '<th class="px-1.5 py-2 text-center border-r border-slate-800/70">Rank</th>';
+        html += '<th class="px-1.5 py-2 text-right border-r border-slate-800/70">PTS</th>';
+        html += '<th class="px-1.5 py-2 text-center border-r border-slate-800/70">GP</th>';
+        html += '<th class="px-1.5 py-2 text-right border-r border-slate-800/70">BI$</th>';
+        html += '<th class="px-1.5 py-2 text-right border-r border-slate-800/70">WON</th>';
+        html += '<th class="px-1.5 py-2 text-right border-r border-slate-800">AVG</th>';
+
+        vm.sortedSessions.forEach(function (s) {
           var parts = (s.date || '').split('-');
           var shortD = parts.length === 3 ? Number(parts[1]) + '/' + Number(parts[2]) + '/' + parts[0].slice(2) : s.date;
-          html += '<th colspan="3" class="px-3 py-2.5 border-r border-slate-800 text-center text-emerald-300 bg-felt-950/70">' + shortD + ' &bull; G' + s.gameNum + '</th>';
+          var yrGameNum = vm.yearlyGameNums.get(s.id);
+          var gLabel = 'G' + s.gameNum + (yrGameNum ? ' (' + yrGameNum + ')' : '');
+          html += '<th colspan="3" class="px-2 py-2 border-r border-slate-800 text-center text-emerald-300 bg-felt-950/70 whitespace-nowrap">' + shortD + ' &bull; ' + gLabel + '</th>';
         });
         html += '</tr>';
 
-        html += '<tr class="border-b border-slate-800 bg-slate-900 text-[10px] font-bold uppercase tracking-wider text-slate-400">';
-        html += '<th class="sticky left-0 z-20 bg-slate-900 px-3 py-2 border-r border-slate-800 sticky-shadow-right">Summary</th>';
-        html += '<th colspan="6" class="px-3 py-2 border-r border-slate-800 text-center">Season / Period Totals</th>';
-        sortedSessions.forEach(function () {
-          html += '<th class="px-2 py-2 text-center border-r border-slate-800/50 text-amber-300">Pts</th>';
-          html += '<th class="px-2 py-2 text-right border-r border-slate-800/50 text-slate-300">Buy-In ($)</th>';
-          html += '<th class="px-2 py-2 text-right border-r border-slate-800 text-emerald-300">Won ($)</th>';
+        html += '<tr class="border-b border-slate-800 bg-slate-900 text-[9px] font-bold uppercase tracking-wider text-slate-400">';
+        html += '<th class="sticky left-0 z-20 bg-slate-900 px-2 py-1.5 border-r border-slate-800 sticky-shadow-right">Summary</th>';
+        html += '<th colspan="6" class="px-1.5 py-1.5 border-r border-slate-800 text-center">Season / Period Totals</th>';
+        vm.sortedSessions.forEach(function () {
+          html += '<th class="px-1.5 py-1.5 text-center border-r border-slate-800/50 text-amber-300">PTS</th>';
+          html += '<th class="px-1.5 py-1.5 text-right border-r border-slate-800/50 text-slate-300">BI$</th>';
+          html += '<th class="px-1.5 py-1.5 text-right border-r border-slate-800 text-emerald-300">WON</th>';
         });
         html += '</tr></thead><tbody class="divide-y divide-slate-800/80">';
 
-        rankedList.forEach(function (p) {
-          var highlightRow = isSpecificYear && weekDivisor > 0 && p.gamesPlayed / weekDivisor > 0.67;
+        vm.rankedList.forEach(function (p) {
+          var highlightRow = vm.isSpecificYear && vm.weekDivisor > 0 && p.gamesPlayed / vm.weekDivisor > 0.67;
           var rowClass = highlightRow ? 'bg-indigo-950/80 hover:bg-indigo-900/75' : 'hover:bg-slate-800/40';
           var stickyClass = highlightRow ? 'bg-indigo-950 text-indigo-100' : 'bg-slate-900 text-white';
 
           html += '<tr class="' + rowClass + '">';
-          html += '<td class="sticky left-0 z-10 ' + stickyClass + ' px-3 py-2.5 font-bold border-r border-slate-800 sticky-shadow-right whitespace-nowrap">' + escapeHtml(p.name) + '</td>';
-          html += '<td class="px-3 py-2.5 text-center font-extrabold text-amber-300 border-r border-slate-800/60">#' + p.rank + '</td>';
-          html += '<td class="px-3 py-2.5 text-right font-extrabold text-white border-r border-slate-800/60">' + p.totalPoints + '</td>';
-          html += '<td class="px-3 py-2.5 text-center font-semibold text-slate-200 border-r border-slate-800/60">' + p.gamesPlayed + '</td>';
-          html += '<td class="px-3 py-2.5 text-right text-slate-300 border-r border-slate-800/60">' + formatMoney(p.totalBuyIn) + '</td>';
-          html += '<td class="px-3 py-2.5 text-right font-bold text-emerald-400 border-r border-slate-800/60">' + formatMoney(p.totalWin) + '</td>';
-          html += '<td class="px-3 py-2.5 text-right font-extrabold text-cyan-300 border-r border-slate-800">' + p.avgPts.toFixed(2) + '</td>';
+          html += '<td class="sticky left-0 z-10 ' + stickyClass + ' px-2 py-2 font-bold border-r border-slate-800 sticky-shadow-right whitespace-nowrap">' + escapeHtml(p.name) + '</td>';
+          html += '<td class="px-1.5 py-2 text-center font-extrabold text-amber-300 border-r border-slate-800/60">#' + p.rank + '</td>';
+          html += '<td class="px-1.5 py-2 text-right font-extrabold text-white border-r border-slate-800/60">' + p.totalPoints + '</td>';
+          html += '<td class="px-1.5 py-2 text-center font-semibold text-slate-200 border-r border-slate-800/60">' + p.gamesPlayed + '</td>';
+          html += '<td class="px-1.5 py-2 text-right text-slate-300 border-r border-slate-800/60">' + formatMoney(p.totalBuyIn) + '</td>';
+          html += '<td class="px-1.5 py-2 text-right font-bold text-emerald-400 border-r border-slate-800/60">' + formatMoney(p.totalWin) + '</td>';
+          html += '<td class="px-1.5 py-2 text-right font-extrabold text-cyan-300 border-r border-slate-800">' + p.avgPts.toFixed(2) + '</td>';
 
-          sortedSessions.forEach(function (s) {
+          vm.sortedSessions.forEach(function (s) {
             var cell = p.bySession.get(s.id);
             if (cell) {
-              html += '<td class="px-2 py-2.5 text-center font-bold text-amber-300 border-r border-slate-800/40">' + cell.points + '</td>';
-              html += '<td class="px-2 py-2.5 text-right text-slate-300 border-r border-slate-800/40">' + formatMoney(cell.buyIn) + '</td>';
-              html += '<td class="px-2 py-2.5 text-right font-semibold text-emerald-400 border-r border-slate-800">' + formatMoney(cell.won) + '</td>';
+              html += '<td class="px-1.5 py-2 text-center font-bold text-amber-300 border-r border-slate-800/40">' + cell.points + '</td>';
+              html += '<td class="px-1.5 py-2 text-right text-slate-300 border-r border-slate-800/40">' + formatMoney(cell.buyIn) + '</td>';
+              html += '<td class="px-1.5 py-2 text-right font-semibold text-emerald-400 border-r border-slate-800">' + formatMoney(cell.won) + '</td>';
             } else {
-              html += '<td class="px-2 py-2.5 text-center text-slate-600 border-r border-slate-800/40">&mdash;</td>';
-              html += '<td class="px-2 py-2.5 text-right text-slate-600 border-r border-slate-800/40">&mdash;</td>';
-              html += '<td class="px-2 py-2.5 text-right text-slate-600 border-r border-slate-800">&mdash;</td>';
+              html += '<td class="px-1.5 py-2 text-center text-slate-600 border-r border-slate-800/40">&mdash;</td>';
+              html += '<td class="px-1.5 py-2 text-right text-slate-600 border-r border-slate-800/40">&mdash;</td>';
+              html += '<td class="px-1.5 py-2 text-right text-slate-600 border-r border-slate-800">&mdash;</td>';
             }
           });
 
@@ -2477,7 +2531,7 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
       }
 
       /* =====================================================================
-       * ROSTER VIEW (1 EMAIL PER PLAYER + 20-CHAR NAME)
+       * ROSTER VIEW (REQUIRES TAKE CONTROL TO ADD, EDIT, OR HIDE)
        * ===================================================================== */
       function countPlayerStats(playerId) {
         var count = 0;
@@ -2487,11 +2541,11 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
         return count;
       }
 
-      function requireUnlockThen(fn) {
-        if (isPasscodeUnlocked) {
+      function requireControlThen(fn) {
+        if (hasControlNow()) {
           fn();
         } else {
-          openPasscodeModal('Enter club passcode to modify the roster.', fn);
+          initiateTakeControl(false, fn);
         }
       }
 
@@ -2554,10 +2608,10 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
             }
 
             return (
-              '<div class="rounded-xl border ' + (hidden ? 'border-slate-800/70 bg-slate-950/60' : 'border-slate-800 bg-slate-950') + ' p-3">' +
+              '<div class="rounded-xl border ' + (hidden ? 'border-slate-800/70 bg-slate-950/60' : 'border-slate-800 bg-slate-950') + ' p-2.5">' +
               '<div class="flex flex-wrap items-center justify-between gap-2">' +
               '<div class="flex flex-wrap items-center gap-2 min-w-0">' +
-              '<span class="truncate text-sm font-bold ' + (hidden ? 'text-slate-400 line-through' : 'text-white') + '">' + escapeHtml(String(p.name || '').slice(0, 20)) + '</span>' +
+              '<span class="truncate text-xs sm:text-sm font-bold ' + (hidden ? 'text-slate-400 line-through' : 'text-white') + '">' + escapeHtml(String(p.name || '').slice(0, 20)) + '</span>' +
               (emailVal ? '<span class="truncate text-[11px] text-cyan-300/90">' + escapeHtml(emailVal) + '</span>' : '') +
               (hidden
                 ? '<span class="rounded-full bg-slate-800 px-2 py-0.5 text-[10px] font-bold uppercase text-slate-400">Hidden</span>'
@@ -2603,35 +2657,60 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
         showToast('Exported JSON.');
       }
 
+      // CSV formatted to match Stats Data matrix: one player per row, ranking/summary columns + game-date columns
       function handleExportCSV() {
-        var header = ['Date', 'Game #', 'Player ID', 'Player Name', 'BI 1 ($10)', 'BI 2 ($10)', 'BI 3 ($15)', 'Place', 'Buy-In ($)', 'Won ($)', 'Points'];
-        var lines = [header];
-        sessions.forEach(function (s) {
-          var ev = evaluateGame(s.entries || []);
-          ev.rows.forEach(function (r) {
-            lines.push([
-              s.date,
-              s.gameNum,
-              r.playerId,
-              r.playerName,
-              r.b1 ? 10 : 0,
-              r.b2 ? 10 : 0,
-              r.b3 ? 15 : 0,
-              r.place || '',
-              r.buyIn,
-              r.won,
-              r.points,
-            ]);
-          });
+        var sel = document.getElementById('history-year-select');
+        var selectedYear = (sel && sel.value) || String(new Date().getFullYear());
+        var vm = computeStatsViewModel(selectedYear);
+
+        var header = ['Player Name', 'Rank', 'PTS', 'GP', 'BI$', 'WON', 'AVG'];
+        vm.sortedSessions.forEach(function (s) {
+          var yrGameNum = vm.yearlyGameNums.get(s.id);
+          var gLabel = s.date + ' G' + s.gameNum + (yrGameNum ? ' (' + yrGameNum + ')' : '');
+          header.push(gLabel + ' PTS');
+          header.push(gLabel + ' BI$');
+          header.push(gLabel + ' WON');
         });
+
+        var lines = [header];
+        vm.rankedList.forEach(function (p) {
+          var row = [
+            p.name,
+            p.rank,
+            p.totalPoints,
+            p.gamesPlayed,
+            p.totalBuyIn,
+            p.totalWin,
+            p.avgPts.toFixed(2),
+          ];
+          vm.sortedSessions.forEach(function (s) {
+            var cell = p.bySession.get(s.id);
+            if (cell) {
+              row.push(cell.points, cell.buyIn, cell.won);
+            } else {
+              row.push('', '', '');
+            }
+          });
+          lines.push(row);
+        });
+
         var csv = lines.map(function (row) {
           return row.map(function (cell) { return '"' + String(cell).replace(/"/g, '""') + '"'; }).join(',');
         }).join('\n');
-        triggerDownload('abington-poker-crew.csv', csv, 'text/csv;charset=utf-8;');
-        showToast('Exported CSV.');
+        triggerDownload('abington-poker-crew-' + selectedYear + '.csv', csv, 'text/csv;charset=utf-8;');
+        showToast('Exported Stats CSV (' + selectedYear + ').');
       }
 
       function handleResetSampleData() {
+        var pinInp = document.getElementById('reset-sample-pin-input');
+        var enteredPin = (pinInp ? pinInp.value : '').trim();
+        if (enteredPin !== RESET_SAMPLE_PIN) {
+          showToast('Invalid Reset PIN. Enter 0000 to reset sample data.', 'error');
+          if (pinInp) pinInp.focus();
+          return;
+        }
+        if (pinInp) pinInp.value = '';
+
         roster = INITIAL_ROSTER.map(function (p) { return Object.assign({}, p); });
         sessions = buildInitialSessions();
         persistRoster();
@@ -2643,7 +2722,7 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
         currentGameSlot = 1;
         var defDate = getDefaultDate();
         document.getElementById('entry-date').value = defDate;
-        draftEntries = loadSessionIntoDraft(defDate, 1) ? draftEntries : createStarterDraft();
+        draftEntries = loadSessionIntoDraft(defDate, 1) ? draftEntries : [];
         document.getElementById('backup-modal').classList.add('hidden');
         document.getElementById('backup-modal').classList.remove('flex');
         renderEntryView();
@@ -2724,6 +2803,8 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
                 break;
               case 'open-backup-modal': {
                 var bm = document.getElementById('backup-modal');
+                var pinInp = document.getElementById('reset-sample-pin-input');
+                if (pinInp) pinInp.value = '';
                 if (bm) {
                   bm.classList.remove('hidden');
                   bm.classList.add('flex');
@@ -2738,6 +2819,9 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
                 }
                 break;
               }
+              case 'header-control-toggle':
+                handleHeaderControlToggle();
+                break;
               case 'take-control':
                 initiateTakeControl(false);
                 break;
@@ -2746,9 +2830,6 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
                 break;
               case 'dismiss-conflict':
                 document.getElementById('control-conflict-banner').classList.add('hidden');
-                break;
-              case 'release-control':
-                releaseControlLease('Control released.');
                 break;
               case 'select-game-slot': {
                 var slotNum = Number(actionBtn.getAttribute('data-slot'));
@@ -2771,7 +2852,7 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
               }
               case 'add-player-to-draft': {
                 if (!hasControlNow()) {
-                  showToast('Click "Take Control" first.', 'warn');
+                  showToast('Tap "Take Control" at the top first.', 'warn');
                   return;
                 }
                 var sel3 = document.getElementById('add-player-select');
@@ -2798,7 +2879,7 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
               }
               case 'remove-draft-row': {
                 if (!hasControlNow()) {
-                  showToast('Click "Take Control" first.', 'warn');
+                  showToast('Tap "Take Control" at the top first.', 'warn');
                   return;
                 }
                 var idx = Number(actionBtn.getAttribute('data-index'));
@@ -2810,7 +2891,7 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
               }
               case 'cycle-buyin': {
                 if (!hasControlNow()) {
-                  showToast('Click "Take Control" first.', 'warn');
+                  showToast('Tap "Take Control" at the top first.', 'warn');
                   return;
                 }
                 var idx2 = Number(actionBtn.getAttribute('data-index'));
@@ -2824,7 +2905,7 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
               }
               case 'clear-draft':
                 if (!hasControlNow()) {
-                  showToast('Click "Take Control" first.', 'warn');
+                  showToast('Tap "Take Control" at the top first.', 'warn');
                   return;
                 }
                 draftEntries = [];
@@ -2844,7 +2925,7 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
                 handleResetSampleData();
                 break;
               case 'add-roster-player': {
-                requireUnlockThen(function () {
+                requireControlThen(function () {
                   var inp = document.getElementById('new-roster-player-input');
                   var emailInp = document.getElementById('new-roster-email-input');
                   var name = (inp ? inp.value : '').trim().slice(0, 20);
@@ -2881,7 +2962,7 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
               }
               case 'start-rename-player': {
                 var pid = actionBtn.getAttribute('data-player-id');
-                requireUnlockThen(function () {
+                requireControlThen(function () {
                   editingRosterId = pid;
                   confirmDeleteStatsId = null;
                   confirmDeleteUserId = null;
@@ -2895,6 +2976,10 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
                 break;
               }
               case 'save-roster-rename': {
+                if (!hasControlNow()) {
+                  initiateTakeControl(false);
+                  return;
+                }
                 var pid2 = actionBtn.getAttribute('data-player-id');
                 var renameInp2 = document.getElementById('roster-rename-input');
                 var emailEditInp = document.getElementById('roster-email-edit-input');
@@ -2937,7 +3022,7 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
                 break;
               case 'toggle-hide-player': {
                 var pid3 = actionBtn.getAttribute('data-player-id');
-                requireUnlockThen(function () {
+                requireControlThen(function () {
                   var target2 = getPlayerById(pid3);
                   if (!target2) return;
                   target2.hidden = !target2.hidden;
@@ -2953,7 +3038,7 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
               }
               case 'request-delete-stats': {
                 var pid4 = actionBtn.getAttribute('data-player-id');
-                requireUnlockThen(function () {
+                requireControlThen(function () {
                   confirmDeleteStatsId = pid4;
                   confirmDeleteUserId = null;
                   renderRosterView();
@@ -2961,6 +3046,10 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
                 break;
               }
               case 'confirm-delete-stats': {
+                if (!hasControlNow()) {
+                  initiateTakeControl(false);
+                  return;
+                }
                 var pid5 = actionBtn.getAttribute('data-player-id');
                 var target3 = getPlayerById(pid5);
                 if (!target3 || !target3.hidden) {
@@ -2985,7 +3074,7 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
               }
               case 'request-delete-user': {
                 var pid6 = actionBtn.getAttribute('data-player-id');
-                requireUnlockThen(function () {
+                requireControlThen(function () {
                   confirmDeleteUserId = pid6;
                   confirmDeleteStatsId = null;
                   renderRosterView();
@@ -2993,6 +3082,10 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
                 break;
               }
               case 'confirm-delete-user': {
+                if (!hasControlNow()) {
+                  initiateTakeControl(false);
+                  return;
+                }
                 var pid7 = actionBtn.getAttribute('data-player-id');
                 var target4 = getPlayerById(pid7);
                 if (!target4) return;
@@ -3029,7 +3122,7 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
               loadCorrectionSessionById(el.value);
             } else if (el.getAttribute('data-action') === 'change-place') {
               if (!hasControlNow()) {
-                showToast('Click "Take Control" first.', 'warn');
+                showToast('Tap "Take Control" at the top first.', 'warn');
                 renderEntryView();
                 return;
               }
@@ -3058,6 +3151,9 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
               if (document.activeElement && document.activeElement.id === 'passcode-input') {
                 event.preventDefault();
                 handleSubmitPasscode();
+              } else if (document.activeElement && document.activeElement.id === 'reset-sample-pin-input') {
+                event.preventDefault();
+                handleResetSampleData();
               } else if (document.activeElement && (document.activeElement.id === 'roster-rename-input' || document.activeElement.id === 'roster-email-edit-input')) {
                 event.preventDefault();
                 var saveBtn = document.querySelector('[data-action="save-roster-rename"]');
@@ -3101,8 +3197,9 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
           }
 
           currentGameSlot = 1;
+          // If today has no session recorded in Stats, keep Seated Players empty
           if (!loadSessionIntoDraft(initialDate, 1)) {
-            draftEntries = createStarterDraft();
+            draftEntries = [];
           }
 
           bindEvents();
