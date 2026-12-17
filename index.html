@@ -1,9 +1,15 @@
 <!--
 ===============================================================================
-VERSION: v1.02 | DATE: 2026-12-17
+VERSION: v1.03 | DATE: 2026-12-17
 ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
 ===============================================================================
-[v1.02] [2026-12-17] Current Update:
+[v1.03] [2026-12-17] Current Update:
+  1. Multi-Select Checkbox Player Picker on Data Entry: Replaced the single-select
+     seat dropdown with a toggleable checklist of available players with a
+     checkbox to the left of each player's name so multiple players can be
+     checked and seated together with a single "+ Seat" click.
+
+[v1.02] [2026-12-17] Prior Update:
   1. Clickable Stats Column Sorting: Added sorting on summary headers to the
      right of "Player Name" (Rank, PTS, GP, BI$, WON, APPG) and individual
      game headers (re-sorting that game by PL ascending, unplaced/absent
@@ -52,7 +58,7 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#090d16" />
-  <title>Abington Poker Crew v1.02</title>
+  <title>Abington Poker Crew v1.03</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -226,7 +232,7 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
             </svg>
           </div>
           <h1 class="text-sm font-extrabold tracking-tight text-white sm:text-base truncate">
-            Abington Poker Crew <span class="text-[11px] font-medium text-white">v1.02</span>
+            Abington Poker Crew <span class="text-[11px] font-medium text-white">v1.03</span>
           </h1>
         </div>
       </div>
@@ -374,7 +380,7 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
           </div>
         </div>
 
-        <div class="w-full max-w-full rounded-2xl border border-slate-800 bg-slate-900/95 p-2 sm:p-3 shadow-xl space-y-2 overflow-hidden">
+        <div class="w-full max-w-full rounded-2xl border border-slate-800 bg-slate-900/95 p-2 sm:p-3 shadow-xl space-y-2 overflow-visible">
           <!-- Game Night Date line -->
           <div class="flex w-full items-center justify-between gap-2">
             <label for="entry-date" class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 shrink-0 truncate">
@@ -418,17 +424,20 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
               </p>
             </div>
 
-            <div class="w-full">
-              <label for="add-player-select" class="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+            <div class="w-full relative" id="seat-picker-wrapper">
+              <label for="seat-picker-trigger" class="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-400">
                 Seat Player
               </label>
               <div class="flex w-full gap-1.5">
-                <select
-                  id="add-player-select"
-                  class="flex-1 w-0 rounded-xl border border-slate-700 bg-slate-950 px-2 py-1.5 text-xs font-medium text-white focus:border-emerald-500 focus:outline-none disabled:opacity-60"
+                <button
+                  id="seat-picker-trigger"
+                  type="button"
+                  data-action="toggle-seat-picker"
+                  class="flex-1 w-0 flex items-center justify-between gap-1 rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs font-medium text-white text-left focus:border-emerald-500 focus:outline-none disabled:opacity-60 disabled:cursor-not-allowed"
                 >
-                  <option value="">Select player...</option>
-                </select>
+                  <span id="seat-picker-label" class="truncate">Select players...</span>
+                  <span class="text-[10px] text-slate-400 shrink-0">&#9662;</span>
+                </button>
                 <button
                   id="add-player-btn"
                   type="button"
@@ -438,6 +447,10 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
                   + Seat
                 </button>
               </div>
+              <div
+                id="seat-picker-menu"
+                class="hidden absolute left-0 right-0 top-full z-40 mt-1 max-h-56 overflow-y-auto rounded-xl border border-slate-700 bg-slate-900 p-1.5 shadow-2xl space-y-0.5"
+              ></div>
             </div>
           </div>
         </div>
@@ -944,6 +957,8 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
       var activeTab = 'entry';
       var currentGameSlot = 1;
       var draftEntries = [];
+      var selectedSeatIds = new Set();
+      var seatPickerOpen = false;
       var sessionId = '';
       var isPasscodeUnlocked = false;
       var pendingActionAfterUnlock = null;
@@ -1761,11 +1776,16 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
           }
         }
 
-        var addSelectEl = document.getElementById('add-player-select');
+        var pickerTriggerEl = document.getElementById('seat-picker-trigger');
+        var pickerMenuEl = document.getElementById('seat-picker-menu');
         var addBtnEl = document.getElementById('add-player-btn');
         var clearBtnEl = document.getElementById('clear-draft-btn');
 
-        if (addSelectEl) addSelectEl.disabled = !activeMine;
+        if (!activeMine) {
+          seatPickerOpen = false;
+          if (pickerMenuEl) pickerMenuEl.classList.add('hidden');
+        }
+        if (pickerTriggerEl) pickerTriggerEl.disabled = !activeMine;
         if (addBtnEl) addBtnEl.disabled = !activeMine;
         if (clearBtnEl) clearBtnEl.disabled = !activeMine;
 
@@ -1997,6 +2017,7 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
 
       function setActiveTab(tabKey) {
         activeTab = tabKey;
+        seatPickerOpen = false;
         var entrySec = document.getElementById('view-entry');
         var historySec = document.getElementById('view-history');
         var rosterSec = document.getElementById('view-roster');
@@ -2070,7 +2091,48 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
         if (!loaded) {
           draftEntries = [];
         }
+        selectedSeatIds.clear();
+        seatPickerOpen = false;
         renderEntryView();
+      }
+
+      function renderSeatPicker(available) {
+        var menuEl = document.getElementById('seat-picker-menu');
+        var labelEl = document.getElementById('seat-picker-label');
+        if (!menuEl || !labelEl) return;
+
+        var availableIds = new Set(available.map(function (p) { return p.id; }));
+        Array.from(selectedSeatIds).forEach(function (id) {
+          if (!availableIds.has(id)) selectedSeatIds.delete(id);
+        });
+
+        var selectedCount = selectedSeatIds.size;
+        if (available.length === 0) {
+          labelEl.textContent = 'No unseated players';
+        } else if (selectedCount === 0) {
+          labelEl.textContent = 'Select players...';
+        } else {
+          labelEl.textContent = selectedCount + ' selected';
+        }
+
+        if (available.length === 0) {
+          menuEl.innerHTML = '<div class="px-2.5 py-2 text-xs text-slate-400">No unseated players</div>';
+        } else {
+          menuEl.innerHTML = available
+            .map(function (p) {
+              var checked = selectedSeatIds.has(p.id) ? 'checked' : '';
+              var pName = escapeHtml(String(p.name || '').slice(0, 20));
+              return (
+                '<label class="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-xs font-medium text-white hover:bg-slate-800 select-none">' +
+                '<input type="checkbox" data-action="toggle-seat-checkbox" data-player-id="' + escapeHtml(p.id) + '" ' + checked + ' class="h-3.5 w-3.5 shrink-0 rounded border-slate-600 bg-slate-950 text-emerald-500 focus:ring-emerald-500/40" />' +
+                '<span class="flex-1 truncate">' + pName + '</span>' +
+                '</label>'
+              );
+            })
+            .join('');
+        }
+
+        menuEl.classList.toggle('hidden', !seatPickerOpen || !hasControlNow());
       }
 
       function renderEntryView() {
@@ -2173,14 +2235,7 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
           .filter(function (p) { return !p.hidden && !seatedIds.has(p.id); })
           .sort(function (a, b) { return a.name.localeCompare(b.name); });
 
-        var selectEl = document.getElementById('add-player-select');
-        if (selectEl) {
-          selectEl.innerHTML =
-            available.length > 0
-              ? '<option value="">Select player...</option>' +
-                available.map(function (p) { return '<option value="' + escapeHtml(p.id) + '">' + escapeHtml(String(p.name || '').slice(0, 20)) + '</option>'; }).join('')
-              : '<option value="">No unseated players</option>';
-        }
+        renderSeatPicker(available);
 
         var container = document.getElementById('draft-players-container');
         if (evalRes.rows.length === 0) {
@@ -2877,6 +2932,12 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
 
         document.addEventListener('click', function (event) {
           try {
+            if (seatPickerOpen && !event.target.closest('#seat-picker-wrapper')) {
+              seatPickerOpen = false;
+              var menuEl = document.getElementById('seat-picker-menu');
+              if (menuEl) menuEl.classList.add('hidden');
+            }
+
             var actionBtn = event.target.closest('[data-action]');
             if (!actionBtn) return;
             var action = actionBtn.getAttribute('data-action');
@@ -2981,23 +3042,40 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
                 loadCorrectionSessionById(chosen);
                 break;
               }
+              case 'toggle-seat-picker': {
+                if (!hasControlNow()) {
+                  showToast('Tap "Take Control" at the top first.', 'warn');
+                  return;
+                }
+                seatPickerOpen = !seatPickerOpen;
+                var menu = document.getElementById('seat-picker-menu');
+                if (menu) menu.classList.toggle('hidden', !seatPickerOpen);
+                break;
+              }
               case 'add-player-to-draft': {
                 if (!hasControlNow()) {
                   showToast('Tap "Take Control" at the top first.', 'warn');
                   return;
                 }
-                var sel3 = document.getElementById('add-player-select');
-                var chosenId = sel3 ? sel3.value : '';
-                if (!chosenId) {
-                  showToast('Select an available player first.', 'warn');
+                if (selectedSeatIds.size === 0) {
+                  showToast('Check at least one player first.', 'warn');
                   return;
                 }
-                if (draftEntries.some(function (e) { return e.playerId === chosenId; })) {
-                  showToast('Player already seated.', 'error');
-                  return;
-                }
-                draftEntries.push({ playerId: chosenId, b1: true, b2: false, b3: false, place: null });
+                var seatedNow = new Set(draftEntries.map(function (e) { return e.playerId; }));
+                var addedCount = 0;
+                Array.from(selectedSeatIds).forEach(function (chosenId) {
+                  if (!seatedNow.has(chosenId) && getPlayerById(chosenId)) {
+                    draftEntries.push({ playerId: chosenId, b1: true, b2: false, b3: false, place: null });
+                    seatedNow.add(chosenId);
+                    addedCount += 1;
+                  }
+                });
+                selectedSeatIds.clear();
+                seatPickerOpen = false;
                 renderEntryView();
+                if (addedCount > 0) {
+                  showToast('Seated ' + addedCount + ' player' + (addedCount > 1 ? 's' : '') + '.');
+                }
                 break;
               }
               case 'load-saved-session': {
@@ -3245,7 +3323,20 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
             var el = event.target;
             if (!el) return;
 
-            if (el.id === 'entry-date') {
+            if (el.getAttribute('data-action') === 'toggle-seat-checkbox') {
+              var pidSeat = el.getAttribute('data-player-id');
+              if (pidSeat) {
+                if (el.checked) {
+                  selectedSeatIds.add(pidSeat);
+                } else {
+                  selectedSeatIds.delete(pidSeat);
+                }
+                var labelEl = document.getElementById('seat-picker-label');
+                if (labelEl) {
+                  labelEl.textContent = selectedSeatIds.size === 0 ? 'Select players...' : selectedSeatIds.size + ' selected';
+                }
+              }
+            } else if (el.id === 'entry-date') {
               handleDateOrSlotChange(null);
             } else if (el.id === 'history-year-select') {
               renderHistoryAndStandings();
@@ -3291,6 +3382,11 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
                 if (saveBtn) saveBtn.click();
               }
             } else if (event.key === 'Escape') {
+              if (seatPickerOpen) {
+                seatPickerOpen = false;
+                var sm = document.getElementById('seat-picker-menu');
+                if (sm) sm.classList.add('hidden');
+              }
               closePasscodeModal(true);
               var bm = document.getElementById('backup-modal');
               if (bm && !bm.classList.contains('hidden')) {
