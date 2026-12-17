@@ -1,9 +1,19 @@
 <!--
 ===============================================================================
-VERSION: v1.03 | DATE: 2026-12-17
+VERSION: v1.04 | DATE: 2026-12-17
 ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
 ===============================================================================
-[v1.03] [2026-12-17] Current Update:
+[v1.04] [2026-12-17] Current Update:
+  1. Trophy vs. Non-Trophy Rank Calculation (Specific Years): For a selected
+     year, players with >= 30 games played receive trophy ranks ("#1", etc.)
+     and players with < 30 games receive their own "1", "2", ... rank without
+     "#" styled to match the BI$ column's size, weight, and color.
+  2. Group-Aware Rank Column Sorting: Sorting by Rank keeps trophy rows above
+     non-trophy rows and orders by rank number within each tier.
+  3. All-Time View Without Rank Column: When "All-Time" is selected, the RANK
+     column is removed (table and CSV) and rows are sorted by WON descending.
+
+[v1.03] [2026-12-17] Prior Update:
   1. Multi-Select Checkbox Player Picker on Data Entry: Replaced the single-select
      seat dropdown with a toggleable checklist of available players with a
      checkbox to the left of each player's name so multiple players can be
@@ -58,7 +68,7 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#090d16" />
-  <title>Abington Poker Crew v1.03</title>
+  <title>Abington Poker Crew v1.04</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -232,7 +242,7 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
             </svg>
           </div>
           <h1 class="text-sm font-extrabold tracking-tight text-white sm:text-base truncate">
-            Abington Poker Crew <span class="text-[11px] font-medium text-white">v1.03</span>
+            Abington Poker Crew <span class="text-[11px] font-medium text-white">v1.04</span>
           </h1>
         </div>
       </div>
@@ -800,6 +810,7 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
       var CONTROL_LEASE_MS = 5 * 60 * 1000;
       var RECENT_TAKEOVER_WINDOW_MS = 6 * 60 * 1000;
       var BUY_IN_VALUES = { b1: 10, b2: 10, b3: 15 };
+      var TROPHY_MIN_GAMES = 30;
 
       var memoryStorage = new Map();
 
@@ -2463,7 +2474,16 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
         renderHistoryAndStandings();
       }
 
-      function comparePlayersByActiveSort(a, b) {
+      function compareTierThenRank(a, b, dir) {
+        if (a.isTrophy !== b.isTrophy) {
+          return a.isTrophy ? -1 : 1;
+        }
+        var diff = a.rank - b.rank;
+        if (diff !== 0) return dir === 'asc' ? diff : -diff;
+        return a.name.localeCompare(b.name);
+      }
+
+      function comparePlayersByActiveSort(a, b, isSpecificYear) {
         if (statsSortKey === 'game' && statsSortSessionId) {
           var cellA = a.bySession.get(statsSortSessionId);
           var cellB = b.bySession.get(statsSortSessionId);
@@ -2476,6 +2496,24 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
           } else if (hasPlaceA !== hasPlaceB) {
             return hasPlaceA ? -1 : 1;
           }
+          return a.name.localeCompare(b.name);
+        }
+
+        if (statsSortKey === 'rank' && isSpecificYear) {
+          return compareTierThenRank(a, b, statsSortDir);
+        }
+
+        if (statsSortKey === 'default') {
+          if (!isSpecificYear) {
+            if (Math.abs(b.totalWin - a.totalWin) > 1e-9) return b.totalWin - a.totalWin;
+            if (a.totalBuyIn !== b.totalBuyIn) return a.totalBuyIn - b.totalBuyIn;
+            return a.name.localeCompare(b.name);
+          }
+          if (a.isTrophy !== b.isTrophy) {
+            return a.isTrophy ? -1 : 1;
+          }
+          if (Math.abs(b.avgPts - a.avgPts) > 1e-9) return b.avgPts - a.avgPts;
+          if (a.totalBuyIn !== b.totalBuyIn) return a.totalBuyIn - b.totalBuyIn;
           return a.name.localeCompare(b.name);
         }
 
@@ -2516,6 +2554,23 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
         return a.name.localeCompare(b.name);
       }
 
+      function assignGroupRanks(group) {
+        group.sort(function (a, b) {
+          if (Math.abs(b.avgPts - a.avgPts) > 1e-9) return b.avgPts - a.avgPts;
+          if (a.totalBuyIn !== b.totalBuyIn) return a.totalBuyIn - b.totalBuyIn;
+          return a.name.localeCompare(b.name);
+        });
+
+        group.forEach(function (p, idx) {
+          var prev = group[idx - 1];
+          if (idx > 0 && Math.abs(p.avgPts - prev.avgPts) <= 1e-9 && p.totalBuyIn === prev.totalBuyIn) {
+            p.rank = prev.rank;
+          } else {
+            p.rank = idx + 1;
+          }
+        });
+      }
+
       function computeStatsViewModel(selectedYear) {
         var isSpecificYear = selectedYear !== 'All-Time';
         var weekDivisor = isSpecificYear ? getSeasonWeekDivisor(selectedYear) : null;
@@ -2548,6 +2603,7 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
                 totalBuyIn: 0,
                 totalWin: 0,
                 avgPts: 0,
+                isTrophy: false,
                 rank: 0,
                 bySession: new Map(),
               });
@@ -2569,25 +2625,30 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
         var list = Array.from(statsByPlayer.values()).map(function (p) {
           return Object.assign({}, p, {
             avgPts: p.gamesPlayed > 0 ? p.totalPoints / p.gamesPlayed : 0,
+            isTrophy: isSpecificYear ? p.gamesPlayed >= TROPHY_MIN_GAMES : false,
           });
         });
 
-        var rankedList = list.slice().sort(function (a, b) {
-          if (Math.abs(b.avgPts - a.avgPts) > 1e-9) return b.avgPts - a.avgPts;
-          if (a.totalBuyIn !== b.totalBuyIn) return a.totalBuyIn - b.totalBuyIn;
-          return a.name.localeCompare(b.name);
-        });
-
-        rankedList.forEach(function (p, idx) {
-          var prev = rankedList[idx - 1];
-          if (idx > 0 && Math.abs(p.avgPts - prev.avgPts) <= 1e-9 && p.totalBuyIn === prev.totalBuyIn) {
-            p.rank = prev.rank;
-          } else {
+        if (isSpecificYear) {
+          var trophyGroup = list.filter(function (p) { return p.isTrophy; });
+          var nonTrophyGroup = list.filter(function (p) { return !p.isTrophy; });
+          assignGroupRanks(trophyGroup);
+          assignGroupRanks(nonTrophyGroup);
+          list = trophyGroup.concat(nonTrophyGroup);
+        } else {
+          list.sort(function (a, b) {
+            if (Math.abs(b.totalWin - a.totalWin) > 1e-9) return b.totalWin - a.totalWin;
+            if (a.totalBuyIn !== b.totalBuyIn) return a.totalBuyIn - b.totalBuyIn;
+            return a.name.localeCompare(b.name);
+          });
+          list.forEach(function (p, idx) {
             p.rank = idx + 1;
-          }
-        });
+          });
+        }
 
-        var displayList = rankedList.slice().sort(comparePlayersByActiveSort);
+        var displayList = list.slice().sort(function (a, b) {
+          return comparePlayersByActiveSort(a, b, isSpecificYear);
+        });
 
         return {
           selectedYear: selectedYear,
@@ -2615,10 +2676,13 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
           return;
         }
 
+        var summaryColSpan = vm.isSpecificYear ? 6 : 5;
         var html = '<table class="min-w-full border-collapse text-left text-[11px] sm:text-xs"><thead>';
         html += '<tr class="border-b border-slate-800 bg-slate-950 text-[10px] font-bold uppercase tracking-wider text-slate-400">';
         html += '<th class="sticky left-0 z-20 bg-slate-950 px-2 py-2 border-r border-slate-800 sticky-shadow-right">Player Name</th>';
-        html += '<th data-action="sort-stats" data-sort-key="rank" class="cursor-pointer select-none px-1.5 py-2 text-center border-r border-slate-800/70 hover:text-white">Rank</th>';
+        if (vm.isSpecificYear) {
+          html += '<th data-action="sort-stats" data-sort-key="rank" class="cursor-pointer select-none px-1.5 py-2 text-center border-r border-slate-800/70 hover:text-white">Rank</th>';
+        }
         html += '<th data-action="sort-stats" data-sort-key="pts" class="cursor-pointer select-none px-1.5 py-2 text-right border-r border-slate-800/70 hover:text-white">PTS</th>';
         html += '<th data-action="sort-stats" data-sort-key="gp" class="cursor-pointer select-none px-1.5 py-2 text-center border-r border-slate-800/70 hover:text-white">GP</th>';
         html += '<th data-action="sort-stats" data-sort-key="bi" class="cursor-pointer select-none px-1.5 py-2 text-right border-r border-slate-800/70 hover:text-white">BI$</th>';
@@ -2636,7 +2700,7 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
 
         html += '<tr class="border-b border-slate-800 bg-slate-900 text-[9px] font-bold uppercase tracking-wider text-slate-400">';
         html += '<th class="sticky left-0 z-20 bg-slate-900 px-2 py-1.5 border-r border-slate-800 sticky-shadow-right">Summary</th>';
-        html += '<th colspan="6" class="px-1.5 py-1.5 border-r border-slate-800 text-center">Season / Period Totals</th>';
+        html += '<th colspan="' + summaryColSpan + '" class="px-1.5 py-1.5 border-r border-slate-800 text-center">' + (vm.isSpecificYear ? 'Season Totals' : 'All-Time Totals') + '</th>';
         vm.sortedSessions.forEach(function (s) {
           html += '<th data-action="sort-stats" data-sort-key="game" data-session-id="' + escapeHtml(s.id) + '" class="cursor-pointer select-none px-1.5 py-1.5 text-center border-r border-slate-800/50 text-cyan-300 hover:text-cyan-200">PL</th>';
           html += '<th class="px-1.5 py-1.5 text-center border-r border-slate-800/50 text-amber-300">PTS</th>';
@@ -2652,7 +2716,13 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
 
           html += '<tr class="' + rowClass + '">';
           html += '<td class="sticky left-0 z-10 ' + stickyClass + ' px-2 py-2 font-bold border-r border-slate-800 sticky-shadow-right whitespace-nowrap">' + escapeHtml(p.name) + '</td>';
-          html += '<td class="px-1.5 py-2 text-center font-extrabold text-amber-300 border-r border-slate-800/60">#' + p.rank + '</td>';
+          if (vm.isSpecificYear) {
+            if (p.isTrophy) {
+              html += '<td class="px-1.5 py-2 text-center font-extrabold text-amber-300 border-r border-slate-800/60">#' + p.rank + '</td>';
+            } else {
+              html += '<td class="px-1.5 py-2 text-right text-slate-300 border-r border-slate-800/60">' + p.rank + '</td>';
+            }
+          }
           html += '<td class="px-1.5 py-2 text-right font-extrabold text-white border-r border-slate-800/60">' + p.totalPoints + '</td>';
           html += '<td class="px-1.5 py-2 text-center font-semibold text-slate-200 border-r border-slate-800/60">' + p.gamesPlayed + '</td>';
           html += '<td class="px-1.5 py-2 text-right text-slate-300 border-r border-slate-800/60">' + formatMoney(p.totalBuyIn) + '</td>';
@@ -2814,7 +2884,12 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
         var selectedYear = (sel && sel.value) || String(new Date().getFullYear());
         var vm = computeStatsViewModel(selectedYear);
 
-        var header = ['Player Name', 'Rank', 'PTS', 'GP', 'BI$', 'WON', 'APPG'];
+        var header = ['Player Name'];
+        if (vm.isSpecificYear) {
+          header.push('Rank');
+        }
+        header.push('PTS', 'GP', 'BI$', 'WON', 'APPG');
+
         vm.sortedSessions.forEach(function (s) {
           var yrGameNum = vm.yearlyGameNums.get(s.id);
           var gLabel = s.date + ' G' + s.gameNum + (yrGameNum ? ' (' + yrGameNum + ')' : '');
@@ -2826,15 +2901,17 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
 
         var lines = [header];
         vm.rankedList.forEach(function (p) {
-          var row = [
-            p.name,
-            p.rank,
+          var row = [p.name];
+          if (vm.isSpecificYear) {
+            row.push(p.isTrophy ? '#' + p.rank : String(p.rank));
+          }
+          row.push(
             p.totalPoints,
             p.gamesPlayed,
             p.totalBuyIn,
             p.totalWin,
-            p.avgPts.toFixed(2),
-          ];
+            p.avgPts.toFixed(2)
+          );
           vm.sortedSessions.forEach(function (s) {
             var cell = p.bySession.get(s.id);
             if (cell) {
