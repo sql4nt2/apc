@@ -2727,7 +2727,65 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
         showToast('Exported Stats CSV (' + selectedYear + ').');
       }
 
-      function handleResetSampleData() {
+async function handleResetSampleData() {
+  var pinInp = document.getElementById('reset-sample-pin-input');
+  var enteredPin = (pinInp ? pinInp.value : '').trim();
+  if (enteredPin !== RESET_SAMPLE_PIN) {
+    showToast('Invalid Reset PIN. Enter 0000 to reset sample data.', 'error');
+    if (pinInp) pinInp.focus();
+    return;
+  }
+  if (pinInp) pinInp.value = '';
+
+  var nextRoster = INITIAL_ROSTER.map(function (p) { return Object.assign({}, p); });
+  var nextSessions = buildInitialSessions();
+
+  safeSetStorage(STORAGE_KEYS.ROSTER, JSON.stringify(nextRoster));
+  safeSetStorage(STORAGE_KEYS.SESSIONS, JSON.stringify(nextSessions));
+  safeRemoveStorage(STORAGE_KEYS.LEASE);
+
+  if (fbDb && currentAuthUser) {
+    try {
+      await fbDb.ref(DB_PATHS.ROOT).update({
+        roster: nextRoster,
+        sessions: nextSessions,
+        lease: null,
+      });
+    } catch (err) {
+      console.error('Firebase reset failed:', err);
+      showToast('Firebase rejected reset: ' + (err && err.message ? err.message : 'check rules/connection'), 'error');
+      return;
+    }
+  }
+
+  roster = nextRoster;
+  sessions = nextSessions;
+  cloudLease = null;
+  editingRosterId = null;
+  confirmDeleteStatsId = null;
+  confirmDeleteUserId = null;
+  currentGameSlot = 1;
+
+  var defDate = getDefaultDate();
+  var dateEl = document.getElementById('entry-date');
+  if (dateEl) dateEl.value = defDate;
+  draftEntries = loadSessionIntoDraft(defDate, 1) ? draftEntries : [];
+
+  var bm = document.getElementById('backup-modal');
+  if (bm) {
+    bm.classList.add('hidden');
+    bm.classList.remove('flex');
+  }
+
+  statsYearInitialized = false;
+  renderEntryView();
+  renderHistoryAndStandings();
+  renderRosterView();
+  updateControlUI();
+  showToast('Sample data restored (43 nights in 2025, 40 in 2026).');
+}
+
+/*      function handleResetSampleData() {
         var pinInp = document.getElementById('reset-sample-pin-input');
         var enteredPin = (pinInp ? pinInp.value : '').trim();
         if (enteredPin !== RESET_SAMPLE_PIN) {
@@ -2756,6 +2814,7 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
         renderRosterView();
         showToast('Sample data restored (43 nights in 2025, 40 in 2026).');
       }
+ */
 
       /* =====================================================================
        * EVENT DELEGATION & INITIALIZATION
