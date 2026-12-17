@@ -1,9 +1,16 @@
 <!--
 ===============================================================================
-VERSION: v1.01 | DATE: 2026-12-17
+VERSION: v1.02 | DATE: 2026-12-17
 ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
 ===============================================================================
-[v1.01] [2026-12-17] Current Update:
+[v1.02] [2026-12-17] Current Update:
+  1. Clickable Stats Column Sorting: Added sorting on summary headers to the
+     right of "Player Name" (Rank, PTS, GP, BI$, WON, APPG) and individual
+     game headers (re-sorting that game by PL ascending, unplaced/absent
+     last) while keeping default APPG/BI$ ranking intact and adding no extra
+     sort indicators or help text.
+
+[v1.01] [2026-12-17] Prior Update:
   1. Added "PL" Column Per Game on Stats Page: Added a "PL" column immediately
      to the left of "PTS" for each game in the Stats matrix (and CSV export),
      displaying the numeric finish place (e.g., 1, 6) or "—" when unplaced/absent.
@@ -45,7 +52,7 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#090d16" />
-  <title>Abington Poker Crew v1.01</title>
+  <title>Abington Poker Crew v1.02</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -219,7 +226,7 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
             </svg>
           </div>
           <h1 class="text-sm font-extrabold tracking-tight text-white sm:text-base truncate">
-            Abington Poker Crew <span class="text-[11px] font-medium text-white">v1.01</span>
+            Abington Poker Crew <span class="text-[11px] font-medium text-white">v1.02</span>
           </h1>
         </div>
       </div>
@@ -567,13 +574,6 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
         </div>
 
         <div class="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/95 shadow-xl">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-slate-900 px-3 py-2 text-[11px] text-slate-400">
-            <span>Sorted by <strong class="text-emerald-400">Rank (APPG, Low BI$)</strong> then <strong class="text-slate-200">BI$</strong></span>
-            <span id="attendance-qualifier-badge" class="hidden inline-flex items-center gap-1.5 rounded-full border border-indigo-400/40 bg-indigo-500/20 px-2 py-0.5 text-[10px] font-semibold text-indigo-200">
-              <span class="h-1.5 w-1.5 rounded-full bg-indigo-400"></span>
-              <span id="attendance-qualifier-text">Row Highlight: GP / Week &gt; 0.67</span>
-            </span>
-          </div>
           <div id="history-matrix-container" class="matrix-scroll overflow-x-auto"></div>
         </div>
       </section>
@@ -952,6 +952,9 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
       var confirmDeleteUserId = null;
       var timerInterval = null;
       var statsYearInitialized = false;
+      var statsSortKey = 'default';
+      var statsSortDir = 'desc';
+      var statsSortSessionId = '';
 
       function normalizeEmail(val) {
         return String(val || '').trim().toLowerCase();
@@ -2390,6 +2393,74 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
         return map;
       }
 
+      function toggleStatsSort(sortKey, sessionId) {
+        var normalizedSessionId = sortKey === 'game' ? String(sessionId || '') : '';
+        var defaultDir = sortKey === 'rank' || sortKey === 'game' ? 'asc' : 'desc';
+
+        if (statsSortKey === sortKey && statsSortSessionId === normalizedSessionId) {
+          statsSortDir = statsSortDir === 'desc' ? 'asc' : 'desc';
+        } else {
+          statsSortKey = sortKey;
+          statsSortSessionId = normalizedSessionId;
+          statsSortDir = defaultDir;
+        }
+
+        renderHistoryAndStandings();
+      }
+
+      function comparePlayersByActiveSort(a, b) {
+        if (statsSortKey === 'game' && statsSortSessionId) {
+          var cellA = a.bySession.get(statsSortSessionId);
+          var cellB = b.bySession.get(statsSortSessionId);
+          var hasPlaceA = cellA && cellA.place != null && Number(cellA.place) > 0;
+          var hasPlaceB = cellB && cellB.place != null && Number(cellB.place) > 0;
+
+          if (hasPlaceA && hasPlaceB) {
+            var placeDiff = Number(cellA.place) - Number(cellB.place);
+            if (placeDiff !== 0) return statsSortDir === 'asc' ? placeDiff : -placeDiff;
+          } else if (hasPlaceA !== hasPlaceB) {
+            return hasPlaceA ? -1 : 1;
+          }
+          return a.name.localeCompare(b.name);
+        }
+
+        var valA;
+        var valB;
+        switch (statsSortKey) {
+          case 'rank':
+            valA = a.rank;
+            valB = b.rank;
+            break;
+          case 'pts':
+            valA = a.totalPoints;
+            valB = b.totalPoints;
+            break;
+          case 'gp':
+            valA = a.gamesPlayed;
+            valB = b.gamesPlayed;
+            break;
+          case 'bi':
+            valA = a.totalBuyIn;
+            valB = b.totalBuyIn;
+            break;
+          case 'won':
+            valA = a.totalWin;
+            valB = b.totalWin;
+            break;
+          case 'appg':
+          default:
+            valA = a.avgPts;
+            valB = b.avgPts;
+            break;
+        }
+
+        if (Math.abs(valA - valB) > 1e-9) {
+          return statsSortDir === 'asc' ? valA - valB : valB - valA;
+        }
+        if (a.totalBuyIn !== b.totalBuyIn) return a.totalBuyIn - b.totalBuyIn;
+        return a.name.localeCompare(b.name);
+      }
+
       function computeStatsViewModel(selectedYear) {
         var isSpecificYear = selectedYear !== 'All-Time';
         var weekDivisor = isSpecificYear ? getSeasonWeekDivisor(selectedYear) : null;
@@ -2461,18 +2532,14 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
           }
         });
 
-        rankedList.sort(function (a, b) {
-          if (a.rank !== b.rank) return a.rank - b.rank;
-          if (a.totalBuyIn !== b.totalBuyIn) return a.totalBuyIn - b.totalBuyIn;
-          return a.name.localeCompare(b.name);
-        });
+        var displayList = rankedList.slice().sort(comparePlayersByActiveSort);
 
         return {
           selectedYear: selectedYear,
           isSpecificYear: isSpecificYear,
           weekDivisor: weekDivisor,
           sortedSessions: sortedSessions,
-          rankedList: rankedList,
+          rankedList: displayList,
           totalPot: totalPot,
           yearlyGameNums: yearlyGameNums,
         };
@@ -2483,17 +2550,6 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
         var sel = document.getElementById('history-year-select');
         var selectedYear = sel ? sel.value : String(new Date().getFullYear());
         var vm = computeStatsViewModel(selectedYear);
-
-        var badge = document.getElementById('attendance-qualifier-badge');
-        var badgeText = document.getElementById('attendance-qualifier-text');
-        if (badge && badgeText) {
-          if (vm.isSpecificYear) {
-            badge.classList.remove('hidden');
-            badgeText.textContent = 'Row Highlight: GP / Wk ' + vm.weekDivisor + ' > 0.67';
-          } else {
-            badge.classList.add('hidden');
-          }
-        }
 
         document.getElementById('history-games-count').textContent = String(vm.sortedSessions.length);
         document.getElementById('history-pot-total').textContent = formatMoney(vm.totalPot);
@@ -2507,27 +2563,27 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
         var html = '<table class="min-w-full border-collapse text-left text-[11px] sm:text-xs"><thead>';
         html += '<tr class="border-b border-slate-800 bg-slate-950 text-[10px] font-bold uppercase tracking-wider text-slate-400">';
         html += '<th class="sticky left-0 z-20 bg-slate-950 px-2 py-2 border-r border-slate-800 sticky-shadow-right">Player Name</th>';
-        html += '<th class="px-1.5 py-2 text-center border-r border-slate-800/70">Rank</th>';
-        html += '<th class="px-1.5 py-2 text-right border-r border-slate-800/70">PTS</th>';
-        html += '<th class="px-1.5 py-2 text-center border-r border-slate-800/70">GP</th>';
-        html += '<th class="px-1.5 py-2 text-right border-r border-slate-800/70">BI$</th>';
-        html += '<th class="px-1.5 py-2 text-right border-r border-slate-800/70">WON</th>';
-        html += '<th class="px-1.5 py-2 text-right border-r border-slate-800">APPG</th>';
+        html += '<th data-action="sort-stats" data-sort-key="rank" class="cursor-pointer select-none px-1.5 py-2 text-center border-r border-slate-800/70 hover:text-white">Rank</th>';
+        html += '<th data-action="sort-stats" data-sort-key="pts" class="cursor-pointer select-none px-1.5 py-2 text-right border-r border-slate-800/70 hover:text-white">PTS</th>';
+        html += '<th data-action="sort-stats" data-sort-key="gp" class="cursor-pointer select-none px-1.5 py-2 text-center border-r border-slate-800/70 hover:text-white">GP</th>';
+        html += '<th data-action="sort-stats" data-sort-key="bi" class="cursor-pointer select-none px-1.5 py-2 text-right border-r border-slate-800/70 hover:text-white">BI$</th>';
+        html += '<th data-action="sort-stats" data-sort-key="won" class="cursor-pointer select-none px-1.5 py-2 text-right border-r border-slate-800/70 hover:text-white">WON</th>';
+        html += '<th data-action="sort-stats" data-sort-key="appg" class="cursor-pointer select-none px-1.5 py-2 text-right border-r border-slate-800 hover:text-white">APPG</th>';
 
         vm.sortedSessions.forEach(function (s) {
           var parts = (s.date || '').split('-');
           var shortD = parts.length === 3 ? Number(parts[1]) + '/' + Number(parts[2]) + '/' + parts[0].slice(2) : s.date;
           var yrGameNum = vm.yearlyGameNums.get(s.id);
           var gLabel = 'G' + s.gameNum + (yrGameNum ? ' (' + yrGameNum + ')' : '');
-          html += '<th colspan="4" class="px-2 py-2 border-r border-slate-800 text-center text-emerald-300 bg-felt-950/70 whitespace-nowrap">' + shortD + ' &bull; ' + gLabel + '</th>';
+          html += '<th colspan="4" data-action="sort-stats" data-sort-key="game" data-session-id="' + escapeHtml(s.id) + '" class="cursor-pointer select-none px-2 py-2 border-r border-slate-800 text-center text-emerald-300 bg-felt-950/70 whitespace-nowrap hover:text-emerald-200">' + shortD + ' &bull; ' + gLabel + '</th>';
         });
         html += '</tr>';
 
         html += '<tr class="border-b border-slate-800 bg-slate-900 text-[9px] font-bold uppercase tracking-wider text-slate-400">';
         html += '<th class="sticky left-0 z-20 bg-slate-900 px-2 py-1.5 border-r border-slate-800 sticky-shadow-right">Summary</th>';
         html += '<th colspan="6" class="px-1.5 py-1.5 border-r border-slate-800 text-center">Season / Period Totals</th>';
-        vm.sortedSessions.forEach(function () {
-          html += '<th class="px-1.5 py-1.5 text-center border-r border-slate-800/50 text-cyan-300">PL</th>';
+        vm.sortedSessions.forEach(function (s) {
+          html += '<th data-action="sort-stats" data-sort-key="game" data-session-id="' + escapeHtml(s.id) + '" class="cursor-pointer select-none px-1.5 py-1.5 text-center border-r border-slate-800/50 text-cyan-300 hover:text-cyan-200">PL</th>';
           html += '<th class="px-1.5 py-1.5 text-center border-r border-slate-800/50 text-amber-300">PTS</th>';
           html += '<th class="px-1.5 py-1.5 text-right border-r border-slate-800/50 text-slate-300">BI$</th>';
           html += '<th class="px-1.5 py-1.5 text-right border-r border-slate-800 text-emerald-300">WON</th>';
@@ -2903,6 +2959,12 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
               case 'select-game-slot': {
                 var slotNum = Number(actionBtn.getAttribute('data-slot'));
                 handleDateOrSlotChange(slotNum);
+                break;
+              }
+              case 'sort-stats': {
+                var sortKey = actionBtn.getAttribute('data-sort-key');
+                var sid = actionBtn.getAttribute('data-session-id') || '';
+                if (sortKey) toggleStatsSort(sortKey, sid);
                 break;
               }
               case 'toggle-corrections-picker': {
