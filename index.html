@@ -1,9 +1,20 @@
 <!--
 ===============================================================================
-VERSION: v1.04 | DATE: 2026-12-17
+VERSION: v1.05 | DATE: 2026-12-17
 ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
 ===============================================================================
-[v1.04] [2026-12-17] Current Update:
+[v1.05] [2026-12-17] Current Update:
+  1. 4-State Buy-In Spinner & Immediate Stats Sync: Seated players start at 0
+     buy-ins ($0), cycling 0 -> 1 ($10) -> 2 ($20) -> 3 ($35) -> 0. Clicking
+     "+ Seat" or a buy-in button immediately posts/persists to Stats history.
+  2. Descending Unassigned Place Options: Finishing place selector shows only
+     unassigned places in descending order (highest place first, e.g. 7 down to
+     1 for 7 players), while keeping a row's own current place selectable.
+  3. Game 2 Pre-Checked Game 1 Roster: Selecting Game 2 after Game 1 is
+     finalized sorts Game 1 players to the top of the player picker with
+     checkmarks pre-checked for quick adjustment before seating.
+
+[v1.04] [2026-12-17] Prior Update:
   1. Trophy vs. Non-Trophy Rank Calculation (Specific Years): For a selected
      year, players with >= 30 games played receive trophy ranks ("#1", etc.)
      and players with < 30 games receive their own "1", "2", ... rank without
@@ -68,7 +79,7 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#090d16" />
-  <title>Abington Poker Crew v1.04</title>
+  <title>Abington Poker Crew v1.05</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -242,7 +253,7 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
             </svg>
           </div>
           <h1 class="text-sm font-extrabold tracking-tight text-white sm:text-base truncate">
-            Abington Poker Crew <span class="text-[11px] font-medium text-white">v1.04</span>
+            Abington Poker Crew <span class="text-[11px] font-medium text-white">v1.05</span>
           </h1>
         </div>
       </div>
@@ -969,6 +980,7 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
       var currentGameSlot = 1;
       var draftEntries = [];
       var selectedSeatIds = new Set();
+      var game2SeededForDate = '';
       var seatPickerOpen = false;
       var sessionId = '';
       var isPasscodeUnlocked = false;
@@ -1746,7 +1758,7 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
         var isEditingExisting = sessions.some(function (s) { return s.id === sessionKey; });
         var evalRes = evaluateGame(draftEntries);
 
-        if (evalRes.rows.length > 0 && evalRes.totalBuyIn > 0) {
+        if (evalRes.rows.length > 0) {
           handleFinalizeGame();
         } else if (isEditingExisting && evalRes.rows.length === 0) {
           handleFinalizeGame();
@@ -1852,26 +1864,35 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
 
       /* =====================================================================
        * PAYOUT & POINTS ENGINE
+       * Buy-in levels: 0 ($0, 0 rebuys), 1 ($10, 0 rebuys), 2 ($20, 1 rebuy),
+       *                3 ($35, 2 rebuys)
        * - +1 point for playing
        * - Finish bonus: 1st (+3), 2nd (+2), 3rd (+1), 4th+ (0)
        * - +1 point for each other player beaten (playerCount - place)
        * - -1 point for each rebuy (buyInLevel - 1)
        * ===================================================================== */
       function getBuyInLevel(entry) {
-        if (entry.b3) return 3;
-        if (entry.b2) return 2;
-        if (entry.b1) return 1;
-        return 1;
+        if (entry && entry.buyInLevel !== undefined && entry.buyInLevel !== null) {
+          var lvlNum = Number(entry.buyInLevel);
+          if (!Number.isNaN(lvlNum) && lvlNum >= 0 && lvlNum <= 3) return lvlNum;
+        }
+        if (entry && entry.b3) return 3;
+        if (entry && entry.b2) return 2;
+        if (entry && entry.b1) return 1;
+        return 0;
       }
 
       function setBuyInLevel(entry, level) {
-        entry.b1 = level >= 1;
-        entry.b2 = level >= 2;
-        entry.b3 = level >= 3;
+        var lvl = Math.max(0, Math.min(3, Number(level) || 0));
+        entry.buyInLevel = lvl;
+        entry.b1 = lvl >= 1;
+        entry.b2 = lvl >= 2;
+        entry.b3 = lvl >= 3;
       }
 
       function calcEntryBuyIn(entry) {
         var lvl = getBuyInLevel(entry);
+        if (lvl <= 0) return 0;
         if (lvl === 1) return BUY_IN_VALUES.b1;
         if (lvl === 2) return BUY_IN_VALUES.b1 + BUY_IN_VALUES.b2;
         return BUY_IN_VALUES.b1 + BUY_IN_VALUES.b2 + BUY_IN_VALUES.b3;
@@ -1895,10 +1916,10 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
         var rows = (entries || []).map(function (e) {
           var lvl = getBuyInLevel(e);
           return Object.assign({}, e, {
+            buyInLevel: lvl,
             b1: lvl >= 1,
             b2: lvl >= 2,
             b3: lvl >= 3,
-            buyInLevel: lvl,
             rebuys: Math.max(0, lvl - 1),
             playerName: getPlayerName(e.playerId),
             buyIn: calcEntryBuyIn(e),
@@ -2066,6 +2087,31 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
         return sessions.some(function (s) { return s.id === dateStr + '_1'; });
       }
 
+      function getGame1PlayerIds(dateStr) {
+        if (!dateStr) return [];
+        var g1 = sessions.find(function (s) { return s.id === dateStr + '_1'; });
+        if (!g1 || !Array.isArray(g1.entries)) return [];
+        return g1.entries
+          .map(function (e) { return e.playerId; })
+          .filter(function (pid) {
+            var p = getPlayerById(pid);
+            return p && !p.hidden;
+          });
+      }
+
+      function prepareGame2SelectionIfNeeded(dateStr) {
+        if (currentGameSlot !== 2 || !dateStr) return;
+        var g2Exists = sessions.some(function (s) { return s.id === dateStr + '_2'; });
+        if (g2Exists) return;
+        if (game2SeededForDate === dateStr) return;
+
+        var g1Ids = getGame1PlayerIds(dateStr);
+        if (g1Ids.length > 0) {
+          selectedSeatIds = new Set(g1Ids);
+          game2SeededForDate = dateStr;
+        }
+      }
+
       function loadSessionIntoDraft(dateStr, slot) {
         var found = sessions.find(function (s) { return s.id === dateStr + '_' + slot; });
         if (!found) return false;
@@ -2073,6 +2119,7 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
           var lvl = getBuyInLevel(e);
           return {
             playerId: e.playerId,
+            buyInLevel: lvl,
             b1: lvl >= 1,
             b2: lvl >= 2,
             b3: lvl >= 3,
@@ -2103,22 +2150,46 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
           draftEntries = [];
         }
         selectedSeatIds.clear();
+        if (currentGameSlot === 2 && !loaded) {
+          prepareGame2SelectionIfNeeded(dateVal);
+        }
         seatPickerOpen = false;
         renderEntryView();
       }
 
-      function renderSeatPicker(available) {
+      function renderSeatPicker(available, dateVal) {
         var menuEl = document.getElementById('seat-picker-menu');
         var labelEl = document.getElementById('seat-picker-label');
         if (!menuEl || !labelEl) return;
+
+        if (currentGameSlot === 2) {
+          prepareGame2SelectionIfNeeded(dateVal);
+        }
 
         var availableIds = new Set(available.map(function (p) { return p.id; }));
         Array.from(selectedSeatIds).forEach(function (id) {
           if (!availableIds.has(id)) selectedSeatIds.delete(id);
         });
 
+        var g1OrderMap = new Map();
+        if (currentGameSlot === 2) {
+          getGame1PlayerIds(dateVal).forEach(function (pid, idx) {
+            if (!g1OrderMap.has(pid)) g1OrderMap.set(pid, idx);
+          });
+        }
+
+        var orderedAvailable = available.slice().sort(function (a, b) {
+          if (currentGameSlot === 2) {
+            var aInG1 = g1OrderMap.has(a.id);
+            var bInG1 = g1OrderMap.has(b.id);
+            if (aInG1 !== bInG1) return aInG1 ? -1 : 1;
+            if (aInG1 && bInG1) return g1OrderMap.get(a.id) - g1OrderMap.get(b.id);
+          }
+          return a.name.localeCompare(b.name);
+        });
+
         var selectedCount = selectedSeatIds.size;
-        if (available.length === 0) {
+        if (orderedAvailable.length === 0) {
           labelEl.textContent = 'No unseated players';
         } else if (selectedCount === 0) {
           labelEl.textContent = 'Select players...';
@@ -2126,10 +2197,10 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
           labelEl.textContent = selectedCount + ' selected';
         }
 
-        if (available.length === 0) {
+        if (orderedAvailable.length === 0) {
           menuEl.innerHTML = '<div class="px-2.5 py-2 text-xs text-slate-400">No unseated players</div>';
         } else {
-          menuEl.innerHTML = available
+          menuEl.innerHTML = orderedAvailable
             .map(function (p) {
               var checked = selectedSeatIds.has(p.id) ? 'checked' : '';
               var pName = escapeHtml(String(p.name || '').slice(0, 20));
@@ -2144,6 +2215,55 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
         }
 
         menuEl.classList.toggle('hidden', !seatPickerOpen || !hasControlNow());
+      }
+
+      function syncDraftToStatsImmediate(toastMsg, variant) {
+        var dateEl = document.getElementById('entry-date');
+        var dateVal = (dateEl && dateEl.value) || getDefaultDate();
+        var sessionKey = dateVal + '_' + currentGameSlot;
+        var idx = sessions.findIndex(function (s) { return s.id === sessionKey; });
+        var evalRes = evaluateGame(draftEntries);
+
+        if (evalRes.rows.length === 0) {
+          if (idx >= 0) {
+            sessions.splice(idx, 1);
+            persistSessions();
+          }
+        } else {
+          var editorLabel = getScorekeeperLabel();
+          var editorEmail = currentAuthUser && currentAuthUser.email ? normalizeEmail(currentAuthUser.email) : '';
+          var sessionObj = {
+            id: sessionKey,
+            date: dateVal,
+            gameNum: currentGameSlot,
+            updatedAt: Date.now(),
+            updatedBy: editorLabel,
+            updatedByEmail: editorEmail,
+            entries: evalRes.rows.map(function (r) {
+              return {
+                playerId: r.playerId,
+                buyInLevel: r.buyInLevel,
+                b1: r.buyInLevel >= 1,
+                b2: r.buyInLevel >= 2,
+                b3: r.buyInLevel >= 3,
+                place: r.place ? Number(r.place) : null,
+              };
+            }),
+          };
+          if (idx >= 0) {
+            sessions[idx] = sessionObj;
+          } else {
+            sessions.push(sessionObj);
+          }
+          persistSessions();
+        }
+
+        renderEntryView();
+        renderHistoryAndStandings();
+        renderRosterView();
+        if (toastMsg) {
+          showToast(toastMsg, variant || 'success');
+        }
       }
 
       function renderEntryView() {
@@ -2246,7 +2366,15 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
           .filter(function (p) { return !p.hidden && !seatedIds.has(p.id); })
           .sort(function (a, b) { return a.name.localeCompare(b.name); });
 
-        renderSeatPicker(available);
+        renderSeatPicker(available, dateVal);
+
+        var takenPlaces = new Set();
+        evalRes.rows.forEach(function (r) {
+          var pl = Number(r.place);
+          if (pl >= 1 && pl <= seatedCount) {
+            takenPlaces.add(pl);
+          }
+        });
 
         var container = document.getElementById('draft-players-container');
         if (evalRes.rows.length === 0) {
@@ -2258,26 +2386,24 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
         } else {
           container.innerHTML = evalRes.rows
             .map(function (row, idx) {
-              var placeOpts = [{ v: '', t: 'Place' }];
-              for (var pNum = 1; pNum <= seatedCount; pNum++) {
+              var currentPlace = row.place != null ? Number(row.place) : null;
+              var optsHtml = '<option value="" ' + (currentPlace === null ? 'selected' : '') + '>Place</option>';
+              for (var pNum = seatedCount; pNum >= 1; pNum--) {
+                if (takenPlaces.has(pNum) && pNum !== currentPlace) continue;
                 var basePts = calcBasePlacePoints(pNum, seatedCount);
                 var netPts = basePts - row.rebuys;
-                placeOpts.push({ v: pNum, t: '#' + pNum + ' (' + netPts + 'p)' });
+                var selAttr = currentPlace === pNum ? 'selected' : '';
+                optsHtml += '<option value="' + pNum + '" ' + selAttr + '>#' + pNum + ' (' + netPts + 'p)</option>';
               }
-
-              var optsHtml = placeOpts
-                .map(function (o) {
-                  var selAttr = String(row.place == null ? '' : row.place) === String(o.v) ? 'selected' : '';
-                  return '<option value="' + o.v + '" ' + selAttr + '>' + o.t + '</option>';
-                })
-                .join('');
 
               var biBadgeCls =
                 row.buyInLevel === 3
                   ? 'border-amber-400/60 bg-amber-500/20 text-amber-200'
                   : row.buyInLevel === 2
                   ? 'border-cyan-400/50 bg-cyan-500/15 text-cyan-200'
-                  : 'border-emerald-500/50 bg-emerald-500/15 text-emerald-200';
+                  : row.buyInLevel === 1
+                  ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-200'
+                  : 'border-slate-700 bg-slate-800/80 text-slate-300';
 
               var displayName = String(row.playerName || '').slice(0, 20);
 
@@ -2285,7 +2411,7 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
                 '<div class="w-full max-w-full rounded-xl border border-slate-800 bg-slate-900/95 px-1.5 py-1.5 shadow-sm overflow-hidden">' +
                 '<div class="flex w-full items-center gap-1">' +
                 '<span class="flex-1 w-0 truncate text-[11px] sm:text-xs font-bold text-white" title="' + escapeHtml(displayName) + '">' + escapeHtml(displayName) + '</span>' +
-                '<button type="button" data-action="cycle-buyin" data-index="' + idx + '" title="Cycle buy-in: 1 ($10) → 2 ($20, -1pt) → 3 ($35, -2pt)" class="shrink-0 rounded-lg border px-1.5 py-1 text-[10px] sm:text-[11px] font-extrabold transition active:scale-95 ' + biBadgeCls + '">' +
+                '<button type="button" data-action="cycle-buyin" data-index="' + idx + '" title="Cycle buy-in: BI0 ($0) -> BI1 ($10) -> BI2 ($20) -> BI3 ($35)" class="shrink-0 rounded-lg border px-1.5 py-1 text-[10px] sm:text-[11px] font-extrabold transition active:scale-95 ' + biBadgeCls + '">' +
                 'BI' + row.buyInLevel + ' ' + formatMoney(row.buyIn) +
                 '</button>' +
                 '<select data-action="change-place" data-index="' + idx + '" class="shrink-0 w-[68px] sm:w-[78px] rounded-lg border border-slate-700 bg-slate-950 px-1 py-1 text-[10px] sm:text-[11px] font-semibold text-white focus:border-emerald-500 focus:outline-none">' +
@@ -2304,10 +2430,10 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
           hintEl.textContent = 'Tap "Take Control" at the top to unlock editing and saving games.';
         } else if (sessionExists && evalRes.rows.length === 0) {
           hintEl.textContent = 'Table is empty. Tap "Post Updates" to remove ' + dateVal + ' Game ' + currentGameSlot + ' from Stats.';
-        } else if (evalRes.rows.length === 0 || evalRes.totalBuyIn <= 0) {
-          hintEl.textContent = 'Seat players and tap their buy-in button (1 / 2 / 3) before saving.';
+        } else if (evalRes.rows.length === 0) {
+          hintEl.textContent = 'Seat players and tap their buy-in button (0 / 1 / 2 / 3) to update Stats.';
         } else {
-          hintEl.textContent = 'Pot ' + formatMoney(evalRes.totalBuyIn) + ' • Payout ' + formatMoney(evalRes.totalPayout) + ' • Saving syncs to Firebase & releases control.';
+          hintEl.textContent = 'Pot ' + formatMoney(evalRes.totalBuyIn) + ' • Payout ' + formatMoney(evalRes.totalPayout) + ' • Live in Stats; Post/timer releases control.';
         }
 
         updateControlUI();
@@ -2340,8 +2466,8 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
           return;
         }
 
-        if (evalRes.rows.length === 0 || evalRes.totalBuyIn <= 0) {
-          showToast('Seat at least one player with a buy-in before saving.', 'error');
+        if (evalRes.rows.length === 0) {
+          showToast('Seat at least one player before saving.', 'error');
           return;
         }
 
@@ -2358,6 +2484,7 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
           entries: evalRes.rows.map(function (r) {
             return {
               playerId: r.playerId,
+              buyInLevel: r.buyInLevel,
               b1: r.buyInLevel >= 1,
               b2: r.buyInLevel >= 2,
               b3: r.buyInLevel >= 3,
@@ -2968,6 +3095,7 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
         confirmDeleteStatsId = null;
         confirmDeleteUserId = null;
         currentGameSlot = 1;
+        game2SeededForDate = '';
 
         var defDate = getDefaultDate();
         var dateEl = document.getElementById('entry-date');
@@ -3124,9 +3252,19 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
                   showToast('Tap "Take Control" at the top first.', 'warn');
                   return;
                 }
+                var dCur = (document.getElementById('entry-date') && document.getElementById('entry-date').value) || getDefaultDate();
+                if (currentGameSlot === 2) {
+                  prepareGame2SelectionIfNeeded(dCur);
+                }
                 seatPickerOpen = !seatPickerOpen;
                 var menu = document.getElementById('seat-picker-menu');
-                if (menu) menu.classList.toggle('hidden', !seatPickerOpen);
+                if (seatPickerOpen) {
+                  var seatedNowMenu = new Set(draftEntries.map(function (e) { return e.playerId; }));
+                  var availMenu = roster.filter(function (p) { return !p.hidden && !seatedNowMenu.has(p.id); });
+                  renderSeatPicker(availMenu, dCur);
+                } else if (menu) {
+                  menu.classList.add('hidden');
+                }
                 break;
               }
               case 'add-player-to-draft': {
@@ -3142,16 +3280,17 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
                 var addedCount = 0;
                 Array.from(selectedSeatIds).forEach(function (chosenId) {
                   if (!seatedNow.has(chosenId) && getPlayerById(chosenId)) {
-                    draftEntries.push({ playerId: chosenId, b1: true, b2: false, b3: false, place: null });
+                    draftEntries.push({ playerId: chosenId, buyInLevel: 0, b1: false, b2: false, b3: false, place: null });
                     seatedNow.add(chosenId);
                     addedCount += 1;
                   }
                 });
                 selectedSeatIds.clear();
                 seatPickerOpen = false;
-                renderEntryView();
                 if (addedCount > 0) {
-                  showToast('Seated ' + addedCount + ' player' + (addedCount > 1 ? 's' : '') + '.');
+                  syncDraftToStatsImmediate('Seated ' + addedCount + ' player' + (addedCount > 1 ? 's' : '') + ' — posted to Stats.');
+                } else {
+                  renderEntryView();
                 }
                 break;
               }
@@ -3171,7 +3310,7 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
                 var idx = Number(actionBtn.getAttribute('data-index'));
                 if (!Number.isNaN(idx) && draftEntries[idx]) {
                   draftEntries.splice(idx, 1);
-                  renderEntryView();
+                  syncDraftToStatsImmediate('Player removed — Stats updated.', 'warn');
                 }
                 break;
               }
@@ -3183,9 +3322,9 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
                 var idx2 = Number(actionBtn.getAttribute('data-index'));
                 if (!Number.isNaN(idx2) && draftEntries[idx2]) {
                   var curLvl = getBuyInLevel(draftEntries[idx2]);
-                  var nextLvl = curLvl >= 3 ? 1 : curLvl + 1;
+                  var nextLvl = curLvl >= 3 ? 0 : curLvl + 1;
                   setBuyInLevel(draftEntries[idx2], nextLvl);
-                  renderEntryView();
+                  syncDraftToStatsImmediate('Buy-in set to BI' + nextLvl + ' — posted to Stats.');
                 }
                 break;
               }
@@ -3195,8 +3334,7 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
                   return;
                 }
                 draftEntries = [];
-                renderEntryView();
-                showToast('Table cleared.', 'warn');
+                syncDraftToStatsImmediate('Table cleared — Stats updated.', 'warn');
                 break;
               case 'finalize-game':
                 handleFinalizeGame();
@@ -3436,7 +3574,7 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
                   });
                 }
                 draftEntries[idx].place = val;
-                renderEntryView();
+                syncDraftToStatsImmediate();
               }
             }
           } catch (err) {
