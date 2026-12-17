@@ -2,73 +2,32 @@
 ===============================================================================
 ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
 ===============================================================================
-[2026-12-15 23:59 EST] Current Update:
-  1. Removed Take Control Strip: Removed the separate box containing the
-     "Take Control" button, "Release" button, and lease help text from Data
-     Entry (preserving only the 6-minute conflict override prompt when needed).
-  2. Header Take Control Link Post & Release: Clicking the top header link
-     while unlocked (showing red countdown timer) now posts any pending game
-     updates and releases control.
-  3. Compact Navigation Tabs: Reduced button height/text size for Data Entry,
-     Stats, and Roster tabs so they fit comfortably within mobile display
-     width without horizontal scrolling.
-  4. Bottom Conditional Corrections Banner: Moved the "Corrections Mode:"
-     banner to the bottom of Data Entry and restricted visibility to only when
-     a prior game is loaded for update and places 1st-3rd (plus 4th when pot
-     >= $150) are selected.
-  5. Strict Mobile Width Fit on Data Entry: Constrained all static and dynamic
-     Data Entry elements so horizontal scrolling is never required.
-  6. Roster Control Enforcement: Clicking Add, Edit, or Hide/Unhide on the
-     Roster tab now triggers the Take Control lease flow when locked.
-  7. Compact Inline Stats Summary & Export Updates:
-     - Made Year Selector, Games Played, and Total Buy-Ins compact inline items.
-     - Removed standalone Export CSV and Export JSON buttons from Stats,
-       retaining only "Export / Data".
-     - Added PIN "0000" protection to "Reset Sample Data" inside Export / Data.
-     - Formatted "Download CSV" to match the Stats matrix (1 player per row,
-       rank/summary columns populated, plus per-game columns).
-  8. Stats Table Refinements:
-     - Defaulted Year Selector to the current year (when data exists).
-     - Shortened headers: Total Pts -> PTS, Buy-In ($) -> BI$, Won ($) -> WON,
-       Avg Pts -> AVG, and reduced column widths.
-     - Added chronological yearly game number "(N)" after G1/G2 (e.g. G2 (6)).
-  9. Empty Initial Table & Game Deletion in Corrections:
-     - App opens with an empty Seated Players list if today has no recorded
-       session in Stats.
-     - Removing all players from a loaded prior game and posting updates
-       deletes that date's Game 1 or Game 2 from Stats.
+[2026-12-16 23:20 EST] Current Update:
+  1. New Points Scoring System:
+     - +1 point for playing.
+     - Finish bonus: 1st (+3), 2nd (+2), 3rd (+1), 4th+ (0).
+     - +1 point for each player beaten (playerCount - place; 0 if unplaced).
+     - -1 point for each rebuy (BI level - 1).
+     - Example (7 players): 1st w/ 0 rebuys = 1+3+6-0 = 10; 7th w/ 2 rebuys = 1+0+0-2 = -1.
+  2. Ranking & APPG:
+     - Rank calculated by highest APPG (totalPoints / gamesPlayed in period),
+       tie-broken by lowest total buy-in dollars.
+  3. Data Entry Mobile Fit:
+     - Tightened widths, padding, and flex constraints on all Data Entry form
+       elements (Date, Game Selector, Seat Player, Seated Player rows, Finalize,
+       Corrections) to eliminate horizontal scrolling on narrow viewports.
+  4. Baked-In Test Data:
+     - 14 players across varied attendance tiers (>45, 25-45, and <25 GP/yr).
+     - 43 Friday nights in 2025 (86 games) and 40 Friday nights in 2026 (80 games),
+       2 games per night, 7-11 players per game (deterministic seeded RNG).
+     - Accessible via initial load when no cache/cloud data exists or via
+       Export / Data -> Reset Sample Data (PIN 0000).
 
-[2026-12-15 21:24 EST] Prior Update:
-  1. Header Account/Status Alignment: Moved connection status and Sign Out link
-     left to immediately follow "user <email address>".
-  2. Inline Take Control Link: Added "Take Control" link right after
-     "user <email address>" (yellow when locked; remaining lease countdown in
-     red when unlocked).
-  3. Seated Player Row Layout (20-Char Name): Updated Seated Players items to
-     support up to 20-character player names followed immediately by the
-     buy-in spinner, Place selector, and Remove control.
-  4. Roster Email Association & User Identification: Added one-to-one login
-     email mapping per player in Roster and matched signed-in email to identify
-     the active editor.
-  5. Narrowed Data Entry Form: Sized form controls and rows to eliminate
-     horizontal scrolling on mobile screens.
-  6. Updated Points Schedule: Changed points to 8 (1st), 5 (2nd), 3 (3rd), and
-     1 (4th), with 4th earning 0 points and $0 payout unless pot >= $150.
-
-[Prior Baseline — Pasted Previous index.html (2026-12-15 prior to 21:24 EST)]:
-  - Firebase Compat SDKs (10.14.1) with Email/Password auth gate, password
-    change/reset controls, and Realtime Database sync under "apc_club_v1".
-  - Viking helmet branding, custom SVG tile background pattern, and toast
-    notifications.
-  - Data Entry with Game 1 / Game 2 slot gating, cycling buy-ins ($10/$10/$15),
-    4-2-1 (<$150) and 8-4-2-1 (>= $150) ceiling-rounded payout math, and
-    Corrections mode selector.
-  - 5-minute control lease and 6-minute recent-takeover conflict check with
-    override/cancel and passcode modal.
-  - Stats matrix with year filter, GP/week > 0.67 row highlight, rank
-    tie-breaking by lower total buy-in $, and CSV/JSON export + sample reset.
-  - Roster management with add, inline rename, hide/unhide, and two-step stat
-    or user deletion.
+[2026-12-15 23:59 EST] Prior Update:
+  - Removed separate Take Control strip; header Take Control link posts & releases.
+  - Compact nav tabs, conditional bottom Corrections banner, Roster control gating.
+  - Compact inline Stats summary, PIN "0000" sample reset, matrix CSV export.
+  - Yearly chronological game numbering "(N)" after G1/G2; empty initial table.
 ===============================================================================
 -->
 <!DOCTYPE html>
@@ -79,7 +38,6 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
   <meta name="theme-color" content="#090d16" />
   <title>Abington Poker Crew</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Firebase Compat SDKs (work reliably on both GitHub Pages HTTPS and local file://) -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
@@ -145,6 +103,10 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360' viewBox='0 0 360 360'%3E%3Cg fill='none'%3E%3Cg transform='translate(46 48) rotate(-14)'%3E%3Ccircle r='24' fill='%23ef4444' stroke='%23fca5a5' stroke-width='3'/%3E%3Ccircle r='16' stroke='%23ffffff' stroke-width='2.5' stroke-dasharray='5 4'/%3E%3Ccircle r='8' fill='%23991b1b'/%3E%3C/g%3E%3Cg transform='translate(178 56) rotate(12)'%3E%3Crect x='-22' y='-28' width='34' height='48' rx='5' fill='%23f8fafc' stroke='%2394a3b8' stroke-width='2' transform='rotate(-14)'/%3E%3Ctext x='-15' y='-10' fill='%23dc2626' font-family='sans-serif' font-size='13' font-weight='bold' transform='rotate(-14)'%3EA%E2%99%A5%3C/text%3E%3Crect x='-6' y='-24' width='34' height='48' rx='5' fill='%23ffffff' stroke='%23cbd5e1' stroke-width='2' transform='rotate(10)'/%3E%3Ctext x='2' y='-6' fill='%230f172a' font-family='sans-serif' font-size='13' font-weight='bold' transform='rotate(10)'%3EK%E2%99%A0%3C/text%3E%3C/g%3E%3Cg transform='translate(306 60) rotate(-8)'%3E%3Cpath d='M-14 -4 C-30 -10 -34 -26 -24 -34 C-22 -22 -16 -14 -8 -11 Z' fill='%23fef3c7' stroke='%23f59e0b' stroke-width='1.5'/%3E%3Cpath d='M14 -4 C30 -10 34 -26 24 -34 C22 -22 16 -14 8 -11 Z' fill='%23fef3c7' stroke='%23f59e0b' stroke-width='1.5'/%3E%3Cpath d='M-16 4 C-16 -12 16 -12 16 4 Z' fill='%23f59e0b' stroke='%23fde68a' stroke-width='1.5'/%3E%3Crect x='-18' y='2' width='36' height='5' rx='2' fill='%23d97706'/%3E%3Crect x='-2.5' y='-9' width='5' height='16' rx='1' fill='%23fbbf24'/%3E%3Cpath d='M-7 8 L7 8 L5 18 L-5 18 Z' fill='%23b45309'/%3E%3Crect x='-12' y='18' width='24' height='6' rx='2' fill='%2378350f' stroke='%23fbbf24' stroke-width='1'/%3E%3C/g%3E%3Cg transform='translate(72 186) rotate(22)'%3E%3Ccircle r='22' fill='%2310b981' stroke='%236ee7b7' stroke-width='3'/%3E%3Ccircle r='14' stroke='%23ffffff' stroke-width='2.5' stroke-dasharray='4 4'/%3E%3Ccircle r='7' fill='%23065f46'/%3E%3C/g%3E%3Cg transform='translate(192 184) rotate(9)'%3E%3Cpath d='M-15 -4 C-32 -10 -36 -27 -25 -35 C-23 -23 -17 -15 -8 -11 Z' fill='%23fef3c7' stroke='%23f59e0b' stroke-width='1.5'/%3E%3Cpath d='M15 -4 C32 -10 36 -27 25 -35 C23 -23 17 -15 8 -11 Z' fill='%23fef3c7' stroke='%23f59e0b' stroke-width='1.5'/%3E%3Cpath d='M-17 4 C-17 -13 17 -13 17 4 Z' fill='%23fbbf24' stroke='%23fef08a' stroke-width='1.5'/%3E%3Crect x='-19' y='2' width='38' height='5' rx='2' fill='%23d97706'/%3E%3Crect x='-2.5' y='-9' width='5' height='16' rx='1' fill='%23fde047'/%3E%3Cpath d='M-7 8 L7 8 L5 18 L-5 18 Z' fill='%23b45309'/%3E%3Crect x='-13' y='18' width='26' height='6' rx='2' fill='%2378350f' stroke='%23fbbf24' stroke-width='1'/%3E%3C/g%3E%3Cg transform='translate(310 196) rotate(-18)'%3E%3Ccircle r='23' fill='%233b82f6' stroke='%2393c5fd' stroke-width='3'/%3E%3Ccircle r='15' stroke='%23ffffff' stroke-width='2.5' stroke-dasharray='5 4'/%3E%3Ccircle r='7' fill='%231e3a8a'/%3E%3C/g%3E%3Cg transform='translate(64 304) rotate(-11)'%3E%3Crect x='-20' y='-26' width='32' height='46' rx='5' fill='%23f8fafc' stroke='%2394a3b8' stroke-width='2' transform='rotate(-12)'/%3E%3Ctext x='-13' y='-8' fill='%230f172a' font-family='sans-serif' font-size='13' font-weight='bold' transform='rotate(-12)'%3EQ%E2%99%A3%3C/text%3E%3Crect x='-5' y='-22' width='32' height='46' rx='5' fill='%23ffffff' stroke='%23cbd5e1' stroke-width='2' transform='rotate(12)'/%3E%3Ctext x='2' y='-4' fill='%23dc2626' font-family='sans-serif' font-size='13' font-weight='bold' transform='rotate(12)'%3EJ%E2%99%A6%3C/text%3E%3C/g%3E%3Cg transform='translate(184 312) rotate(15)'%3E%3Ccircle r='22' fill='%238b5cf6' stroke='%23c4b5fd' stroke-width='3'/%3E%3Ccircle r='14' stroke='%23fde047' stroke-width='2.5' stroke-dasharray='4 4'/%3E%3Ccircle r='7' fill='%234c1d95'/%3E%3C/g%3E%3Cg transform='translate(302 308) rotate(14)'%3E%3Cpath d='M-14 -4 C-30 -10 -34 -26 -24 -34 C-22 -22 -16 -14 -8 -11 Z' fill='%23fef3c7' stroke='%23f59e0b' stroke-width='1.5'/%3E%3Cpath d='M14 -4 C30 -10 34 -26 24 -34 C22 -22 16 -14 8 -11 Z' fill='%23fef3c7' stroke='%23f59e0b' stroke-width='1.5'/%3E%3Cpath d='M-16 4 C-16 -12 16 -12 16 4 Z' fill='%23f59e0b' stroke='%23fde68a' stroke-width='1.5'/%3E%3Crect x='-18' y='2' width='36' height='5' rx='2' fill='%23d97706'/%3E%3Crect x='-2.5' y='-9' width='5' height='16' rx='1' fill='%23fbbf24'/%3E%3Cpath d='M-7 8 L7 8 L5 18 L-5 18 Z' fill='%23b45309'/%3E%3Crect x='-12' y='18' width='24' height='6' rx='2' fill='%2378350f' stroke='%23fbbf24' stroke-width='1'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
       background-repeat: repeat;
       background-size: 340px 340px;
+    }
+    /* Strict mobile containment for Data Entry form controls */
+    #view-entry, #view-entry * {
+      min-width: 0;
     }
   </style>
 </head>
@@ -234,7 +196,6 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
   <div id="authenticated-app" class="hidden w-full max-w-full overflow-x-hidden">
     <!-- Top Header -->
     <header class="sticky top-0 z-30 border-b border-slate-800/90 bg-slate-950/85 backdrop-blur-md">
-      <!-- Line 1: Viking helmet icon + "Abington Poker Crew" title -->
       <div class="mx-auto flex max-w-4xl items-center justify-center px-2.5 pt-2 pb-1 sm:px-5">
         <div class="flex items-center gap-2 min-w-0">
           <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-amber-500 via-emerald-600 to-teal-800 text-white shadow-lg shadow-emerald-950/60">
@@ -252,7 +213,6 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
         </div>
       </div>
 
-      <!-- Account & Connection Line: "user <email>" + Take Control link + status + "Sign Out" left-aligned -->
       <div class="mx-auto max-w-4xl px-2.5 pb-1.5 sm:px-5">
         <div class="flex flex-wrap items-center justify-start gap-x-2 gap-y-1 text-[11px] font-medium min-w-0">
           <button
@@ -335,7 +295,6 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
         </div>
       </div>
 
-      <!-- Compact Navigation Tabs sized to fit available display without horizontal scroll -->
       <div class="mx-auto w-full max-w-4xl px-2.5 pb-2 sm:px-5">
         <div class="grid w-full grid-cols-3 gap-1 rounded-xl bg-slate-900 p-1 border border-slate-800" role="tablist">
           <button
@@ -373,10 +332,10 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
     </header>
 
     <!-- Main Content Area -->
-    <main class="relative z-10 mx-auto w-full max-w-4xl px-2.5 pt-3 sm:px-5 sm:pt-4 overflow-x-hidden">
+    <main class="relative z-10 mx-auto w-full max-w-4xl px-2 pt-2.5 sm:px-5 sm:pt-4 overflow-x-hidden">
       <!-- ==================== TAB 1: DATA ENTRY ==================== -->
       <section id="view-entry" class="w-full max-w-full space-y-2.5 overflow-x-hidden">
-        <!-- Conflict Override Banner (shown only if another user took control in the last 6 min) -->
+        <!-- Conflict Override Banner -->
         <div id="control-conflict-banner" class="hidden w-full rounded-xl border border-rose-500/40 bg-rose-950/90 p-2.5 text-xs text-rose-100">
           <div id="control-conflict-text" class="font-semibold break-words"></div>
           <div class="mt-2 flex flex-wrap items-center gap-2">
@@ -397,22 +356,22 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
           </div>
         </div>
 
-        <div class="w-full max-w-full rounded-2xl border border-slate-800 bg-slate-900/95 p-2.5 sm:p-3 shadow-xl space-y-2.5 overflow-hidden">
+        <div class="w-full max-w-full rounded-2xl border border-slate-800 bg-slate-900/95 p-2 sm:p-3 shadow-xl space-y-2 overflow-hidden">
           <!-- Game Night Date line -->
-          <div class="flex items-center justify-between gap-2 min-w-0">
-            <label for="entry-date" class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 shrink-0">
+          <div class="flex w-full items-center justify-between gap-2">
+            <label for="entry-date" class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 shrink-0 truncate">
               Game Night Date
             </label>
             <input
               id="entry-date"
               type="date"
-              class="w-[136px] sm:w-auto shrink-0 rounded-lg border border-slate-700/80 bg-slate-950/80 px-2 py-1 text-xs font-semibold text-white focus:border-emerald-500 focus:outline-none disabled:opacity-60"
+              class="w-[132px] max-w-[52%] sm:w-auto shrink-0 rounded-lg border border-slate-700/80 bg-slate-950/80 px-2 py-1 text-xs font-semibold text-white focus:border-emerald-500 focus:outline-none disabled:opacity-60"
             />
           </div>
 
-          <!-- Game Selector and Seat Player (narrowed to fit display without horizontal scroll) -->
-          <div class="grid w-full grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3 min-w-0">
-            <div class="min-w-0">
+          <!-- Game Selector and Seat Player -->
+          <div class="grid w-full grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3">
+            <div class="w-full">
               <label class="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-400">
                 Game Selector
               </label>
@@ -422,7 +381,7 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
                   type="button"
                   data-action="select-game-slot"
                   data-slot="1"
-                  class="min-w-0 rounded-lg py-1.5 text-xs font-bold transition bg-emerald-600 text-white shadow truncate"
+                  class="w-full rounded-lg py-1.5 text-xs font-bold transition bg-emerald-600 text-white shadow truncate"
                 >
                   Game 1
                 </button>
@@ -431,7 +390,7 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
                   type="button"
                   data-action="select-game-slot"
                   data-slot="2"
-                  class="min-w-0 rounded-lg py-1.5 text-xs font-bold transition text-slate-400 hover:text-white flex items-center justify-center gap-1 truncate"
+                  class="w-full rounded-lg py-1.5 text-xs font-bold transition text-slate-400 hover:text-white flex items-center justify-center gap-1 truncate"
                 >
                   <span id="game-slot-2-label" class="truncate">Game 2</span>
                 </button>
@@ -441,14 +400,14 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
               </p>
             </div>
 
-            <div class="min-w-0">
+            <div class="w-full">
               <label for="add-player-select" class="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-400">
                 Seat Player
               </label>
-              <div class="flex w-full gap-1.5 min-w-0">
+              <div class="flex w-full gap-1.5">
                 <select
                   id="add-player-select"
-                  class="min-w-0 flex-1 rounded-xl border border-slate-700 bg-slate-950 px-2 py-1.5 text-xs font-medium text-white focus:border-emerald-500 focus:outline-none disabled:opacity-60"
+                  class="flex-1 w-0 rounded-xl border border-slate-700 bg-slate-950 px-2 py-1.5 text-xs font-medium text-white focus:border-emerald-500 focus:outline-none disabled:opacity-60"
                 >
                   <option value="">Select player...</option>
                 </select>
@@ -466,9 +425,9 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
         </div>
 
         <!-- Pot & Place Payouts Card -->
-        <div class="w-full max-w-full rounded-2xl border border-slate-800 bg-slate-900/95 p-2.5 sm:p-3 shadow-xl overflow-hidden">
-          <div class="flex flex-wrap items-center justify-between gap-1.5 min-w-0">
-            <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+        <div class="w-full max-w-full rounded-2xl border border-slate-800 bg-slate-900/95 p-2 sm:p-3 shadow-xl overflow-hidden">
+          <div class="flex flex-wrap items-center justify-between gap-1.5">
+            <div class="flex flex-wrap items-center gap-1.5">
               <span id="pot-amount-heading" class="text-sm font-extrabold text-emerald-400">Pot $0</span>
               <span id="summary-player-count" class="text-xs text-slate-400">(0 seated)</span>
               <span id="summary-payout-tier" class="text-[11px] font-semibold text-amber-300">4-2-1 (&lt;$150)</span>
@@ -480,9 +439,9 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
           <div id="payout-schedule-pills" class="mt-2 grid w-full grid-cols-4 gap-1 text-center"></div>
         </div>
 
-        <!-- Compact Seated Players Section (20-char name + Buy-ins + Place + Remove) -->
+        <!-- Compact Seated Players Section -->
         <div class="w-full max-w-full space-y-1.5 overflow-hidden">
-          <div class="flex items-center justify-between px-1 min-w-0">
+          <div class="flex items-center justify-between px-1">
             <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300 truncate">Seated Players</h2>
             <button
               id="clear-draft-btn"
@@ -497,9 +456,9 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
         </div>
 
         <!-- Finalize Box -->
-        <div class="w-full max-w-full rounded-2xl border border-emerald-500/35 bg-gradient-to-r from-felt-900 via-slate-900 to-slate-900 p-3 shadow-2xl overflow-hidden">
-          <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between min-w-0">
-            <div class="min-w-0">
+        <div class="w-full max-w-full rounded-2xl border border-emerald-500/35 bg-gradient-to-r from-felt-900 via-slate-900 to-slate-900 p-2.5 sm:p-3 shadow-2xl overflow-hidden">
+          <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <div>
               <div id="finalize-box-title" class="text-sm font-bold text-white truncate">Finalize Game Results</div>
               <p id="save-validation-hint" class="text-xs text-slate-400 break-words">
                 Tap "Take Control" at the top to unlock editing and saving games.
@@ -517,9 +476,9 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
         </div>
 
         <!-- Corrections Selector Bar -->
-        <div class="w-full max-w-full rounded-2xl border border-slate-800 bg-slate-900/95 p-2.5 sm:p-3 shadow-xl overflow-hidden">
-          <div class="flex flex-col gap-2 rounded-xl border border-cyan-500/25 bg-slate-950/85 p-2 sm:flex-row sm:items-center sm:justify-between min-w-0">
-            <div class="flex items-center gap-1.5 min-w-0">
+        <div class="w-full max-w-full rounded-2xl border border-slate-800 bg-slate-900/95 p-2 sm:p-3 shadow-xl overflow-hidden">
+          <div class="flex flex-col gap-2 rounded-xl border border-cyan-500/25 bg-slate-950/85 p-2 sm:flex-row sm:items-center sm:justify-between">
+            <div class="flex items-center gap-1.5">
               <button
                 id="toggle-corrections-btn"
                 type="button"
@@ -531,10 +490,10 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
               <span class="text-xs text-slate-400 truncate">Load a posted game to edit.</span>
             </div>
 
-            <div id="corrections-picker-row" class="flex w-full items-center gap-1.5 min-w-0 sm:max-w-xs">
+            <div id="corrections-picker-row" class="flex w-full items-center gap-1.5 sm:max-w-xs">
               <select
                 id="corrections-session-select"
-                class="min-w-0 flex-1 rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-xs font-semibold text-white focus:border-cyan-500 focus:outline-none"
+                class="flex-1 w-0 rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-xs font-semibold text-white focus:border-cyan-500 focus:outline-none"
               >
                 <option value="">Select posted game...</option>
               </select>
@@ -549,9 +508,9 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
           </div>
         </div>
 
-        <!-- Bottom Corrections Mode Help Box (shown ONLY when a prior game is loaded AND 1st-3rd [and 4th if pot >= $150] places are set) -->
-        <div id="existing-session-banner" class="hidden w-full max-w-full rounded-xl border border-amber-500/35 bg-amber-500/15 px-3 py-2 text-xs text-amber-200 flex items-center justify-between gap-2 min-w-0">
-          <span class="min-w-0 break-words">
+        <!-- Bottom Corrections Mode Help Box -->
+        <div id="existing-session-banner" class="hidden w-full max-w-full rounded-xl border border-amber-500/35 bg-amber-500/15 px-3 py-2 text-xs text-amber-200 flex items-center justify-between gap-2">
+          <span class="break-words">
             <strong class="text-amber-300">Corrections Mode:</strong> Editing posted game. Adjust entries and tap <strong>Post Updates</strong> (or tap the timer at the top) to save and release control.
           </span>
           <button type="button" data-action="load-saved-session" class="font-bold underline text-amber-300 shrink-0">
@@ -562,7 +521,6 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
 
       <!-- ==================== TAB 2: STATS ==================== -->
       <section id="view-history" class="hidden w-full max-w-full space-y-3 overflow-x-hidden">
-        <!-- Compact Inline Stats Header Bar -->
         <div class="w-full rounded-2xl border border-slate-800 bg-slate-900/95 px-3 py-2.5 shadow-xl">
           <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 text-xs">
             <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5">
@@ -599,7 +557,7 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
 
         <div class="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/95 shadow-xl">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-slate-900 px-3 py-2 text-[11px] text-slate-400">
-            <span>Sorted by <strong class="text-emerald-400">Rank (Avg Pts, Low BI$)</strong> then <strong class="text-slate-200">BI$</strong></span>
+            <span>Sorted by <strong class="text-emerald-400">Rank (APPG, Low BI$)</strong> then <strong class="text-slate-200">BI$</strong></span>
             <span id="attendance-qualifier-badge" class="hidden inline-flex items-center gap-1.5 rounded-full border border-indigo-400/40 bg-indigo-500/20 px-2 py-0.5 text-[10px] font-semibold text-indigo-200">
               <span class="h-1.5 w-1.5 rounded-full bg-indigo-400"></span>
               <span id="attendance-qualifier-text">Row Highlight: GP / Week &gt; 0.67</span>
@@ -757,7 +715,7 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
       <div class="rounded-xl border border-amber-500/30 bg-amber-950/30 p-3.5 space-y-2.5">
         <div class="text-xs font-bold text-amber-200">Reset Sample / Cloud Data (PIN Protected)</div>
         <p class="text-[11px] text-amber-200/80">
-          Restores the initial sample players and 2025–2026 games in Firebase and clears active control leases. Enter PIN to confirm:
+          Restores the baked-in test data (43 Friday nights in 2025, 40 Friday nights in 2026, 2 games/night, 7–11 players/night) in Firebase and clears active control leases. Enter PIN to confirm:
         </p>
         <div class="flex gap-2">
           <input
@@ -848,72 +806,124 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
         } catch (err) {}
       }
 
+      /* =====================================================================
+       * BAKED-IN TEST DATA:
+       * 14 players, 43 Friday nights in 2025, 40 Friday nights in 2026,
+       * 2 games per Friday night, 7 to 11 players per night.
+       * Attendance weights yield:
+       *   - High-tier (>45 games/yr): ~4 players
+       *   - Mid-tier (25-45 games/yr): ~7 players
+       *   - Low-tier (<25 games/yr): ~3 players
+       * ===================================================================== */
       var INITIAL_ROSTER = [
-        { id: 'plr_1', name: 'Alex Rivera', email: '', hidden: false },
-        { id: 'plr_2', name: 'Ben Carter', email: '', hidden: false },
-        { id: 'plr_3', name: 'Chris Patel', email: '', hidden: false },
-        { id: 'plr_4', name: 'Dana Morales', email: '', hidden: false },
-        { id: 'plr_5', name: 'Elena Vance', email: '', hidden: false },
-        { id: 'plr_6', name: 'Frank Miller', email: '', hidden: false },
-        { id: 'plr_7', name: 'Grace Kim', email: '', hidden: false },
-        { id: 'plr_8', name: 'Hannah Brooks', email: '', hidden: false },
+        { id: 'plr_1',  name: 'Alex Rivera',   email: '', hidden: false },
+        { id: 'plr_2',  name: 'Ben Carter',    email: '', hidden: false },
+        { id: 'plr_3',  name: 'Chris Patel',   email: '', hidden: false },
+        { id: 'plr_4',  name: 'Dana Morales',  email: '', hidden: false },
+        { id: 'plr_5',  name: 'Elena Vance',   email: '', hidden: false },
+        { id: 'plr_6',  name: 'Frank Miller',  email: '', hidden: false },
+        { id: 'plr_7',  name: 'Grace Kim',     email: '', hidden: false },
+        { id: 'plr_8',  name: 'Hannah Brooks', email: '', hidden: false },
+        { id: 'plr_9',  name: 'Ian Gallagher', email: '', hidden: false },
+        { id: 'plr_10', name: 'Julia Chen',    email: '', hidden: false },
+        { id: 'plr_11', name: 'Kyle Dawson',   email: '', hidden: false },
+        { id: 'plr_12', name: 'Laura Novak',   email: '', hidden: false },
+        { id: 'plr_13', name: 'Mark Stevens',  email: '', hidden: false },
+        { id: 'plr_14', name: 'Nina Ortiz',    email: '', hidden: false },
       ];
 
+      function buildSeededRng(seed) {
+        var s = seed >>> 0;
+        return function () {
+          s = (s * 1664525 + 1013904223) >>> 0;
+          return s / 4294967296;
+        };
+      }
+
+      function getFridaysInYear(year, count) {
+        var fridays = [];
+        var d = new Date(Date.UTC(year, 0, 1));
+        while (d.getUTCDay() !== 5) {
+          d.setUTCDate(d.getUTCDate() + 1);
+        }
+        while (d.getUTCFullYear() === year) {
+          var y = d.getUTCFullYear();
+          var m = String(d.getUTCMonth() + 1).padStart(2, '0');
+          var day = String(d.getUTCDate()).padStart(2, '0');
+          fridays.push(y + '-' + m + '-' + day);
+          d.setUTCDate(d.getUTCDate() + 7);
+        }
+        if (fridays.length <= count) return fridays;
+        var selected = [];
+        var step = fridays.length / count;
+        for (var i = 0; i < count; i++) {
+          var idx = Math.min(fridays.length - 1, Math.floor(i * step));
+          selected.push(fridays[idx]);
+        }
+        return selected;
+      }
+
       function buildInitialSessions() {
-        return [
-          {
-            id: '2026-12-11_1',
-            date: '2026-12-11',
-            gameNum: 1,
-            entries: [
-              { playerId: 'plr_1', b1: true, b2: true, b3: true, place: 1 },
-              { playerId: 'plr_2', b1: true, b2: true, b3: false, place: 2 },
-              { playerId: 'plr_3', b1: true, b2: true, b3: true, place: 3 },
-              { playerId: 'plr_4', b1: true, b2: true, b3: false, place: 4 },
-              { playerId: 'plr_5', b1: true, b2: false, b3: false, place: null },
-              { playerId: 'plr_6', b1: true, b2: true, b3: false, place: null },
-              { playerId: 'plr_7', b1: true, b2: false, b3: false, place: null },
-              { playerId: 'plr_8', b1: true, b2: false, b3: false, place: null },
-            ],
-          },
-          {
-            id: '2026-12-11_2',
-            date: '2026-12-11',
-            gameNum: 2,
-            entries: [
-              { playerId: 'plr_3', b1: true, b2: true, b3: false, place: 1 },
-              { playerId: 'plr_5', b1: true, b2: false, b3: false, place: 2 },
-              { playerId: 'plr_1', b1: true, b2: true, b3: false, place: 3 },
-              { playerId: 'plr_2', b1: true, b2: false, b3: false, place: 4 },
-              { playerId: 'plr_7', b1: true, b2: false, b3: false, place: null },
-              { playerId: 'plr_8', b1: true, b2: false, b3: false, place: null },
-            ],
-          },
-          {
-            id: '2026-11-20_1',
-            date: '2026-11-20',
-            gameNum: 1,
-            entries: [
-              { playerId: 'plr_4', b1: true, b2: true, b3: true, place: 1 },
-              { playerId: 'plr_1', b1: true, b2: true, b3: false, place: 2 },
-              { playerId: 'plr_6', b1: true, b2: true, b3: true, place: 3 },
-              { playerId: 'plr_8', b1: true, b2: true, b3: false, place: 4 },
-              { playerId: 'plr_2', b1: true, b2: false, b3: false, place: null },
-              { playerId: 'plr_3', b1: true, b2: true, b3: false, place: null },
-            ],
-          },
-          {
-            id: '2025-12-18_1',
-            date: '2025-12-18',
-            gameNum: 1,
-            entries: [
-              { playerId: 'plr_5', b1: true, b2: true, b3: false, place: 1 },
-              { playerId: 'plr_1', b1: true, b2: false, b3: false, place: 2 },
-              { playerId: 'plr_2', b1: true, b2: true, b3: false, place: 3 },
-              { playerId: 'plr_3', b1: true, b2: false, b3: false, place: null },
-            ],
-          },
+        var rng = buildSeededRng(20261216);
+        var weights = {
+          plr_1: 100, plr_2: 96, plr_3: 92, plr_4: 88,   // >45 GP/yr
+          plr_5: 76,  plr_6: 72, plr_7: 68, plr_8: 64,   // 25-45 GP/yr
+          plr_9: 60,  plr_10: 56, plr_11: 52,            // 25-45 GP/yr
+          plr_12: 28, plr_13: 22, plr_14: 16,            // <25 GP/yr
+        };
+        var ids = INITIAL_ROSTER.map(function (p) { return p.id; });
+        var result = [];
+
+        var yearConfigs = [
+          { year: 2025, nights: 43 },
+          { year: 2026, nights: 40 },
         ];
+
+        yearConfigs.forEach(function (cfg) {
+          var fridays = getFridaysInYear(cfg.year, cfg.nights);
+          fridays.forEach(function (dateStr) {
+            var nightCount = 7 + Math.floor(rng() * 5); // 7 to 11 players each night
+            // Weighted shuffle without replacement
+            var scored = ids.map(function (id) {
+              var w = weights[id] || 40;
+              return { id: id, score: -Math.log(Math.max(1e-6, rng())) / w };
+            });
+            scored.sort(function (a, b) { return a.score - b.score; });
+            var nightPlayers = scored.slice(0, nightCount).map(function (x) { return x.id; });
+
+            for (var gameNum = 1; gameNum <= 2; gameNum++) {
+              // Shuffle finishing order for this game
+              var order = nightPlayers.slice();
+              for (var i = order.length - 1; i > 0; i--) {
+                var j = Math.floor(rng() * (i + 1));
+                var tmp = order[i];
+                order[i] = order[j];
+                order[j] = tmp;
+              }
+
+              var entries = order.map(function (pid, placeIdx) {
+                var r = rng();
+                var lvl = r < 0.48 ? 1 : r < 0.82 ? 2 : 3;
+                return {
+                  playerId: pid,
+                  b1: true,
+                  b2: lvl >= 2,
+                  b3: lvl >= 3,
+                  place: placeIdx + 1,
+                };
+              });
+
+              result.push({
+                id: dateStr + '_' + gameNum,
+                date: dateStr,
+                gameNum: gameNum,
+                entries: entries,
+              });
+            }
+          });
+        });
+
+        return result;
       }
 
       var fbAuth = null;
@@ -1136,7 +1146,7 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
           if (!Array.isArray(roster) || roster.length === 0) {
             roster = INITIAL_ROSTER.map(function (p) { return Object.assign({}, p); });
           }
-          if (!Array.isArray(sessions)) {
+          if (!Array.isArray(sessions) || sessions.length === 0) {
             sessions = buildInitialSessions();
           }
         } catch (err) {
@@ -1690,9 +1700,6 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
         }
       }
 
-      // Clicking the header Take Control link:
-      // - When locked: activates Take Control
-      // - When unlocked (showing time remaining): posts updates (if valid/applicable) and releases control
       function handleHeaderControlToggle() {
         if (!hasControlNow()) {
           initiateTakeControl(false);
@@ -1805,7 +1812,11 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
       }
 
       /* =====================================================================
-       * PAYOUT & POINTS ENGINE (8 / 5 / 3 / 1; 4th requires pot >= $150)
+       * PAYOUT & POINTS ENGINE
+       * - +1 point for playing
+       * - Finish bonus: 1st (+3), 2nd (+2), 3rd (+1), 4th+ (0)
+       * - +1 point for each other player beaten (playerCount - place)
+       * - -1 point for each rebuy (buyInLevel - 1)
        * ===================================================================== */
       function getBuyInLevel(entry) {
         if (entry.b3) return 3;
@@ -1827,6 +1838,20 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
         return BUY_IN_VALUES.b1 + BUY_IN_VALUES.b2 + BUY_IN_VALUES.b3;
       }
 
+      function getPlaceBonus(place) {
+        if (place === 1) return 3;
+        if (place === 2) return 2;
+        if (place === 3) return 1;
+        return 0;
+      }
+
+      function calcBasePlacePoints(place, playerCount) {
+        var pl = Number(place);
+        if (!pl || pl < 1 || pl > playerCount) return 1; // participation only
+        var beaten = Math.max(0, playerCount - pl);
+        return 1 + getPlaceBonus(pl) + beaten;
+      }
+
       function evaluateGame(entries) {
         var rows = (entries || []).map(function (e) {
           var lvl = getBuyInLevel(e);
@@ -1835,6 +1860,7 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
             b2: lvl >= 2,
             b3: lvl >= 3,
             buyInLevel: lvl,
+            rebuys: Math.max(0, lvl - 1),
             playerName: getPlayerName(e.playerId),
             buyIn: calcEntryBuyIn(e),
             won: 0,
@@ -1842,13 +1868,14 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
           });
         });
 
+        var playerCount = rows.length;
         var totalBuyIn = rows.reduce(function (sum, r) { return sum + r.buyIn; }, 0);
         var fourthUnlocked = totalBuyIn >= 150;
         var pointsMap = {
-          1: 8,
-          2: 5,
-          3: 3,
-          4: fourthUnlocked ? 1 : 0,
+          1: playerCount >= 1 ? calcBasePlacePoints(1, playerCount) : 0,
+          2: playerCount >= 2 ? calcBasePlacePoints(2, playerCount) : 0,
+          3: playerCount >= 3 ? calcBasePlacePoints(3, playerCount) : 0,
+          4: playerCount >= 4 ? calcBasePlacePoints(4, playerCount) : 0,
         };
         var payoutsMap = { 1: 0, 2: 0, 3: 0, 4: 0 };
 
@@ -1879,8 +1906,9 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
         for (var j = 0; j < rows.length; j++) {
           var r = rows[j];
           var pl = Number(r.place);
+          var basePts = calcBasePlacePoints(pl, playerCount);
+          r.points = basePts - r.rebuys;
           if (pl >= 1 && pl <= 4) {
-            r.points = pointsMap[pl] || 0;
             r.won = payoutsMap[pl] || 0;
           }
         }
@@ -2055,14 +2083,14 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
         if (g1Btn) {
           g1Btn.className =
             currentGameSlot === 1
-              ? 'min-w-0 rounded-lg py-1.5 text-xs font-bold transition bg-emerald-600 text-white shadow truncate'
-              : 'min-w-0 rounded-lg py-1.5 text-xs font-bold transition text-slate-300 hover:bg-slate-800 hover:text-white truncate';
+              ? 'w-full rounded-lg py-1.5 text-xs font-bold transition bg-emerald-600 text-white shadow truncate'
+              : 'w-full rounded-lg py-1.5 text-xs font-bold transition text-slate-300 hover:bg-slate-800 hover:text-white truncate';
         }
 
         if (g2Btn && g2Label && lockHint) {
           if (!g1Done) {
             g2Btn.disabled = true;
-            g2Btn.className = 'min-w-0 rounded-lg py-1.5 text-xs font-bold transition bg-slate-900/60 text-slate-600 cursor-not-allowed flex items-center justify-center gap-1 truncate';
+            g2Btn.className = 'w-full rounded-lg py-1.5 text-xs font-bold transition bg-slate-900/60 text-slate-600 cursor-not-allowed flex items-center justify-center gap-1 truncate';
             g2Label.textContent = 'Locked: G2';
             lockHint.classList.remove('hidden');
           } else {
@@ -2070,8 +2098,8 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
             lockHint.classList.add('hidden');
             g2Btn.className =
               currentGameSlot === 2
-                ? 'min-w-0 rounded-lg py-1.5 text-xs font-bold transition bg-emerald-600 text-white shadow flex items-center justify-center gap-1 truncate'
-                : 'min-w-0 rounded-lg py-1.5 text-xs font-bold transition text-emerald-300 hover:bg-slate-800 hover:text-white flex items-center justify-center gap-1 truncate';
+                ? 'w-full rounded-lg py-1.5 text-xs font-bold transition bg-emerald-600 text-white shadow flex items-center justify-center gap-1 truncate'
+                : 'w-full rounded-lg py-1.5 text-xs font-bold transition text-emerald-300 hover:bg-slate-800 hover:text-white flex items-center justify-center gap-1 truncate';
             g2Label.textContent = 'Game 2';
           }
         }
@@ -2124,8 +2152,8 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
             return (
               '<div class="rounded-xl border ' +
               (active ? 'border-slate-700 bg-slate-950/90' : 'border-slate-800/50 bg-slate-950/30 opacity-45') +
-              ' px-1 py-1 min-w-0">' +
-              '<div class="text-[10px] font-bold text-slate-400 truncate">' + placeNames[pl] + ' (' + pts + 'pt)</div>' +
+              ' px-1 py-1">' +
+              '<div class="text-[9px] sm:text-[10px] font-bold text-slate-400 truncate">' + placeNames[pl] + ' (' + pts + 'pt)</div>' +
               '<div class="text-xs font-extrabold ' + (amt > 0 ? 'text-emerald-400' : 'text-slate-500') + ' truncate">' + formatMoney(amt) + '</div>' +
               '</div>'
             );
@@ -2158,8 +2186,9 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
             .map(function (row, idx) {
               var placeOpts = [{ v: '', t: 'Place' }];
               for (var pNum = 1; pNum <= seatedCount; pNum++) {
-                var ptsLabel = pNum === 1 ? '8p' : pNum === 2 ? '5p' : pNum === 3 ? '3p' : pNum === 4 && evalRes.fourthUnlocked ? '1p' : '0p';
-                placeOpts.push({ v: pNum, t: '#' + pNum + ' (' + ptsLabel + ')' });
+                var basePts = calcBasePlacePoints(pNum, seatedCount);
+                var netPts = basePts - row.rebuys;
+                placeOpts.push({ v: pNum, t: '#' + pNum + ' (' + netPts + 'p)' });
               }
 
               var optsHtml = placeOpts
@@ -2179,16 +2208,16 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
               var displayName = String(row.playerName || '').slice(0, 20);
 
               return (
-                '<div class="w-full max-w-full rounded-xl border border-slate-800 bg-slate-900/95 px-2 py-1.5 shadow-sm overflow-hidden">' +
-                '<div class="flex w-full items-center gap-1 min-w-0">' +
-                '<span class="min-w-0 flex-1 max-w-[144px] sm:max-w-[175px] truncate text-xs font-bold text-white" title="' + escapeHtml(displayName) + '">' + escapeHtml(displayName) + '</span>' +
-                '<button type="button" data-action="cycle-buyin" data-index="' + idx + '" title="Cycle buy-in: 1 ($10) → 2 ($20) → 3 ($35)" class="shrink-0 rounded-lg border px-1.5 py-1 text-[10px] sm:text-[11px] font-extrabold transition active:scale-95 ' + biBadgeCls + '">' +
-                'BI ' + row.buyInLevel + ' (' + formatMoney(row.buyIn) + ')' +
+                '<div class="w-full max-w-full rounded-xl border border-slate-800 bg-slate-900/95 px-1.5 py-1.5 shadow-sm overflow-hidden">' +
+                '<div class="flex w-full items-center gap-1">' +
+                '<span class="flex-1 w-0 truncate text-[11px] sm:text-xs font-bold text-white" title="' + escapeHtml(displayName) + '">' + escapeHtml(displayName) + '</span>' +
+                '<button type="button" data-action="cycle-buyin" data-index="' + idx + '" title="Cycle buy-in: 1 ($10) → 2 ($20, -1pt) → 3 ($35, -2pt)" class="shrink-0 rounded-lg border px-1.5 py-1 text-[10px] sm:text-[11px] font-extrabold transition active:scale-95 ' + biBadgeCls + '">' +
+                'BI' + row.buyInLevel + ' ' + formatMoney(row.buyIn) +
                 '</button>' +
-                '<select data-action="change-place" data-index="' + idx + '" class="shrink-0 rounded-lg border border-slate-700 bg-slate-950 px-1 py-1 text-[10px] sm:text-[11px] font-semibold text-white focus:border-emerald-500 focus:outline-none">' +
+                '<select data-action="change-place" data-index="' + idx + '" class="shrink-0 w-[68px] sm:w-[78px] rounded-lg border border-slate-700 bg-slate-950 px-1 py-1 text-[10px] sm:text-[11px] font-semibold text-white focus:border-emerald-500 focus:outline-none">' +
                 optsHtml +
                 '</select>' +
-                '<button type="button" data-action="remove-draft-row" data-index="' + idx + '" class="shrink-0 rounded-lg px-1 py-1 text-[10px] sm:text-[11px] font-semibold text-rose-400 hover:bg-rose-500/15">Remove</button>' +
+                '<button type="button" data-action="remove-draft-row" data-index="' + idx + '" aria-label="Remove" title="Remove player" class="shrink-0 rounded-lg px-1.5 py-1 text-[10px] sm:text-[11px] font-bold text-rose-400 hover:bg-rose-500/15">&#10005;</button>' +
                 '</div>' +
                 '</div>'
               );
@@ -2224,7 +2253,6 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
         var wasUpdate = idx >= 0;
         var evalRes = evaluateGame(draftEntries);
 
-        // If corrections were loaded and all players were removed, remove that date's Game 1 or Game 2 from Stats
         if (wasUpdate && evalRes.rows.length === 0) {
           sessions.splice(idx, 1);
           persistSessions();
@@ -2336,7 +2364,6 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
         }
       }
 
-      // Compute chronological game number within each calendar year (1-based)
       function buildYearlyGameNumberMap() {
         var map = new Map();
         var byYear = new Map();
@@ -2368,7 +2395,7 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
         });
         var sortedSessions = yearSessions.slice().sort(function (a, b) {
           if (a.date !== b.date) return b.date.localeCompare(a.date);
-          return Number(a.gameNum) - Number(b.gameNum);
+          return Number(b.gameNum) - Number(a.gameNum);
         });
 
         var statsByPlayer = new Map();
@@ -2426,7 +2453,7 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
 
         rankedList.sort(function (a, b) {
           if (a.rank !== b.rank) return a.rank - b.rank;
-          if (b.totalBuyIn !== a.totalBuyIn) return b.totalBuyIn - a.totalBuyIn;
+          if (a.totalBuyIn !== b.totalBuyIn) return a.totalBuyIn - b.totalBuyIn;
           return a.name.localeCompare(b.name);
         });
 
@@ -2475,7 +2502,7 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
         html += '<th class="px-1.5 py-2 text-center border-r border-slate-800/70">GP</th>';
         html += '<th class="px-1.5 py-2 text-right border-r border-slate-800/70">BI$</th>';
         html += '<th class="px-1.5 py-2 text-right border-r border-slate-800/70">WON</th>';
-        html += '<th class="px-1.5 py-2 text-right border-r border-slate-800">AVG</th>';
+        html += '<th class="px-1.5 py-2 text-right border-r border-slate-800">APPG</th>';
 
         vm.sortedSessions.forEach(function (s) {
           var parts = (s.date || '').split('-');
@@ -2531,7 +2558,7 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
       }
 
       /* =====================================================================
-       * ROSTER VIEW (REQUIRES TAKE CONTROL TO ADD, EDIT, OR HIDE)
+       * ROSTER VIEW
        * ===================================================================== */
       function countPlayerStats(playerId) {
         var count = 0;
@@ -2657,13 +2684,12 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
         showToast('Exported JSON.');
       }
 
-      // CSV formatted to match Stats Data matrix: one player per row, ranking/summary columns + game-date columns
       function handleExportCSV() {
         var sel = document.getElementById('history-year-select');
         var selectedYear = (sel && sel.value) || String(new Date().getFullYear());
         var vm = computeStatsViewModel(selectedYear);
 
-        var header = ['Player Name', 'Rank', 'PTS', 'GP', 'BI$', 'WON', 'AVG'];
+        var header = ['Player Name', 'Rank', 'PTS', 'GP', 'BI$', 'WON', 'APPG'];
         vm.sortedSessions.forEach(function (s) {
           var yrGameNum = vm.yearlyGameNums.get(s.id);
           var gLabel = s.date + ' G' + s.gameNum + (yrGameNum ? ' (' + yrGameNum + ')' : '');
@@ -2728,7 +2754,7 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
         renderEntryView();
         renderHistoryAndStandings();
         renderRosterView();
-        showToast('Sample league data restored.');
+        showToast('Sample data restored (43 nights in 2025, 40 in 2026).');
       }
 
       /* =====================================================================
@@ -3197,7 +3223,6 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
           }
 
           currentGameSlot = 1;
-          // If today has no session recorded in Stats, keep Seated Players empty
           if (!loadSessionIntoDraft(initialDate, 1)) {
             draftEntries = [];
           }
