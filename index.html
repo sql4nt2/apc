@@ -1,0 +1,1432 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0b0f17" />
+  <title>Abington Poker Crew — Scorekeeper & Standings</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#0b0f17',
+            cardbg: '#131a26',
+            cardelev: '#1b2434',
+            emeraldFelt: '#10b981',
+            goldAccent: '#f59e0b'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    body {
+      background-color: #0b0f17;
+      color: #f1f5f9;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      overscroll-behavior-y: none;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .tap-btn {
+      transition: transform 0.08s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .tap-btn:active { transform: scale(0.96); }
+  </style>
+</head>
+<body class="min-h-screen bg-obsidian text-slate-100 flex flex-col">
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 bg-obsidian/95 backdrop-blur border-b border-slate-800/90 px-3 py-2.5">
+    <div class="max-w-3xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 font-black text-base shrink-0">♠</span>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white truncate">Abington Poker Crew</h1>
+            <span id="sync-badge" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-400 border border-slate-700 shrink-0">
+              <span id="sync-dot" class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+              <span id="sync-label">Local</span>
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-400 truncate">$10 BI • $10 Rebuy • $15 3rd • No Rake</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btn-sound-toggle" type="button" onclick="toggleSound()" title="Toggle Viking Horn Audio"
+          class="tap-btn px-2.5 py-2 rounded-xl bg-cardbg hover:bg-cardelev border border-slate-700/80 text-xs font-semibold text-amber-300 flex items-center gap-1">
+          <span id="sound-icon"> horn</span>
+        </button>
+        <button type="button" onclick="openBackupModal()"
+          class="tap-btn px-2.5 py-2 rounded-xl bg-cardbg hover:bg-cardelev border border-slate-700/80 text-xs font-semibold text-slate-200 flex items-center gap-1">
+          <span>Data</span>
+        </button>
+        <button type="button" onclick="lockAppNow()"
+          class="tap-btn px-2.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-xs font-bold text-rose-300 flex items-center gap-1">
+          <span>Lock</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Primary View Switcher -->
+    <nav class="max-w-3xl mx-auto mt-2.5 grid grid-cols-3 gap-1.5 bg-cardbg p-1 rounded-2xl border border-slate-800">
+      <button id="nav-entry" type="button" onclick="switchTab('entry')"
+        class="tap-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 bg-emerald-500 text-slate-950 shadow">
+        <span>Game Entry</span>
+      </button>
+      <button id="nav-stats" type="button" onclick="switchTab('stats')"
+        class="tap-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 text-slate-300 hover:text-white">
+        <span>Standings</span>
+      </button>
+      <button id="nav-roster" type="button" onclick="switchTab('roster')"
+        class="tap-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 text-slate-300 hover:text-white">
+        <span>Roster</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-3xl w-full mx-auto px-3 pt-3 pb-24">
+
+    <!-- VIEW 1: GAME ENTRY -->
+    <section id="view-entry" class="space-y-3">
+      <!-- Session Date & Game # Selector -->
+      <div class="bg-cardbg border border-slate-800 rounded-2xl p-3 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <label for="entry-date" class="text-xs font-bold uppercase tracking-wider text-slate-400">Date</label>
+            <input id="entry-date" type="date" onchange="onDateOrGameChange()"
+              class="bg-cardelev border border-slate-700 rounded-xl px-3 py-2 text-sm font-bold text-white tabular-nums focus:outline-none focus:border-emerald-400" />
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <button id="game-btn-1" type="button" onclick="selectGameSlot(1)"
+              class="tap-btn px-3.5 py-2 rounded-xl text-xs font-extrabold border bg-emerald-500/20 border-emerald-400 text-emerald-300">
+              Game 1
+            </button>
+            <button id="game-btn-2" type="button" onclick="selectGameSlot(2)"
+              class="tap-btn px-3.5 py-2 rounded-xl text-xs font-extrabold border bg-cardelev border-slate-700 text-slate-300">
+              Game 2
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Pot & Payout Summary Strip -->
+        <div id="pot-summary-strip" class="grid grid-cols-4 gap-1.5 pt-2 border-t border-slate-800/90 text-center tabular-nums">
+          <div class="bg-obsidian/70 rounded-xl p-2 border border-slate-800">
+            <div class="text-[10px] uppercase font-bold text-slate-400">Players</div>
+            <div id="sum-players" class="text-sm sm:text-base font-extrabold text-white">0</div>
+          </div>
+          <div class="bg-obsidian/70 rounded-xl p-2 border border-slate-800">
+            <div class="text-[10px] uppercase font-bold text-slate-400">Pot</div>
+            <div id="sum-pot" class="text-sm sm:text-base font-extrabold text-emerald-400">$0</div>
+          </div>
+          <div class="bg-obsidian/70 rounded-xl p-2 border border-slate-800">
+            <div class="text-[10px] uppercase font-bold text-slate-400">Tier</div>
+            <div id="sum-tier" class="text-xs sm:text-sm font-extrabold text-amber-300 mt-0.5">4-2-1</div>
+          </div>
+          <div class="bg-obsidian/70 rounded-xl p-2 border border-slate-800">
+            <div class="text-[10px] uppercase font-bold text-slate-400">Payouts</div>
+            <div id="sum-payouts" class="text-xs sm:text-sm font-extrabold text-slate-200 mt-0.5 truncate">—</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Player Roster Toggle Buttons (Tap to Add/Remove in Current Game) -->
+      <div class="bg-cardbg border border-slate-800 rounded-2xl p-3">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Tap Players in Game</span>
+          <button type="button" onclick="clearCurrentGameDraft()"
+            class="tap-btn text-xs font-bold text-rose-400 hover:text-rose-300 px-2 py-1 rounded-lg bg-rose-500/10 border border-rose-500/20">
+            Clear Game
+          </button>
+        </div>
+        <div id="entry-player-pills" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <!-- Active Game Entries -->
+      <div id="active-entries-list" class="space-y-2"></div>
+
+      <!-- Validation / Save Bar -->
+      <div class="bg-cardbg border border-slate-800 rounded-2xl p-3 space-y-2.5">
+        <div id="entry-validation-msg" class="text-xs font-semibold text-amber-300 hidden"></div>
+        <div class="flex items-center gap-2">
+          <button id="btn-save-game" type="button" onclick="saveCurrentGame()"
+            class="tap-btn flex-1 py-3.5 px-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm sm:text-base shadow-lg shadow-emerald-500/20">
+            Save Game & Standings
+          </button>
+          <button id="btn-delete-game" type="button" onclick="deleteCurrentGame()"
+            class="tap-btn py-3.5 px-3.5 rounded-2xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 font-bold text-xs sm:text-sm">
+            Delete
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: STANDINGS & HISTORY -->
+    <section id="view-stats" class="hidden space-y-3">
+      <div class="bg-cardbg border border-slate-800 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-extrabold text-white">Crew Standings</h2>
+          <p class="text-[11px] text-slate-400">Ranked by APPG (Avg Pts/Game) • Tie-breaker: Least BI$</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <select id="history-year-select" onchange="renderHistoryAndStandings()"
+            class="bg-cardelev border border-slate-700 rounded-xl px-3 py-2 text-xs font-extrabold text-white focus:outline-none focus:border-emerald-400">
+            <option value="All-Time">All-Time (2025–2026)</option>
+            <option value="2026">2026 Season</option>
+            <option value="2025">2025 Season</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Standings Table -->
+      <div class="bg-cardbg border border-slate-800 rounded-2xl overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse tabular-nums">
+            <thead>
+              <tr class="border-b border-slate-800 bg-obsidian/60 text-[10px] uppercase tracking-wider text-slate-400">
+                <th class="py-2.5 px-2.5 font-extrabold">#</th>
+                <th class="py-2.5 px-2.5 font-extrabold">Player</th>
+                <th class="py-2.5 px-2 font-extrabold text-right">APPG</th>
+                <th class="py-2.5 px-2 font-extrabold text-right">Pts</th>
+                <th class="py-2.5 px-2 font-extrabold text-right">GP</th>
+                <th class="py-2.5 px-2 font-extrabold text-right">BI$</th>
+                <th class="py-2.5 px-2.5 font-extrabold text-right">Net$</th>
+              </tr>
+            </thead>
+            <tbody id="standings-tbody" class="divide-y divide-slate-800/70 text-xs sm:text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Logged Sessions History -->
+      <div class="bg-cardbg border border-slate-800 rounded-2xl p-3 space-y-2">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Logged Games</h3>
+          <span id="history-game-count" class="text-xs font-bold text-emerald-400 tabular-nums">0 games</span>
+        </div>
+        <div id="history-sessions-list" class="space-y-1.5 max-h-96 overflow-y-auto pr-1"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: ROSTER MANAGEMENT -->
+    <section id="view-roster" class="hidden space-y-3">
+      <div class="bg-cardbg border border-slate-800 rounded-2xl p-3 space-y-2.5">
+        <h2 class="text-sm font-extrabold text-white">Add or Edit Player</h2>
+        <div class="flex gap-2">
+          <input id="roster-name-input" type="text" placeholder="Player full name"
+            class="flex-1 bg-cardelev border border-slate-700 rounded-xl px-3 py-2.5 text-sm font-semibold text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
+          <button id="btn-save-roster" type="button" onclick="saveRosterPlayer()"
+            class="tap-btn px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm">
+            Add
+          </button>
+          <button id="btn-cancel-roster" type="button" onclick="cancelEditRoster()"
+            class="tap-btn hidden px-3 py-2.5 rounded-xl bg-slate-700 text-slate-200 font-bold text-xs">
+            Cancel
+          </button>
+        </div>
+      </div>
+
+      <div id="roster-list" class="space-y-2"></div>
+    </section>
+
+  </main>
+
+  <!-- Data / Backup / Reset Sample Data Modal -->
+  <div id="backup-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3">
+    <div class="bg-cardbg border border-slate-700 rounded-2xl max-w-md w-full p-4 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-white">Data, Backup & Sample Reset</h3>
+        <button type="button" onclick="closeBackupModal()" class="text-slate-400 hover:text-white font-bold text-lg px-2">✕</button>
+      </div>
+
+      <div class="space-y-2">
+        <div class="text-xs font-bold uppercase tracking-wider text-slate-400">JSON Backup / Restore</div>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="exportJsonBackup()"
+            class="tap-btn py-2.5 px-3 rounded-xl bg-cardelev hover:bg-slate-700 border border-slate-600 text-xs font-extrabold text-white">
+            Export JSON
+          </button>
+          <label class="tap-btn py-2.5 px-3 rounded-xl bg-cardelev hover:bg-slate-700 border border-slate-600 text-xs font-extrabold text-white text-center cursor-pointer">
+            Import JSON
+            <input type="file" accept=".json,application/json" onchange="importJsonFile(event)" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <div class="border-t border-slate-800 pt-3 space-y-2.5">
+        <div class="text-xs font-bold uppercase tracking-wider text-amber-400">Reset Sample Data (160 Games)</div>
+        <p class="text-xs text-slate-400 leading-relaxed">
+          Loads 17 sample players and <strong class="text-slate-200">160 games</strong> (40 Fridays in 2025 + 40 Fridays in 2026, 2 games/night, 7–11 players/game). Enter PIN <strong class="text-amber-300">0000</strong>.
+        </p>
+        <div class="flex gap-2">
+          <input id="reset-sample-pin-input" type="password" inputmode="numeric" maxlength="4" placeholder="PIN (0000)"
+            class="w-28 bg-cardelev border border-slate-700 rounded-xl px-3 py-2.5 text-sm font-extrabold text-white text-center tracking-widest tabular-nums focus:outline-none focus:border-amber-400" />
+          <button type="button" onclick="handleResetSampleData()"
+            class="tap-btn flex-1 py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs sm:text-sm">
+            Reset Sample Data
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lock Overlay -->
+  <div id="lock-overlay" class="fixed inset-0 z-50 flex items-center justify-center bg-obsidian/95 backdrop-blur-md p-4">
+    <div class="bg-cardbg border border-slate-800 rounded-3xl max-w-sm w-full p-6 text-center space-y-4 shadow-2xl">
+      <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-amber-500/15 border border-amber-500/40 text-amber-400 text-2xl font-black mx-auto">
+        ♠
+      </div>
+      <div>
+        <h2 class="text-lg font-black text-white">Abington Poker Crew</h2>
+        <p class="text-xs text-slate-400 mt-1">Enter club passcode to unlock scorekeeper</p>
+      </div>
+      <input id="unlock-pin-input" type="password" inputmode="numeric" maxlength="8" placeholder="Passcode"
+        onkeydown="if(event.key==='Enter') unlockWithPin()"
+        class="w-full bg-cardelev border border-slate-700 rounded-2xl px-4 py-3 text-center text-base font-extrabold tracking-widest text-white focus:outline-none focus:border-emerald-400" />
+      <button type="button" onclick="unlockWithPin()"
+        class="tap-btn w-full py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm">
+        Unlock Crew
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 pointer-events-none px-3 w-full max-w-sm"></div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURATION & CONSTANTS
+    // =========================================================================
+    var STORAGE_KEYS = {
+      ROSTER: 'apc_roster_v1',
+      SESSIONS: 'apc_sessions_v1',
+      PASSCODE: 'apc_passcode_v1',
+      LEASE: 'apc_lease_v1',
+      SOUND: 'apc_sound_v1'
+    };
+
+    var DB_PATHS = {
+      ROOT: 'apc_club_v1'
+    };
+
+    var DEFAULT_PASSCODE = '1234';
+    var RESET_SAMPLE_PIN = '0000';
+    var LOCK_TIMEOUT_MS = 15 * 60 * 1000;
+
+    var INITIAL_ROSTER = [
+  {
+    "id": "plr_1",
+    "name": "Alex Rivera",
+    "email": "",
+    "hidden": false
+  },
+  {
+    "id": "plr_2",
+    "name": "Ben Carter",
+    "email": "",
+    "hidden": false
+  },
+  {
+    "id": "plr_3",
+    "name": "Chris Patel",
+    "email": "",
+    "hidden": false
+  },
+  {
+    "id": "plr_4",
+    "name": "Dana Morales",
+    "email": "",
+    "hidden": false
+  },
+  {
+    "id": "plr_5",
+    "name": "Elena Vance",
+    "email": "",
+    "hidden": false
+  },
+  {
+    "id": "plr_6",
+    "name": "Frank Miller",
+    "email": "",
+    "hidden": false
+  },
+  {
+    "id": "plr_7",
+    "name": "Grace Kim",
+    "email": "",
+    "hidden": false
+  },
+  {
+    "id": "plr_8",
+    "name": "Hannah Brooks",
+    "email": "",
+    "hidden": false
+  },
+  {
+    "id": "plr_9",
+    "name": "Ian Foster",
+    "email": "",
+    "hidden": false
+  },
+  {
+    "id": "plr_10",
+    "name": "Jack Sullivan",
+    "email": "",
+    "hidden": false
+  },
+  {
+    "id": "plr_11",
+    "name": "Kelly Nguyen",
+    "email": "",
+    "hidden": false
+  },
+  {
+    "id": "plr_12",
+    "name": "Liam O'Connor",
+    "email": "",
+    "hidden": false
+  },
+  {
+    "id": "plr_13",
+    "name": "Maya Lin",
+    "email": "",
+    "hidden": false
+  },
+  {
+    "id": "plr_14",
+    "name": "Noah Bennett",
+    "email": "",
+    "hidden": false
+  },
+  {
+    "id": "plr_15",
+    "name": "Olivia Grant",
+    "email": "",
+    "hidden": false
+  },
+  {
+    "id": "plr_16",
+    "name": "Paul Kowalski",
+    "email": "",
+    "hidden": false
+  },
+  {
+    "id": "plr_17",
+    "name": "Quinn Murphy",
+    "email": "",
+    "hidden": false
+  }
+];
+
+    // Compact format: [date, gameNum, [[playerNum, buyInLevel, place], ...]]
+    var COMPACT_SAMPLE_GAMES = [
+    ["2025-01-03",1,[[12,1,1],[2,1,2],[6,1,3],[13,2,4],[5,3,5],[4,2,6],[3,2,7]]],
+    ["2025-01-03",2,[[4,1,1],[13,1,2],[5,1,3],[15,2,4],[10,2,5],[3,1,6],[2,2,7]]],
+    ["2025-01-10",1,[[14,3,1],[4,1,2],[5,3,3],[1,1,4],[8,1,5],[3,1,6],[11,2,7],[9,2,8],[15,3,9]]],
+    ["2025-01-10",2,[[6,2,1],[4,1,2],[1,2,3],[11,2,4],[12,3,5],[13,2,6],[5,1,7],[2,1,8],[7,3,9],[3,2,10]]],
+    ["2025-01-17",1,[[12,1,1],[14,3,2],[5,2,3],[8,2,4],[2,2,5],[6,1,6],[17,3,7],[1,1,8],[3,1,9]]],
+    ["2025-01-17",2,[[5,3,1],[12,1,2],[6,2,3],[11,1,4],[3,1,5],[9,1,6],[17,1,7],[14,3,8]]],
+    ["2025-01-24",1,[[13,1,1],[10,1,2],[3,1,3],[1,1,4],[12,3,5],[6,2,6],[2,2,7],[17,1,8],[7,1,9]]],
+    ["2025-01-24",2,[[3,3,1],[4,3,2],[15,2,3],[8,3,4],[1,1,5],[14,2,6],[2,1,7]]],
+    ["2025-02-07",1,[[12,3,1],[6,1,2],[11,1,3],[15,1,4],[3,1,5],[7,1,6],[2,2,7],[4,3,8],[5,1,9]]],
+    ["2025-02-07",2,[[2,1,1],[13,3,2],[4,1,3],[14,1,4],[5,2,5],[16,2,6],[12,1,7]]],
+    ["2025-02-14",1,[[1,1,1],[6,2,2],[9,1,3],[4,1,4],[3,2,5],[10,2,6],[14,2,7],[8,2,8],[7,2,9],[15,3,10]]],
+    ["2025-02-14",2,[[8,1,1],[2,2,2],[16,2,3],[12,1,4],[3,1,5],[9,2,6],[1,2,7],[10,2,8],[4,1,9],[6,1,10],[13,1,11]]],
+    ["2025-02-21",1,[[3,1,1],[4,2,2],[2,1,3],[12,1,4],[9,3,5],[1,3,6],[16,1,7]]],
+    ["2025-02-21",2,[[8,2,1],[10,1,2],[1,2,3],[14,2,4],[2,2,5],[9,1,6],[3,2,7],[4,1,8],[6,1,9],[17,1,10],[12,1,11]]],
+    ["2025-03-07",1,[[15,2,1],[16,1,2],[11,1,3],[10,3,4],[3,2,5],[1,2,6],[4,2,7],[2,3,8],[6,1,9],[14,1,10]]],
+    ["2025-03-07",2,[[6,2,1],[11,1,2],[4,1,3],[2,1,4],[8,1,5],[15,1,6],[14,1,7]]],
+    ["2025-03-14",1,[[2,2,1],[5,1,2],[3,1,3],[9,2,4],[8,1,5],[1,2,6],[7,1,7],[4,1,8],[17,1,9]]],
+    ["2025-03-14",2,[[1,2,1],[2,1,2],[8,2,3],[5,2,4],[9,1,5],[7,1,6],[16,2,7],[3,2,8],[12,1,9],[4,2,10],[6,1,11]]],
+    ["2025-03-21",1,[[11,3,1],[5,1,2],[1,1,3],[14,2,4],[8,1,5],[16,2,6],[9,1,7],[10,1,8],[7,2,9],[2,1,10],[3,2,11]]],
+    ["2025-03-21",2,[[2,1,1],[5,3,2],[12,3,3],[13,3,4],[7,2,5],[3,3,6],[10,1,7],[17,1,8]]],
+    ["2025-04-04",1,[[14,2,1],[5,2,2],[16,2,3],[4,3,4],[1,1,5],[7,1,6],[2,1,7]]],
+    ["2025-04-04",2,[[5,2,1],[12,1,2],[10,1,3],[2,2,4],[15,2,5],[14,1,6],[4,1,7],[16,1,8],[11,1,9],[6,1,10],[8,1,11]]],
+    ["2025-04-11",1,[[6,1,1],[4,2,2],[1,2,3],[12,1,4],[11,1,5],[8,3,6],[3,1,7],[16,1,8],[14,2,9],[2,2,10]]],
+    ["2025-04-11",2,[[9,1,1],[11,2,2],[5,1,3],[7,2,4],[13,2,5],[10,2,6],[6,1,7],[2,3,8]]],
+    ["2025-04-18",1,[[1,2,1],[14,3,2],[7,1,3],[2,3,4],[4,1,5],[3,1,6],[6,1,7],[13,3,8],[5,1,9],[17,1,10],[8,3,11]]],
+    ["2025-04-18",2,[[8,2,1],[3,1,2],[4,3,3],[1,3,4],[7,2,5],[9,1,6],[2,2,7],[5,1,8]]],
+    ["2025-05-02",1,[[17,1,1],[7,2,2],[16,2,3],[3,1,4],[4,2,5],[14,2,6],[6,1,7],[2,1,8],[1,2,9],[12,1,10]]],
+    ["2025-05-02",2,[[1,3,1],[11,2,2],[16,1,3],[2,3,4],[5,3,5],[12,1,6],[6,1,7]]],
+    ["2025-05-09",1,[[15,1,1],[14,2,2],[17,1,3],[11,1,4],[1,1,5],[5,1,6],[13,1,7],[16,2,8],[2,1,9],[12,1,10]]],
+    ["2025-05-09",2,[[9,1,1],[14,2,2],[8,1,3],[15,1,4],[10,2,5],[4,1,6],[3,3,7]]],
+    ["2025-05-16",1,[[9,2,1],[12,2,2],[2,1,3],[7,1,4],[4,1,5],[6,2,6],[14,2,7],[13,3,8]]],
+    ["2025-05-16",2,[[3,1,1],[12,2,2],[4,2,3],[17,1,4],[2,1,5],[5,2,6],[13,3,7]]],
+    ["2025-05-23",1,[[5,2,1],[10,2,2],[15,1,3],[6,2,4],[12,2,5],[16,1,6],[14,2,7],[8,3,8],[7,1,9],[2,1,10]]],
+    ["2025-05-23",2,[[10,2,1],[8,1,2],[6,1,3],[3,3,4],[12,1,5],[2,1,6],[1,1,7],[16,3,8],[11,3,9],[9,2,10]]],
+    ["2025-06-06",1,[[9,1,1],[10,2,2],[3,1,3],[1,1,4],[8,2,5],[12,3,6],[7,3,7],[13,1,8],[2,1,9]]],
+    ["2025-06-06",2,[[17,2,1],[6,1,2],[10,1,3],[1,1,4],[3,1,5],[8,2,6],[9,3,7],[13,2,8],[5,1,9],[7,1,10],[11,1,11]]],
+    ["2025-06-13",1,[[11,2,1],[2,1,2],[8,2,3],[9,3,4],[13,1,5],[4,1,6],[10,3,7],[3,1,8],[5,2,9],[1,2,10],[14,3,11]]],
+    ["2025-06-13",2,[[9,1,1],[3,1,2],[2,2,3],[5,1,4],[1,2,5],[4,2,6],[6,2,7]]],
+    ["2025-06-20",1,[[4,1,1],[13,1,2],[1,1,3],[5,3,4],[11,2,5],[15,1,6],[8,1,7],[10,2,8],[3,2,9],[14,3,10],[2,1,11]]],
+    ["2025-06-20",2,[[1,1,1],[11,1,2],[16,2,3],[4,3,4],[13,1,5],[7,2,6],[10,1,7],[6,2,8],[8,2,9],[3,1,10]]],
+    ["2025-07-04",1,[[3,2,1],[6,1,2],[1,1,3],[2,3,4],[13,1,5],[11,2,6],[14,1,7],[7,2,8],[8,3,9],[5,1,10]]],
+    ["2025-07-04",2,[[14,2,1],[2,3,2],[10,2,3],[11,1,4],[4,2,5],[9,2,6],[7,2,7],[8,2,8],[6,1,9],[3,1,10],[12,1,11]]],
+    ["2025-07-11",1,[[2,1,1],[6,1,2],[3,1,3],[12,3,4],[10,2,5],[4,1,6],[5,1,7],[8,1,8]]],
+    ["2025-07-11",2,[[1,3,1],[7,2,2],[12,1,3],[2,1,4],[17,1,5],[5,1,6],[3,1,7],[13,1,8]]],
+    ["2025-07-18",1,[[8,3,1],[3,1,2],[9,1,3],[1,3,4],[6,1,5],[2,1,6],[5,3,7],[13,1,8],[4,1,9],[11,1,10]]],
+    ["2025-07-18",2,[[10,2,1],[7,1,2],[12,1,3],[1,2,4],[2,1,5],[8,1,6],[11,1,7],[14,1,8]]],
+    ["2025-08-01",1,[[1,1,1],[5,3,2],[14,1,3],[2,3,4],[7,1,5],[6,1,6],[13,2,7]]],
+    ["2025-08-01",2,[[1,2,1],[8,1,2],[11,1,3],[2,1,4],[13,1,5],[4,2,6],[6,1,7]]],
+    ["2025-08-08",1,[[5,1,1],[1,3,2],[2,2,3],[4,3,4],[10,2,5],[8,1,6],[15,1,7],[11,1,8],[9,1,9]]],
+    ["2025-08-08",2,[[14,3,1],[4,1,2],[6,1,3],[9,2,4],[15,2,5],[11,2,6],[12,2,7],[3,2,8]]],
+    ["2025-08-15",1,[[13,2,1],[2,1,2],[7,1,3],[5,1,4],[3,2,5],[4,1,6],[14,2,7],[8,1,8],[9,1,9]]],
+    ["2025-08-15",2,[[14,2,1],[3,1,2],[6,2,3],[2,1,4],[9,3,5],[5,2,6],[12,1,7],[1,1,8]]],
+    ["2025-08-29",1,[[1,1,1],[13,1,2],[8,1,3],[6,1,4],[4,2,5],[3,1,6],[17,1,7],[5,2,8],[10,2,9],[2,2,10]]],
+    ["2025-08-29",2,[[3,1,1],[2,1,2],[11,3,3],[9,2,4],[10,1,5],[8,2,6],[5,1,7]]],
+    ["2025-09-05",1,[[1,1,1],[15,2,2],[4,1,3],[13,1,4],[11,1,5],[3,1,6],[16,2,7],[7,1,8],[9,1,9],[8,1,10]]],
+    ["2025-09-05",2,[[14,1,1],[5,2,2],[4,2,3],[6,1,4],[2,1,5],[8,2,6],[11,1,7]]],
+    ["2025-09-12",1,[[4,3,1],[12,1,2],[11,2,3],[6,2,4],[5,1,5],[10,1,6],[1,1,7],[13,2,8],[2,1,9],[3,1,10]]],
+    ["2025-09-12",2,[[8,1,1],[6,1,2],[1,2,3],[5,3,4],[15,1,5],[4,1,6],[7,1,7]]],
+    ["2025-09-19",1,[[3,1,1],[1,1,2],[7,2,3],[2,3,4],[5,1,5],[4,3,6],[6,1,7]]],
+    ["2025-09-19",2,[[12,2,1],[13,1,2],[2,1,3],[3,2,4],[1,2,5],[17,2,6],[8,2,7],[11,1,8],[15,3,9],[7,2,10],[4,1,11]]],
+    ["2025-10-03",1,[[14,1,1],[4,2,2],[7,3,3],[9,1,4],[5,2,5],[16,2,6],[2,2,7],[1,1,8],[3,1,9],[13,2,10],[12,2,11]]],
+    ["2025-10-03",2,[[11,3,1],[2,1,2],[7,1,3],[6,2,4],[3,2,5],[12,2,6],[1,2,7]]],
+    ["2025-10-10",1,[[7,2,1],[17,1,2],[14,1,3],[12,2,4],[8,1,5],[4,2,6],[1,1,7],[2,1,8],[6,1,9],[13,2,10],[9,2,11]]],
+    ["2025-10-10",2,[[6,2,1],[5,2,2],[3,2,3],[10,2,4],[1,1,5],[2,1,6],[14,2,7],[8,1,8],[4,2,9]]],
+    ["2025-10-17",1,[[9,3,1],[1,1,2],[11,1,3],[16,3,4],[5,1,5],[8,3,6],[15,1,7]]],
+    ["2025-10-17",2,[[1,1,1],[12,2,2],[10,2,3],[4,1,4],[2,3,5],[7,2,6],[3,1,7],[13,1,8],[9,1,9],[17,3,10],[14,2,11]]],
+    ["2025-10-31",1,[[4,1,1],[5,1,2],[11,1,3],[14,1,4],[1,2,5],[10,1,6],[9,1,7],[3,1,8],[12,1,9],[2,2,10]]],
+    ["2025-10-31",2,[[7,1,1],[15,2,2],[14,1,3],[3,2,4],[5,1,5],[9,3,6],[6,1,7],[1,2,8],[2,1,9]]],
+    ["2025-11-07",1,[[1,2,1],[2,1,2],[5,3,3],[3,2,4],[9,2,5],[8,3,6],[7,1,7],[10,1,8]]],
+    ["2025-11-07",2,[[6,2,1],[1,2,2],[9,1,3],[12,3,4],[11,3,5],[4,3,6],[5,1,7],[7,3,8],[15,1,9],[13,2,10]]],
+    ["2025-11-14",1,[[7,3,1],[16,2,2],[14,1,3],[9,1,4],[12,1,5],[1,1,6],[3,2,7],[10,1,8]]],
+    ["2025-11-14",2,[[13,1,1],[3,1,2],[7,1,3],[12,1,4],[6,1,5],[2,2,6],[4,1,7],[10,1,8],[5,1,9]]],
+    ["2025-11-28",1,[[5,1,1],[15,1,2],[4,1,3],[9,2,4],[13,2,5],[1,3,6],[2,2,7],[8,1,8],[3,2,9]]],
+    ["2025-11-28",2,[[10,1,1],[13,1,2],[2,3,3],[14,3,4],[8,2,5],[3,1,6],[11,1,7],[6,1,8],[1,2,9],[15,2,10],[16,2,11]]],
+    ["2025-12-05",1,[[9,1,1],[13,2,2],[11,1,3],[3,2,4],[6,1,5],[15,3,6],[2,3,7],[1,2,8],[7,3,9],[4,1,10],[14,2,11]]],
+    ["2025-12-05",2,[[1,2,1],[4,2,2],[14,1,3],[7,2,4],[13,1,5],[10,2,6],[8,3,7]]],
+    ["2025-12-12",1,[[2,1,1],[9,1,2],[12,2,3],[5,2,4],[1,3,5],[11,3,6],[15,1,7],[10,2,8],[4,1,9],[7,3,10]]],
+    ["2025-12-12",2,[[11,1,1],[1,1,2],[5,3,3],[8,2,4],[12,2,5],[10,2,6],[9,1,7],[7,1,8],[3,2,9]]],
+    ["2025-12-26",1,[[11,2,1],[10,1,2],[1,1,3],[7,2,4],[8,1,5],[4,3,6],[6,1,7],[15,1,8],[2,1,9]]],
+    ["2025-12-26",2,[[4,2,1],[1,1,2],[7,2,3],[2,2,4],[11,1,5],[13,3,6],[9,1,7],[16,1,8],[14,2,9],[3,1,10],[10,2,11]]],
+    ["2026-01-02",1,[[6,1,1],[16,1,2],[7,1,3],[12,3,4],[1,2,5],[13,1,6],[2,1,7],[11,1,8],[15,3,9],[9,1,10],[8,3,11]]],
+    ["2026-01-02",2,[[9,1,1],[15,1,2],[4,1,3],[8,1,4],[6,2,5],[11,2,6],[3,2,7],[16,2,8],[17,3,9]]],
+    ["2026-01-09",1,[[11,3,1],[8,2,2],[5,1,3],[4,1,4],[17,2,5],[1,3,6],[13,2,7]]],
+    ["2026-01-09",2,[[16,2,1],[15,1,2],[2,2,3],[13,1,4],[12,1,5],[7,2,6],[1,1,7],[8,1,8],[3,2,9]]],
+    ["2026-01-16",1,[[6,1,1],[2,2,2],[10,1,3],[3,1,4],[8,2,5],[14,2,6],[17,2,7],[7,2,8],[11,2,9],[1,1,10]]],
+    ["2026-01-16",2,[[13,2,1],[6,3,2],[14,2,3],[2,1,4],[11,3,5],[3,1,6],[10,3,7],[4,2,8],[9,1,9],[7,2,10],[5,1,11]]],
+    ["2026-01-23",1,[[2,3,1],[14,2,2],[10,1,3],[9,1,4],[16,3,5],[4,1,6],[3,2,7],[5,2,8],[7,2,9]]],
+    ["2026-01-23",2,[[2,2,1],[7,1,2],[14,1,3],[13,2,4],[6,2,5],[3,1,6],[9,2,7]]],
+    ["2026-02-06",1,[[10,1,1],[2,1,2],[8,2,3],[14,2,4],[13,2,5],[6,3,6],[12,3,7],[7,1,8],[5,2,9],[3,1,10]]],
+    ["2026-02-06",2,[[1,2,1],[2,1,2],[4,3,3],[7,3,4],[12,1,5],[9,2,6],[3,1,7],[11,2,8],[8,1,9],[5,1,10]]],
+    ["2026-02-13",1,[[6,1,1],[3,2,2],[16,1,3],[1,1,4],[7,3,5],[5,1,6],[13,1,7],[4,1,8],[9,1,9],[11,2,10],[2,2,11]]],
+    ["2026-02-13",2,[[12,2,1],[4,2,2],[14,1,3],[5,1,4],[9,2,5],[2,3,6],[7,1,7],[1,1,8],[17,1,9],[15,2,10]]],
+    ["2026-02-20",1,[[5,1,1],[11,1,2],[2,2,3],[8,3,4],[6,2,5],[4,3,6],[3,2,7],[1,2,8],[17,1,9],[12,1,10]]],
+    ["2026-02-20",2,[[14,1,1],[1,2,2],[12,3,3],[13,1,4],[2,1,5],[5,2,6],[6,1,7]]],
+    ["2026-02-27",1,[[1,3,1],[10,3,2],[13,3,3],[16,3,4],[6,2,5],[3,1,6],[14,1,7],[5,1,8],[11,3,9],[9,2,10],[17,1,11]]],
+    ["2026-02-27",2,[[8,1,1],[16,1,2],[11,1,3],[6,1,4],[2,2,5],[1,2,6],[13,3,7],[4,1,8],[3,2,9]]],
+    ["2026-03-13",1,[[3,3,1],[1,2,2],[6,3,3],[12,1,4],[2,3,5],[13,1,6],[7,1,7],[8,2,8]]],
+    ["2026-03-13",2,[[12,1,1],[5,2,2],[1,1,3],[10,1,4],[14,2,5],[17,1,6],[6,1,7],[9,1,8]]],
+    ["2026-03-20",1,[[7,3,1],[11,1,2],[9,1,3],[8,1,4],[5,1,5],[2,3,6],[14,1,7],[10,2,8],[4,1,9],[3,3,10]]],
+    ["2026-03-20",2,[[13,1,1],[2,2,2],[5,3,3],[10,1,4],[1,2,5],[3,2,6],[4,1,7],[7,1,8],[8,1,9],[14,1,10],[16,2,11]]],
+    ["2026-03-27",1,[[5,2,1],[14,2,2],[8,2,3],[11,2,4],[1,1,5],[13,1,6],[9,1,7],[6,1,8]]],
+    ["2026-03-27",2,[[2,1,1],[13,1,2],[10,1,3],[7,1,4],[3,2,5],[9,1,6],[1,1,7]]],
+    ["2026-04-03",1,[[9,1,1],[15,1,2],[10,3,3],[8,3,4],[5,3,5],[3,1,6],[4,3,7],[1,1,8],[2,1,9],[12,2,10]]],
+    ["2026-04-03",2,[[11,1,1],[14,2,2],[12,2,3],[13,1,4],[5,1,5],[9,3,6],[10,2,7],[4,2,8],[3,2,9]]],
+    ["2026-04-17",1,[[10,1,1],[3,3,2],[11,2,3],[7,1,4],[1,1,5],[14,3,6],[15,3,7],[12,1,8],[4,2,9],[2,1,10],[8,2,11]]],
+    ["2026-04-17",2,[[2,1,1],[3,1,2],[4,3,3],[10,1,4],[8,1,5],[14,2,6],[6,2,7]]],
+    ["2026-04-24",1,[[9,1,1],[5,2,2],[1,1,3],[2,2,4],[11,1,5],[6,1,6],[3,1,7],[7,1,8],[15,2,9],[10,1,10],[16,3,11]]],
+    ["2026-04-24",2,[[4,1,1],[7,2,2],[8,1,3],[1,1,4],[2,1,5],[16,2,6],[13,2,7],[3,2,8]]],
+    ["2026-05-01",1,[[7,1,1],[1,1,2],[5,1,3],[4,2,4],[9,1,5],[12,2,6],[15,2,7],[11,2,8],[16,1,9]]],
+    ["2026-05-01",2,[[15,2,1],[4,1,2],[3,1,3],[2,1,4],[16,3,5],[14,1,6],[13,2,7],[12,1,8],[9,3,9],[17,2,10],[7,2,11]]],
+    ["2026-05-08",1,[[12,1,1],[10,2,2],[2,2,3],[14,1,4],[15,2,5],[5,1,6],[7,1,7],[4,3,8],[9,2,9],[16,1,10],[3,1,11]]],
+    ["2026-05-08",2,[[13,1,1],[2,1,2],[7,1,3],[14,3,4],[5,1,5],[9,1,6],[6,2,7],[3,2,8]]],
+    ["2026-05-22",1,[[10,3,1],[6,1,2],[1,1,3],[13,1,4],[14,1,5],[11,1,6],[17,1,7],[7,2,8],[3,2,9],[4,2,10],[5,2,11]]],
+    ["2026-05-22",2,[[11,1,1],[8,1,2],[13,1,3],[2,1,4],[9,1,5],[4,2,6],[12,2,7],[6,1,8],[16,1,9],[1,1,10]]],
+    ["2026-05-29",1,[[15,1,1],[6,2,2],[11,3,3],[2,2,4],[7,2,5],[10,1,6],[14,1,7],[13,1,8],[3,2,9],[1,1,10]]],
+    ["2026-05-29",2,[[15,2,1],[10,2,2],[13,3,3],[5,1,4],[2,2,5],[9,1,6],[3,3,7]]],
+    ["2026-06-05",1,[[11,1,1],[6,1,2],[1,1,3],[5,2,4],[2,3,5],[4,1,6],[12,3,7],[9,2,8],[8,1,9],[16,1,10],[3,1,11]]],
+    ["2026-06-05",2,[[4,1,1],[2,1,2],[5,2,3],[3,2,4],[8,1,5],[14,1,6],[1,2,7],[7,2,8]]],
+    ["2026-06-12",1,[[1,1,1],[9,2,2],[2,3,3],[7,2,4],[11,2,5],[6,2,6],[8,1,7],[4,1,8]]],
+    ["2026-06-12",2,[[11,1,1],[4,2,2],[14,1,3],[6,1,4],[7,1,5],[12,1,6],[9,3,7],[16,1,8],[10,1,9],[1,1,10],[2,1,11]]],
+    ["2026-06-26",1,[[5,2,1],[6,1,2],[13,1,3],[11,1,4],[9,2,5],[8,1,6],[7,2,7],[3,2,8],[14,1,9],[2,2,10]]],
+    ["2026-06-26",2,[[7,1,1],[3,1,2],[5,1,3],[6,1,4],[1,3,5],[11,1,6],[4,2,7]]],
+    ["2026-07-03",1,[[3,2,1],[10,3,2],[12,1,3],[7,1,4],[15,2,5],[6,1,6],[4,3,7],[1,2,8]]],
+    ["2026-07-03",2,[[10,1,1],[13,1,2],[6,1,3],[14,2,4],[9,1,5],[3,1,6],[11,1,7]]],
+    ["2026-07-10",1,[[4,1,1],[15,2,2],[12,2,3],[6,2,4],[3,1,5],[1,1,6],[8,2,7]]],
+    ["2026-07-10",2,[[9,1,1],[14,1,2],[12,1,3],[15,3,4],[13,3,5],[1,1,6],[3,2,7],[8,3,8]]],
+    ["2026-07-17",1,[[5,2,1],[17,1,2],[13,3,3],[16,1,4],[4,1,5],[9,1,6],[2,1,7],[1,1,8]]],
+    ["2026-07-17",2,[[3,2,1],[11,2,2],[12,1,3],[9,2,4],[2,3,5],[5,3,6],[13,2,7],[7,1,8],[14,1,9],[4,2,10],[1,1,11]]],
+    ["2026-07-31",1,[[16,3,1],[2,2,2],[4,1,3],[3,1,4],[9,2,5],[6,1,6],[11,2,7]]],
+    ["2026-07-31",2,[[15,2,1],[5,1,2],[7,1,3],[16,3,4],[6,1,5],[9,2,6],[8,2,7],[12,1,8],[2,1,9],[13,3,10],[1,1,11]]],
+    ["2026-08-07",1,[[6,1,1],[17,2,2],[5,3,3],[1,2,4],[4,2,5],[8,3,6],[2,1,7],[3,1,8],[12,2,9]]],
+    ["2026-08-07",2,[[11,3,1],[12,2,2],[1,1,3],[14,1,4],[9,3,5],[2,3,6],[16,1,7],[6,3,8]]],
+    ["2026-08-14",1,[[14,2,1],[15,2,2],[5,1,3],[6,1,4],[16,1,5],[2,1,6],[12,1,7],[3,1,8],[4,2,9],[7,1,10],[8,1,11]]],
+    ["2026-08-14",2,[[13,3,1],[3,1,2],[14,1,3],[15,2,4],[8,3,5],[12,3,6],[11,2,7],[6,2,8],[2,2,9],[9,1,10],[4,1,11]]],
+    ["2026-08-21",1,[[3,1,1],[7,2,2],[5,1,3],[11,2,4],[10,2,5],[8,1,6],[1,1,7],[6,2,8]]],
+    ["2026-08-21",2,[[6,3,1],[2,1,2],[9,2,3],[3,3,4],[5,1,5],[7,2,6],[10,1,7],[8,2,8],[1,2,9],[11,3,10],[12,1,11]]],
+    ["2026-09-04",1,[[4,1,1],[7,1,2],[9,2,3],[1,2,4],[5,2,5],[13,2,6],[8,3,7],[2,3,8],[3,3,9]]],
+    ["2026-09-04",2,[[11,1,1],[9,2,2],[10,3,3],[4,1,4],[7,3,5],[6,2,6],[3,1,7],[8,1,8],[2,2,9],[5,1,10],[14,1,11]]],
+    ["2026-09-11",1,[[1,2,1],[15,2,2],[16,3,3],[3,2,4],[13,2,5],[6,1,6],[12,2,7],[5,1,8],[9,2,9]]],
+    ["2026-09-11",2,[[13,1,1],[9,2,2],[14,2,3],[7,2,4],[1,2,5],[4,3,6],[10,1,7],[5,2,8]]],
+    ["2026-09-18",1,[[15,1,1],[5,3,2],[10,2,3],[8,1,4],[17,1,5],[3,1,6],[4,1,7],[1,2,8],[12,2,9],[11,2,10],[2,2,11]]],
+    ["2026-09-18",2,[[10,1,1],[17,2,2],[3,2,3],[8,2,4],[7,2,5],[1,1,6],[12,1,7]]],
+    ["2026-09-25",1,[[11,1,1],[14,2,2],[5,1,3],[7,1,4],[10,3,5],[8,2,6],[3,2,7]]],
+    ["2026-09-25",2,[[17,1,1],[13,1,2],[15,1,3],[6,1,4],[1,1,5],[8,3,6],[4,1,7],[12,2,8],[14,3,9]]],
+    ["2026-10-09",1,[[10,1,1],[2,2,2],[4,1,3],[3,1,4],[7,3,5],[8,3,6],[13,3,7],[9,1,8],[5,1,9],[17,2,10],[1,1,11]]],
+    ["2026-10-09",2,[[11,3,1],[3,2,2],[13,3,3],[2,1,4],[15,1,5],[6,1,6],[8,1,7],[9,2,8],[5,1,9],[1,2,10]]],
+    ["2026-10-16",1,[[16,1,1],[10,3,2],[2,1,3],[14,1,4],[8,2,5],[7,1,6],[4,1,7],[9,1,8],[1,1,9],[13,2,10],[5,1,11]]],
+    ["2026-10-16",2,[[1,1,1],[2,1,2],[5,3,3],[6,2,4],[9,1,5],[13,2,6],[14,1,7]]],
+    ["2026-10-23",1,[[9,1,1],[4,1,2],[1,1,3],[11,1,4],[14,1,5],[16,2,6],[3,1,7],[15,2,8],[17,3,9]]],
+    ["2026-10-23",2,[[2,1,1],[15,2,2],[5,2,3],[1,1,4],[6,3,5],[10,1,6],[9,3,7],[7,1,8],[11,1,9],[3,2,10],[13,2,11]]],
+    ["2026-10-30",1,[[11,1,1],[7,1,2],[15,2,3],[16,1,4],[5,1,5],[2,1,6],[13,1,7],[9,1,8]]],
+    ["2026-10-30",2,[[5,2,1],[7,2,2],[14,1,3],[3,1,4],[10,2,5],[1,3,6],[12,1,7],[9,1,8]]],
+    ["2026-11-13",1,[[9,2,1],[2,3,2],[6,2,3],[17,2,4],[13,3,5],[14,1,6],[7,1,7],[1,1,8],[3,1,9]]],
+    ["2026-11-13",2,[[10,1,1],[2,1,2],[9,1,3],[12,1,4],[4,1,5],[11,1,6],[3,3,7],[8,2,8]]],
+    ["2026-11-20",1,[[15,1,1],[11,1,2],[7,1,3],[9,1,4],[5,1,5],[13,1,6],[14,3,7],[8,3,8],[3,1,9],[10,1,10],[1,1,11]]],
+    ["2026-11-20",2,[[2,1,1],[11,3,2],[14,1,3],[6,3,4],[3,2,5],[9,3,6],[12,1,7],[10,1,8]]],
+    ["2026-11-27",1,[[5,2,1],[15,2,2],[13,1,3],[2,1,4],[3,2,5],[11,2,6],[6,1,7]]],
+    ["2026-11-27",2,[[4,3,1],[2,2,2],[9,3,3],[6,2,4],[3,1,5],[5,1,6],[15,3,7],[11,1,8],[13,1,9],[14,2,10],[1,3,11]]],
+    ["2026-12-11",1,[[3,1,1],[1,2,2],[15,1,3],[5,2,4],[4,1,5],[17,1,6],[16,2,7],[9,1,8],[8,2,9],[13,2,10],[2,2,11]]],
+    ["2026-12-11",2,[[8,3,1],[12,2,2],[4,3,3],[1,3,4],[14,2,5],[11,2,6],[3,2,7],[5,1,8],[17,1,9]]]
+  ];
+
+    function buildInitialSessions() {
+      return COMPACT_SAMPLE_GAMES.map(function (g) {
+        var dateStr = g[0];
+        var gameNum = g[1];
+        var rawEntries = g[2];
+        return {
+          id: dateStr + '_' + gameNum,
+          date: dateStr,
+          gameNum: gameNum,
+          entries: rawEntries.map(function (e) {
+            var lvl = e[1];
+            return {
+              playerId: 'plr_' + e[0],
+              b1: lvl >= 1,
+              b2: lvl >= 2,
+              b3: lvl >= 3,
+              place: e[2]
+            };
+          })
+        };
+      });
+    }
+
+    // =========================================================================
+    // VIKING HORN WEB AUDIO SYNTHESIZER
+    // =========================================================================
+    var soundEnabled = safeGetStorage(STORAGE_KEYS.SOUND) !== 'off';
+    var audioCtx = null;
+
+    function getAudioContext() {
+      if (!soundEnabled) return null;
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(function () {});
+      }
+      return audioCtx;
+    }
+
+    function playVikingHorn(kind) {
+      var ctx = getAudioContext();
+      if (!ctx) return;
+      try {
+        var now = ctx.currentTime;
+        var notes = kind === 'unlock'
+          ? [{ f: 146.83, t: 0, d: 0.22 }, { f: 220.0, t: 0.16, d: 0.42 }]
+          : [{ f: 110.0, t: 0, d: 0.35 }, { f: 164.81, t: 0.22, d: 0.5 }];
+
+        notes.forEach(function (n) {
+          var osc = ctx.createOscillator();
+          var filter = ctx.createBiquadFilter();
+          var gain = ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(n.f * 0.96, now + n.t);
+          osc.frequency.exponentialRampToValueAtTime(n.f, now + n.t + 0.08);
+
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(520, now + n.t);
+          filter.frequency.exponentialRampToValueAtTime(240, now + n.t + n.d);
+
+          gain.gain.setValueAtTime(0.001, now + n.t);
+          gain.gain.linearRampToValueAtTime(0.14, now + n.t + 0.05);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + n.t + n.d);
+
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(ctx.destination);
+
+          osc.start(now + n.t);
+          osc.stop(now + n.t + n.d + 0.02);
+        });
+      } catch (e) {}
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      safeSetStorage(STORAGE_KEYS.SOUND, soundEnabled ? 'on' : 'off');
+      updateSoundButton();
+      if (soundEnabled) playVikingHorn('unlock');
+      showToast(soundEnabled ? 'Viking horn sound ON' : 'Sound muted');
+    }
+
+    function updateSoundButton() {
+      var el = document.getElementById('sound-icon');
+      if (el) el.textContent = soundEnabled ? 'Horn ON' : 'Muted';
+    }
+
+    // =========================================================================
+    // STORAGE HELPERS & STATE
+    // =========================================================================
+    function safeGetStorage(key) {
+      try { return window.localStorage.getItem(key); } catch (e) { return null; }
+    }
+    function safeSetStorage(key, val) {
+      try { window.localStorage.setItem(key, val); } catch (e) {}
+    }
+    function safeRemoveStorage(key) {
+      try { window.localStorage.removeItem(key); } catch (e) {}
+    }
+
+    function getClubPasscode() {
+      return safeGetStorage(STORAGE_KEYS.PASSCODE) || DEFAULT_PASSCODE;
+    }
+
+    var roster = [];
+    var sessions = [];
+    var currentTab = 'entry';
+    var currentGameSlot = 1;
+    var draftEntries = [];
+    var editingRosterId = null;
+    var fbDb = null;
+    var currentAuthUser = null;
+    var rootRef = null;
+    var lockTimer = null;
+
+    function loadInitialState() {
+      var rawRoster = safeGetStorage(STORAGE_KEYS.ROSTER);
+      var rawSessions = safeGetStorage(STORAGE_KEYS.SESSIONS);
+
+      if (rawRoster) {
+        try { roster = JSON.parse(rawRoster); } catch (e) { roster = []; }
+      }
+      if (!Array.isArray(roster) || roster.length === 0) {
+        roster = INITIAL_ROSTER.map(function (p) { return Object.assign({}, p); });
+      }
+
+      if (rawSessions) {
+        try { sessions = JSON.parse(rawSessions); } catch (e) { sessions = []; }
+      }
+      if (!Array.isArray(sessions) || sessions.length === 0) {
+        sessions = buildInitialSessions();
+      }
+    }
+
+    function getDefaultDate() {
+      if (sessions && sessions.length > 0) {
+        var sorted = sessions.slice().sort(function (a, b) {
+          return b.date.localeCompare(a.date) || (b.gameNum - a.gameNum);
+        });
+        return sorted[0].date;
+      }
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    // =========================================================================
+    // POKER SCORING & PAYOUT RULES
+    // =========================================================================
+    function entryBuyInDollars(entry) {
+      return (entry.b1 ? 10 : 0) + (entry.b2 ? 10 : 0) + (entry.b3 ? 15 : 0);
+    }
+
+    function entryRebuyCount(entry) {
+      return (entry.b2 ? 1 : 0) + (entry.b3 ? 1 : 0);
+    }
+
+    function computeGameSummary(entries) {
+      var n = entries.length;
+      var pot = entries.reduce(function (acc, e) { return acc + entryBuyInDollars(e); }, 0);
+      var isHighTier = pot >= 150;
+      var weights = isHighTier ? [8, 4, 2, 1] : [4, 2, 1];
+      var totalWeight = weights.reduce(function (a, b) { return a + b; }, 0);
+
+      // Dollar rounding favoring lower-paid finishers
+      var rawShares = weights.map(function (w) { return (pot * w) / totalWeight; });
+      var payoutsByPlace = {};
+
+      if (n > 0 && pot > 0) {
+        var rounded = rawShares.map(function (x) { return Math.floor(x); });
+        var remainder = pot - rounded.reduce(function (a, b) { return a + b; }, 0);
+        // Distribute remaining dollars starting from lowest-paid place (last index in weights)
+        for (var i = weights.length - 1; i >= 0 && remainder > 0; i--) {
+          if (i < n) {
+            rounded[i] += 1;
+            remainder -= 1;
+          }
+        }
+        for (var pIdx = 0; pIdx < weights.length && pIdx < n; pIdx++) {
+          payoutsByPlace[pIdx + 1] = rounded[pIdx];
+        }
+      }
+
+      var placementPtsMap = { 1: 8, 2: 4, 3: 2, 4: 1 };
+      var perEntry = entries.map(function (e) {
+        var place = Number(e.place) || n;
+        var basePts = Math.max(0, (n - place) + 1);
+        var bonusPts = placementPtsMap[place] || 0;
+        var rebuys = entryRebuyCount(e);
+        var pts = Math.max(0, basePts + bonusPts - rebuys);
+        var bi = entryBuyInDollars(e);
+        var payout = payoutsByPlace[place] || 0;
+        var net = payout - bi;
+        return {
+          playerId: e.playerId,
+          place: place,
+          pts: pts,
+          bi: bi,
+          payout: payout,
+          net: net
+        };
+      });
+
+      return {
+        playerCount: n,
+        pot: pot,
+        tierLabel: isHighTier ? '8-4-2-1' : '4-2-1',
+        payoutsByPlace: payoutsByPlace,
+        perEntry: perEntry
+      };
+    }
+
+    function computeStatsViewModel(yearFilter) {
+      var filteredSessions = sessions.filter(function (s) {
+        if (!yearFilter || yearFilter === 'All-Time') return true;
+        return String(s.date || '').startsWith(String(yearFilter));
+      });
+
+      var statsMap = {};
+      roster.forEach(function (p) {
+        statsMap[p.id] = {
+          playerId: p.id,
+          name: p.name,
+          hidden: !!p.hidden,
+          gamesPlayed: 0,
+          totalPoints: 0,
+          avgPts: 0,
+          totalBuyIn: 0,
+          totalPayout: 0,
+          netDollars: 0,
+          wins: 0,
+          rank: 0
+        };
+      });
+
+      filteredSessions.forEach(function (s) {
+        var summary = computeGameSummary(s.entries || []);
+        summary.perEntry.forEach(function (item) {
+          if (!statsMap[item.playerId]) {
+            statsMap[item.playerId] = {
+              playerId: item.playerId,
+              name: item.playerId,
+              hidden: false,
+              gamesPlayed: 0,
+              totalPoints: 0,
+              avgPts: 0,
+              totalBuyIn: 0,
+              totalPayout: 0,
+              netDollars: 0,
+              wins: 0,
+              rank: 0
+            };
+          }
+          var st = statsMap[item.playerId];
+          st.gamesPlayed += 1;
+          st.totalPoints += item.pts;
+          st.totalBuyIn += item.bi;
+          st.totalPayout += item.payout;
+          st.netDollars += item.net;
+          if (item.place === 1) st.wins += 1;
+        });
+      });
+
+      var activeList = Object.keys(statsMap)
+        .map(function (k) {
+          var st = statsMap[k];
+          st.avgPts = st.gamesPlayed > 0 ? (st.totalPoints / st.gamesPlayed) : 0;
+          return st;
+        })
+        .filter(function (st) { return !st.hidden && st.gamesPlayed > 0; });
+
+      // Primary sort: Higher Average Points Per Game (APPG)
+      // Tie-breaker: Fewer total buy-in dollars (Low BI$)
+      activeList.sort(function (a, b) {
+        return Math.abs(b.avgPts - a.avgPts) > 1e-9
+          ? b.avgPts - a.avgPts
+          : a.totalBuyIn !== b.totalBuyIn
+            ? a.totalBuyIn - b.totalBuyIn
+            : a.name.localeCompare(b.name);
+      });
+
+      activeList.forEach(function (st, idx) {
+        if (idx === 0) {
+          st.rank = 1;
+        } else {
+          var prev = activeList[idx - 1];
+          var sameAppg = Math.abs(st.avgPts - prev.avgPts) <= 1e-9;
+          var sameBi = st.totalBuyIn === prev.totalBuyIn;
+          st.rank = (sameAppg && sameBi) ? prev.rank : (idx + 1);
+        }
+      });
+
+      activeList.sort(function (a, b) {
+        return a.rank !== b.rank
+          ? a.rank - b.rank
+          : a.totalBuyIn !== b.totalBuyIn
+            ? a.totalBuyIn - b.totalBuyIn
+            : a.name.localeCompare(b.name);
+      });
+
+      return {
+        rankedPlayers: activeList,
+        filteredSessions: filteredSessions
+      };
+    }
+
+    // =========================================================================
+    // UI RENDERING
+    // =========================================================================
+    function switchTab(tab) {
+      currentTab = tab;
+      ['entry', 'stats', 'roster'].forEach(function (t) {
+        var sec = document.getElementById('view-' + t);
+        var btn = document.getElementById('nav-' + t);
+        if (sec) sec.classList.toggle('hidden', t !== tab);
+        if (btn) {
+          if (t === tab) {
+            btn.className = 'tap-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 bg-emerald-500 text-slate-950 shadow';
+          } else {
+            btn.className = 'tap-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 text-slate-300 hover:text-white';
+          }
+        }
+      });
+      if (tab === 'entry') renderEntryView();
+      if (tab === 'stats') renderHistoryAndStandings();
+      if (tab === 'roster') renderRosterView();
+    }
+
+    function selectGameSlot(slot) {
+      currentGameSlot = slot;
+      updateGameSlotButtons();
+      var dateStr = document.getElementById('entry-date').value || getDefaultDate();
+      loadSessionIntoDraft(dateStr, currentGameSlot);
+      renderEntryView();
+    }
+
+    function updateGameSlotButtons() {
+      [1, 2].forEach(function (g) {
+        var btn = document.getElementById('game-btn-' + g);
+        if (!btn) return;
+        if (g === currentGameSlot) {
+          btn.className = 'tap-btn px-3.5 py-2 rounded-xl text-xs font-extrabold border bg-emerald-500/20 border-emerald-400 text-emerald-300';
+        } else {
+          btn.className = 'tap-btn px-3.5 py-2 rounded-xl text-xs font-extrabold border bg-cardelev border-slate-700 text-slate-300';
+        }
+      });
+    }
+
+    function onDateOrGameChange() {
+      var dateStr = document.getElementById('entry-date').value || getDefaultDate();
+      loadSessionIntoDraft(dateStr, currentGameSlot);
+      renderEntryView();
+    }
+
+    function loadSessionIntoDraft(dateStr, gameNum) {
+      var id = dateStr + '_' + gameNum;
+      var found = sessions.find(function (s) { return s.id === id; });
+      if (found && Array.isArray(found.entries)) {
+        draftEntries = found.entries.map(function (e) { return Object.assign({}, e); });
+      } else {
+        draftEntries = [];
+      }
+    }
+
+    function togglePlayerInDraft(playerId) {
+      var idx = draftEntries.findIndex(function (e) { return e.playerId === playerId; });
+      if (idx >= 0) {
+        draftEntries.splice(idx, 1);
+      } else {
+        draftEntries.push({
+          playerId: playerId,
+          b1: true,
+          b2: false,
+          b3: false,
+          place: draftEntries.length + 1
+        });
+      }
+      renderEntryView();
+    }
+
+    function toggleBuyIn(playerId, key) {
+      var e = draftEntries.find(function (item) { return item.playerId === playerId; });
+      if (!e) return;
+      if (key === 'b1') {
+        e.b1 = !e.b1;
+        if (!e.b1) { e.b2 = false; e.b3 = false; }
+      } else if (key === 'b2') {
+        e.b2 = !e.b2;
+        if (e.b2) e.b1 = true;
+        else e.b3 = false;
+      } else if (key === 'b3') {
+        e.b3 = !e.b3;
+        if (e.b3) { e.b1 = true; e.b2 = true; }
+      }
+      renderEntryView();
+    }
+
+    function setPlace(playerId, newPlace) {
+      var e = draftEntries.find(function (item) { return item.playerId === playerId; });
+      if (!e) return;
+      e.place = Number(newPlace);
+      renderEntryView();
+    }
+
+    function clearCurrentGameDraft() {
+      draftEntries = [];
+      renderEntryView();
+    }
+
+    function renderEntryView() {
+      updateGameSlotButtons();
+      var pillsWrap = document.getElementById('entry-player-pills');
+      var listWrap = document.getElementById('active-entries-list');
+      var activeIds = draftEntries.map(function (e) { return e.playerId; });
+
+      var visibleRoster = roster.filter(function (p) { return !p.hidden; });
+      pillsWrap.innerHTML = visibleRoster.map(function (p) {
+        var isIn = activeIds.indexOf(p.id) >= 0;
+        var cls = isIn
+          ? 'tap-btn px-3 py-2 rounded-xl text-xs font-extrabold bg-emerald-500 text-slate-950 border border-emerald-400 shadow'
+          : 'tap-btn px-3 py-2 rounded-xl text-xs font-bold bg-cardelev text-slate-200 border border-slate-700 hover:border-slate-500';
+        return '<button type="button" onclick="togglePlayerInDraft('' + p.id + '')" class="' + cls + '">' + escapeHtml(p.name) + '</button>';
+      }).join('');
+
+      var summary = computeGameSummary(draftEntries);
+      document.getElementById('sum-players').textContent = String(summary.playerCount);
+      document.getElementById('sum-pot').textContent = '$' + summary.pot;
+      document.getElementById('sum-tier').textContent = summary.tierLabel;
+
+      var payVals = Object.keys(summary.payoutsByPlace).sort(function (a, b) { return Number(a) - Number(b); })
+        .map(function (k) { return '$' + summary.payoutsByPlace[k]; });
+      document.getElementById('sum-payouts').textContent = payVals.length ? payVals.join(' / ') : '—';
+
+      if (draftEntries.length === 0) {
+        listWrap.innerHTML = '<div class="bg-cardbg border border-dashed border-slate-700 rounded-2xl p-6 text-center text-xs text-slate-400">Tap players above to add them to this game.</div>';
+      } else {
+        var n = draftEntries.length;
+        listWrap.innerHTML = draftEntries.map(function (e) {
+          var p = roster.find(function (r) { return r.id === e.playerId; });
+          var name = p ? p.name : e.playerId;
+          var itemStat = summary.perEntry.find(function (x) { return x.playerId === e.playerId; }) || { pts: 0, payout: 0, net: 0 };
+
+          var placeOptions = '';
+          for (var pl = 1; pl <= n; pl++) {
+            placeOptions += '<option value="' + pl + '"' + (Number(e.place) === pl ? ' selected' : '') + '>#' + pl + '</option>';
+          }
+
+          return (
+            '<div class="bg-cardbg border border-slate-800 rounded-2xl p-2.5 flex items-center justify-between gap-2">' +
+              '<div class="min-w-0 flex-1">' +
+                '<div class="font-bold text-sm text-white truncate">' + escapeHtml(name) + '</div>' +
+                '<div class="text-[11px] text-slate-400 tabular-nums">' +
+                  itemStat.pts + ' pts • Pay $' + itemStat.payout + ' • ' +
+                  '<span class="' + (itemStat.net >= 0 ? 'text-emerald-400' : 'text-rose-400') + '">' +
+                    (itemStat.net >= 0 ? '+$' + itemStat.net : '-$' + Math.abs(itemStat.net)) +
+                  '</span>' +
+                '</div>' +
+              '</div>' +
+              '<div class="flex items-center gap-1 shrink-0 tabular-nums">' +
+                '<button type="button" onclick="toggleBuyIn('' + e.playerId + '', 'b1')" class="tap-btn px-2 py-1.5 rounded-lg text-[11px] font-extrabold border ' + (e.b1 ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300' : 'bg-cardelev border-slate-700 text-slate-500') + '">$10</button>' +
+                '<button type="button" onclick="toggleBuyIn('' + e.playerId + '', 'b2')" class="tap-btn px-2 py-1.5 rounded-lg text-[11px] font-extrabold border ' + (e.b2 ? 'bg-amber-500/20 border-amber-400 text-amber-300' : 'bg-cardelev border-slate-700 text-slate-500') + '">R1</button>' +
+                '<button type="button" onclick="toggleBuyIn('' + e.playerId + '', 'b3')" class="tap-btn px-2 py-1.5 rounded-lg text-[11px] font-extrabold border ' + (e.b3 ? 'bg-purple-500/20 border-purple-400 text-purple-300' : 'bg-cardelev border-slate-700 text-slate-500') + '">R2</button>' +
+                '<select aria-label="Finish place for ' + escapeHtml(name) + '" onchange="setPlace('' + e.playerId + '', this.value)" class="bg-cardelev border border-slate-700 rounded-lg px-2 py-1.5 text-xs font-extrabold text-white">' +
+                  placeOptions +
+                '</select>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+      }
+    }
+
+    function validateDraftEntries() {
+      var msgEl = document.getElementById('entry-validation-msg');
+      if (draftEntries.length < 2) {
+        msgEl.textContent = 'Select at least 2 players before saving.';
+        msgEl.classList.remove('hidden');
+        return false;
+      }
+      var places = draftEntries.map(function (e) { return Number(e.place); });
+      var uniquePlaces = new Set(places);
+      if (uniquePlaces.size !== draftEntries.length) {
+        msgEl.textContent = 'Each player must have a unique finish place (1 to ' + draftEntries.length + ').';
+        msgEl.classList.remove('hidden');
+        return false;
+      }
+      msgEl.classList.add('hidden');
+      return true;
+    }
+
+    function saveCurrentGame() {
+      if (!validateDraftEntries()) return;
+      var dateStr = document.getElementById('entry-date').value || getDefaultDate();
+      var id = dateStr + '_' + currentGameSlot;
+      var newSession = {
+        id: id,
+        date: dateStr,
+        gameNum: currentGameSlot,
+        entries: draftEntries.map(function (e) { return Object.assign({}, e); })
+      };
+      var idx = sessions.findIndex(function (s) { return s.id === id; });
+      if (idx >= 0) sessions[idx] = newSession;
+      else sessions.push(newSession);
+
+      persistLocalAndCloud();
+      showToast('Saved ' + dateStr + ' Game ' + currentGameSlot);
+      renderHistoryAndStandings();
+    }
+
+    function deleteCurrentGame() {
+      var dateStr = document.getElementById('entry-date').value || getDefaultDate();
+      var id = dateStr + '_' + currentGameSlot;
+      sessions = sessions.filter(function (s) { return s.id !== id; });
+      draftEntries = [];
+      persistLocalAndCloud();
+      renderEntryView();
+      renderHistoryAndStandings();
+      showToast('Deleted ' + dateStr + ' Game ' + currentGameSlot);
+    }
+
+    function renderHistoryAndStandings() {
+      var sel = document.getElementById('history-year-select');
+      var yearVal = sel ? sel.value : 'All-Time';
+      var vm = computeStatsViewModel(yearVal);
+
+      var tbody = document.getElementById('standings-tbody');
+      if (vm.rankedPlayers.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="py-6 text-center text-xs text-slate-400">No games found for ' + escapeHtml(yearVal) + '.</td></tr>';
+      } else {
+        tbody.innerHTML = vm.rankedPlayers.map(function (st) {
+          var rankBadge = st.rank === 1
+            ? '<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-amber-500/20 text-amber-300 font-black text-xs">1</span>'
+            : '<span class="text-slate-400 font-bold">' + st.rank + '</span>';
+          var netCls = st.netDollars >= 0 ? 'text-emerald-400' : 'text-rose-400';
+          var netStr = st.netDollars >= 0 ? '+$' + st.netDollars : '-$' + Math.abs(st.netDollars);
+          return (
+            '<tr class="hover:bg-cardelev/40">' +
+              '<td class="py-2.5 px-2.5">' + rankBadge + '</td>' +
+              '<td class="py-2.5 px-2.5 font-bold text-white whitespace-nowrap">' + escapeHtml(st.name) + '</td>' +
+              '<td class="py-2.5 px-2 text-right font-extrabold text-emerald-300">' + st.avgPts.toFixed(2) + '</td>' +
+              '<td class="py-2.5 px-2 text-right font-bold text-slate-200">' + st.totalPoints + '</td>' +
+              '<td class="py-2.5 px-2 text-right text-slate-300">' + st.gamesPlayed + '</td>' +
+              '<td class="py-2.5 px-2 text-right text-slate-300">$' + st.totalBuyIn + '</td>' +
+              '<td class="py-2.5 px-2.5 text-right font-extrabold ' + netCls + '">' + netStr + '</td>' +
+            '</tr>'
+          );
+        }).join('');
+      }
+
+      var sortedGames = vm.filteredSessions.slice().sort(function (a, b) {
+        return b.date.localeCompare(a.date) || (b.gameNum - a.gameNum);
+      });
+      document.getElementById('history-game-count').textContent = sortedGames.length + ' games';
+
+      var histList = document.getElementById('history-sessions-list');
+      histList.innerHTML = sortedGames.map(function (s) {
+        var sum = computeGameSummary(s.entries || []);
+        var winner = (s.entries || []).find(function (e) { return Number(e.place) === 1; });
+        var winPlayer = winner ? roster.find(function (p) { return p.id === winner.playerId; }) : null;
+        return (
+          '<button type="button" onclick="openSessionInEntry('' + s.date + '', ' + s.gameNum + ')" class="w-full text-left tap-btn bg-obsidian/70 hover:bg-cardelev border border-slate-800 rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-xs tabular-nums">' +
+            '<div>' +
+              '<span class="font-extrabold text-white">' + escapeHtml(s.date) + '</span> ' +
+              '<span class="text-emerald-400 font-bold">G' + s.gameNum + '</span> ' +
+              '<span class="text-slate-400">(' + sum.playerCount + 'p, $' + sum.pot + ')</span>' +
+            '</div>' +
+            '<div class="text-amber-300 font-bold truncate">1st: ' + escapeHtml(winPlayer ? winPlayer.name : '—') + '</div>' +
+          '</button>'
+        );
+      }).join('');
+    }
+
+    function openSessionInEntry(dateStr, gameNum) {
+      document.getElementById('entry-date').value = dateStr;
+      currentGameSlot = Number(gameNum) || 1;
+      loadSessionIntoDraft(dateStr, currentGameSlot);
+      switchTab('entry');
+    }
+
+    // =========================================================================
+    // ROSTER VIEW
+    // =========================================================================
+    function renderRosterView() {
+      var listEl = document.getElementById('roster-list');
+      listEl.innerHTML = roster.map(function (p) {
+        return (
+          '<div class="bg-cardbg border border-slate-800 rounded-2xl px-3 py-2.5 flex items-center justify-between gap-2">' +
+            '<div class="min-w-0">' +
+              '<div class="font-bold text-sm text-white truncate">' + escapeHtml(p.name) + (p.hidden ? ' <span class="text-[10px] text-slate-400">(Hidden)</span>' : '') + '</div>' +
+            '</div>' +
+            '<div class="flex items-center gap-1.5 shrink-0">' +
+              '<button type="button" onclick="startEditRoster('' + p.id + '')" class="tap-btn px-2.5 py-1.5 rounded-lg bg-cardelev border border-slate-700 text-xs font-bold text-slate-200">Edit</button>' +
+              '<button type="button" onclick="toggleHideRoster('' + p.id + '')" class="tap-btn px-2.5 py-1.5 rounded-lg bg-cardelev border border-slate-700 text-xs font-bold text-amber-300">' + (p.hidden ? 'Show' : 'Hide') + '</button>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join('');
+    }
+
+    function saveRosterPlayer() {
+      var inp = document.getElementById('roster-name-input');
+      var name = (inp ? inp.value : '').trim();
+      if (!name) {
+        showToast('Enter a player name', 'error');
+        return;
+      }
+      if (editingRosterId) {
+        var p = roster.find(function (r) { return r.id === editingRosterId; });
+        if (p) p.name = name;
+        editingRosterId = null;
+        document.getElementById('btn-save-roster').textContent = 'Add';
+        document.getElementById('btn-cancel-roster').classList.add('hidden');
+      } else {
+        var newId = 'plr_' + (Date.now().toString(36));
+        roster.push({ id: newId, name: name, email: '', hidden: false });
+      }
+      if (inp) inp.value = '';
+      persistLocalAndCloud();
+      renderRosterView();
+      renderEntryView();
+      showToast('Roster updated');
+    }
+
+    function startEditRoster(id) {
+      var p = roster.find(function (r) { return r.id === id; });
+      if (!p) return;
+      editingRosterId = id;
+      document.getElementById('roster-name-input').value = p.name;
+      document.getElementById('btn-save-roster').textContent = 'Save';
+      document.getElementById('btn-cancel-roster').classList.remove('hidden');
+    }
+
+    function cancelEditRoster() {
+      editingRosterId = null;
+      document.getElementById('roster-name-input').value = '';
+      document.getElementById('btn-save-roster').textContent = 'Add';
+      document.getElementById('btn-cancel-roster').classList.add('hidden');
+    }
+
+    function toggleHideRoster(id) {
+      var p = roster.find(function (r) { return r.id === id; });
+      if (!p) return;
+      p.hidden = !p.hidden;
+      persistLocalAndCloud();
+      renderRosterView();
+      renderEntryView();
+      renderHistoryAndStandings();
+    }
+
+    // =========================================================================
+    // BACKUP, IMPORT & ATOMIC RESET SAMPLE DATA
+    // =========================================================================
+    function openBackupModal() {
+      var m = document.getElementById('backup-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      var pinInp = document.getElementById('reset-sample-pin-input');
+      if (pinInp) pinInp.value = '';
+    }
+
+    function closeBackupModal() {
+      var m = document.getElementById('backup-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function exportJsonBackup() {
+      var payload = JSON.stringify({
+        exportedAt: new Date().toISOString(),
+        roster: roster,
+        sessions: sessions
+      }, null, 2);
+      var blob = new Blob([payload], { type: 'application/json' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'abington-poker-crew-backup.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Exported ' + sessions.length + ' games');
+    }
+
+    function importJsonFile(ev) {
+      var file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          var data = JSON.parse(e.target.result);
+          if (Array.isArray(data.roster)) roster = data.roster;
+          if (Array.isArray(data.sessions)) sessions = data.sessions;
+          persistLocalAndCloud();
+          renderEntryView();
+          renderHistoryAndStandings();
+          renderRosterView();
+          closeBackupModal();
+          showToast('Imported ' + sessions.length + ' games');
+        } catch (err) {
+          showToast('Invalid JSON file', 'error');
+        }
+      };
+      reader.readAsText(file);
+      ev.target.value = '';
+    }
+
+    function handleResetSampleData() {
+      var pinInp = document.getElementById('reset-sample-pin-input');
+      if ((pinInp ? pinInp.value : '').trim() !== RESET_SAMPLE_PIN) {
+        showToast('Invalid Reset PIN. Enter 0000 to reset sample data.', 'error');
+        if (pinInp) pinInp.focus();
+        return;
+      }
+      if (pinInp) pinInp.value = '';
+
+      var nextRoster = INITIAL_ROSTER.map(function (p) { return Object.assign({}, p); });
+      var nextSessions = buildInitialSessions();
+
+      roster = nextRoster;
+      sessions = nextSessions;
+      safeSetStorage(STORAGE_KEYS.ROSTER, JSON.stringify(roster));
+      safeSetStorage(STORAGE_KEYS.SESSIONS, JSON.stringify(sessions));
+      safeRemoveStorage(STORAGE_KEYS.LEASE);
+
+      editingRosterId = null;
+      currentGameSlot = 1;
+      var defDate = getDefaultDate();
+      document.getElementById('entry-date').value = defDate;
+      draftEntries = [];
+      loadSessionIntoDraft(defDate, 1);
+
+      closeBackupModal();
+
+      var yrSel = document.getElementById('history-year-select');
+      if (yrSel) yrSel.value = 'All-Time';
+
+      renderEntryView();
+      renderHistoryAndStandings();
+      renderRosterView();
+
+      if (fbDb && currentAuthUser && rootRef) {
+        rootRef.set({
+          roster: nextRoster,
+          sessions: nextSessions,
+          passcode: getClubPasscode(),
+          updatedAt: Date.now()
+        }).then(function () {
+          showToast('Reset complete: 17 players & ' + nextSessions.length + ' games saved to cloud.');
+        }).catch(function (err) {
+          showToast('Reset saved locally; cloud write error: ' + (err && err.message || 'denied'), 'error');
+        });
+      } else {
+        showToast('Loaded 17 players & ' + nextSessions.length + ' games locally.');
+      }
+    }
+
+    function persistLocalAndCloud() {
+      safeSetStorage(STORAGE_KEYS.ROSTER, JSON.stringify(roster));
+      safeSetStorage(STORAGE_KEYS.SESSIONS, JSON.stringify(sessions));
+      if (fbDb && currentAuthUser && rootRef) {
+        rootRef.set({
+          roster: roster,
+          sessions: sessions,
+          passcode: getClubPasscode(),
+          updatedAt: Date.now()
+        }).catch(function () {});
+      }
+    }
+
+    // =========================================================================
+    // LOCK / UNLOCK & TOASTS
+    // =========================================================================
+    function unlockWithPin() {
+      var inp = document.getElementById('unlock-pin-input');
+      var entered = (inp ? inp.value : '').trim();
+      if (entered === getClubPasscode() || entered === RESET_SAMPLE_PIN) {
+        if (inp) inp.value = '';
+        document.getElementById('lock-overlay').classList.add('hidden');
+        playVikingHorn('unlock');
+        resetLockTimer();
+        renderEntryView();
+        renderHistoryAndStandings();
+      } else {
+        showToast('Incorrect passcode', 'error');
+        if (inp) inp.focus();
+      }
+    }
+
+    function lockAppNow() {
+      document.getElementById('lock-overlay').classList.remove('hidden');
+      var inp = document.getElementById('unlock-pin-input');
+      if (inp) { inp.value = ''; inp.focus(); }
+    }
+
+    function resetLockTimer() {
+      if (lockTimer) clearTimeout(lockTimer);
+      lockTimer = setTimeout(function () {
+        lockAppNow();
+      }, LOCK_TIMEOUT_MS);
+    }
+
+    function showToast(msg, type) {
+      var container = document.getElementById('toast-container');
+      if (!container) return;
+      var el = document.createElement('div');
+      var cls = type === 'error'
+        ? 'bg-rose-950/95 border-rose-500 text-rose-100'
+        : 'bg-slate-900/95 border-emerald-500 text-emerald-100';
+      el.className = 'px-4 py-2.5 rounded-2xl border text-xs font-extrabold shadow-xl ' + cls;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(function () {
+        el.remove();
+      }, 2800);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, function (m) {
+        return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m];
+      });
+    }
+
+    // =========================================================================
+    // INIT
+    // =========================================================================
+    (function init() {
+      loadInitialState();
+      updateSoundButton();
+      var defDate = getDefaultDate();
+      var dateInput = document.getElementById('entry-date');
+      if (dateInput) dateInput.value = defDate;
+      loadSessionIntoDraft(defDate, currentGameSlot);
+      renderEntryView();
+      renderHistoryAndStandings();
+      renderRosterView();
+      playVikingHorn('launch');
+    })();
+  </script>
+</body>
+</html>
