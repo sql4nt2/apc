@@ -1,29 +1,9 @@
 <!--
 ===============================================================================
-VERSION: v1.06 | DATE: 2026-12-17
+VERSION: v1.05 | DATE: 2026-12-17
 ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
 ===============================================================================
-[v1.06] [2026-12-17] Current Update:
-  1. Clock Screen & Horizontal Full-Screen Display:
-     - Default 12-minute rounds, no ante, editable blind/ante/color-up
-       schedule defaulting to 1,2; 2,4; 3,5 -> color-up pause -> 5,10;
-       10,20; 15,30; 20,40 -> color-up pause -> 25,50; 50,100; 75,150 ->
-       color-up pause -> 100,200; 150,300; 200,400; 250,500; 300,600;
-       400,800; 500,1000; 750,1500; 1000,2000 (never ends).
-     - Loud warning bell 1 minute prior to color-up pause; loud buzzer at
-       round end with auto-pause; indefinite pause on color-up until resumed.
-     - Take Control link on Clock screen; required to adjust clock or settings.
-     - Resets clock & blinds when a new game is seated; blocks seating new
-       games until all games after 2026-12-18 have finishing places assigned
-       to all players and posted.
-     - Automatic full-screen clock & blind view when phone is horizontal.
-  2. Settings Screen (Firebase-Synced):
-     - Buy-in amount (default $10, up to $100), "Vu Rule" rebuy amount
-       (default $15), Rebuy limit (default 2), Rebuy By blind level
-       (default 75,150), and "Vu Rule" by (defaults to 2 blind levels prior
-       to Rebuy By).
-
-[v1.05] [2026-12-17] Prior Update:
+[v1.05] [2026-12-17] Current Update:
   1. 4-State Buy-In Spinner & Immediate Stats Sync: Seated players start at 0
      buy-ins ($0), cycling 0 -> 1 ($10) -> 2 ($20) -> 3 ($35) -> 0. Clicking
      "+ Seat" or a buy-in button immediately posts/persists to Stats history.
@@ -99,7 +79,7 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#090d16" />
-  <title>Abington Poker Crew v1.06</title>
+  <title>Abington Poker Crew v1.05</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -167,11 +147,9 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
       background-repeat: repeat;
       background-size: 340px 340px;
     }
+    /* Strict mobile containment for Data Entry form controls */
     #view-entry, #view-entry * {
       min-width: 0;
-    }
-    .tabular-nums {
-      font-variant-numeric: tabular-nums;
     }
   </style>
 </head>
@@ -179,42 +157,7 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
   <div class="apc-bg-pattern" aria-hidden="true"></div>
 
   <!-- Toast Notification Container -->
-  <div id="toast-container" class="pointer-events-none fixed top-24 left-1/2 z-[70] w-[92%] max-w-md -translate-x-1/2 space-y-2"></div>
-
-  <!-- ==================== HORIZONTAL FULL-SCREEN CLOCK OVERLAY ==================== -->
-  <div id="clock-landscape-overlay" class="fixed inset-0 z-[60] hidden flex-col items-center justify-between bg-slate-950 p-4 sm:p-6 text-center select-none">
-    <div class="flex w-full items-center justify-between gap-2">
-      <div class="flex items-center gap-2 text-xs sm:text-sm font-bold">
-        <span id="fs-level-badge" class="rounded-full bg-emerald-500/20 border border-emerald-500/40 px-2.5 py-0.5 text-emerald-300">Level 1</span>
-        <span id="fs-status-badge" class="rounded-full bg-amber-500/20 border border-amber-500/40 px-2.5 py-0.5 text-amber-300">PAUSED</span>
-      </div>
-      <div class="flex items-center gap-2">
-        <button type="button" data-action="unlock-audio" class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-xs font-semibold text-slate-200 hover:bg-slate-800">
-          Sound: <span class="audio-status-label">On</span>
-        </button>
-        <button type="button" data-action="exit-clock-fullscreen" class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-xs font-bold text-white hover:bg-slate-800">
-          Exit
-        </button>
-      </div>
-    </div>
-
-    <div class="flex flex-1 flex-col items-center justify-center w-full gap-1 sm:gap-2">
-      <div id="fs-timer-display" class="tabular-nums text-[22vw] sm:text-[18vw] leading-none font-black tracking-tight text-white">
-        12:00
-      </div>
-      <div id="fs-blinds-display" class="text-4xl sm:text-6xl font-extrabold text-emerald-400 tracking-tight">
-        1 / 2
-      </div>
-      <div id="fs-ante-display" class="text-sm sm:text-lg font-semibold text-slate-400">
-        No Ante
-      </div>
-    </div>
-
-    <div class="flex w-full items-center justify-between border-t border-slate-800 pt-2.5 text-xs sm:text-sm font-semibold text-slate-300">
-      <span id="fs-next-level-display">Next: 2 / 4</span>
-      <span id="fs-players-info" class="text-amber-300"></span>
-    </div>
-  </div>
+  <div id="toast-container" class="pointer-events-none fixed top-24 left-1/2 z-50 w-[92%] max-w-md -translate-x-1/2 space-y-2"></div>
 
   <!-- ==================== AUTHENTICATION LOGIN GATE ==================== -->
   <section id="auth-gate" class="relative z-10 mx-auto flex min-h-screen max-w-md items-center px-4 py-10">
@@ -233,7 +176,7 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
         </div>
         <div>
           <h1 class="text-lg font-extrabold tracking-tight text-white">Abington Poker Crew</h1>
-          <p class="text-xs text-slate-400">Crew sign-in required for live games, clock &amp; stats</p>
+          <p class="text-xs text-slate-400">Crew sign-in required for live games &amp; stats</p>
         </div>
       </div>
 
@@ -310,7 +253,7 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
             </svg>
           </div>
           <h1 class="text-sm font-extrabold tracking-tight text-white sm:text-base truncate">
-            Abington Poker Crew <span class="text-[11px] font-medium text-white">v1.06</span>
+            Abington Poker Crew <span class="text-[11px] font-medium text-white">v1.05</span>
           </h1>
         </div>
       </div>
@@ -398,26 +341,16 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
       </div>
 
       <div class="mx-auto w-full max-w-4xl px-2.5 pb-2 sm:px-5">
-        <div class="grid w-full grid-cols-5 gap-1 rounded-xl bg-slate-900 p-1 border border-slate-800" role="tablist">
+        <div class="grid w-full grid-cols-3 gap-1 rounded-xl bg-slate-900 p-1 border border-slate-800" role="tablist">
           <button
             id="tab-btn-entry"
             type="button"
             role="tab"
             data-action="switch-tab"
             data-tab="entry"
-            class="min-w-0 truncate rounded-lg py-1.5 px-1 text-[10px] sm:text-xs font-bold transition-all bg-emerald-600 text-white shadow-sm"
+            class="min-w-0 truncate rounded-lg py-1.5 px-1 text-[11px] sm:text-xs font-bold transition-all bg-emerald-600 text-white shadow-sm"
           >
             Data Entry
-          </button>
-          <button
-            id="tab-btn-clock"
-            type="button"
-            role="tab"
-            data-action="switch-tab"
-            data-tab="clock"
-            class="min-w-0 truncate rounded-lg py-1.5 px-1 text-[10px] sm:text-xs font-bold transition-all text-slate-400 hover:text-white"
-          >
-            Clock
           </button>
           <button
             id="tab-btn-history"
@@ -425,7 +358,7 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
             role="tab"
             data-action="switch-tab"
             data-tab="history"
-            class="min-w-0 truncate rounded-lg py-1.5 px-1 text-[10px] sm:text-xs font-bold transition-all text-slate-400 hover:text-white"
+            class="min-w-0 truncate rounded-lg py-1.5 px-1 text-[11px] sm:text-xs font-bold transition-all text-slate-400 hover:text-white"
           >
             Stats
           </button>
@@ -435,19 +368,9 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
             role="tab"
             data-action="switch-tab"
             data-tab="roster"
-            class="min-w-0 truncate rounded-lg py-1.5 px-1 text-[10px] sm:text-xs font-bold transition-all text-slate-400 hover:text-white"
+            class="min-w-0 truncate rounded-lg py-1.5 px-1 text-[11px] sm:text-xs font-bold transition-all text-slate-400 hover:text-white"
           >
             Roster
-          </button>
-          <button
-            id="tab-btn-settings"
-            type="button"
-            role="tab"
-            data-action="switch-tab"
-            data-tab="settings"
-            class="min-w-0 truncate rounded-lg py-1.5 px-1 text-[10px] sm:text-xs font-bold transition-all text-slate-400 hover:text-white"
-          >
-            Settings
           </button>
         </div>
       </div>
@@ -477,9 +400,6 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
             </button>
           </div>
         </div>
-
-        <!-- Post-Dec-18 Incomplete Game Seating Gate Banner -->
-        <div id="entry-incomplete-gate-banner" class="hidden w-full rounded-xl border border-amber-500/40 bg-amber-950/85 p-2.5 text-xs font-semibold text-amber-100"></div>
 
         <div class="w-full max-w-full rounded-2xl border border-slate-800 bg-slate-900/95 p-2 sm:p-3 shadow-xl space-y-2 overflow-visible">
           <!-- Game Night Date line -->
@@ -651,69 +571,7 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
         </div>
       </section>
 
-      <!-- ==================== TAB 2: CLOCK ==================== -->
-      <section id="view-clock" class="hidden w-full max-w-full space-y-3 overflow-x-hidden">
-        <div class="rounded-2xl border border-slate-800 bg-slate-900/95 p-3.5 sm:p-4 shadow-xl space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <span id="clock-level-badge" class="rounded-full bg-emerald-500/20 border border-emerald-500/40 px-2.5 py-0.5 text-xs font-bold text-emerald-300">Level 1</span>
-              <span id="clock-status-badge" class="rounded-full bg-amber-500/20 border border-amber-500/40 px-2.5 py-0.5 text-xs font-bold text-amber-300">PAUSED</span>
-            </div>
-            <div class="flex items-center gap-2 text-xs">
-              <button type="button" data-action="header-control-toggle" id="clock-take-control-link" class="font-bold text-amber-300 underline decoration-amber-400/60 underline-offset-2 hover:text-amber-200">
-                Take Control
-              </button>
-              <button type="button" data-action="unlock-audio" class="rounded-lg border border-slate-700 bg-slate-950 px-2 py-1 text-[11px] font-semibold text-slate-200 hover:bg-slate-800">
-                Audio: <span class="audio-status-label">On</span>
-              </button>
-              <button type="button" data-action="enter-clock-fullscreen" class="rounded-lg border border-cyan-500/40 bg-cyan-500/15 px-2 py-1 text-[11px] font-bold text-cyan-200 hover:bg-cyan-500/25">
-                Full Screen
-              </button>
-            </div>
-          </div>
-
-          <div class="rounded-2xl border border-slate-800 bg-slate-950/90 py-6 px-3 text-center space-y-1.5">
-            <div id="clock-timer-display" class="tabular-nums text-6xl sm:text-7xl font-black tracking-tight text-white">12:00</div>
-            <div id="clock-blinds-display" class="text-3xl sm:text-4xl font-extrabold text-emerald-400">1 / 2</div>
-            <div id="clock-ante-display" class="text-xs sm:text-sm font-semibold text-slate-400">No Ante</div>
-            <div id="clock-next-display" class="pt-1 text-xs font-semibold text-slate-300">Next: 2 / 4</div>
-          </div>
-
-          <!-- Play / Pause & Level Controls -->
-          <div class="grid grid-cols-4 gap-2">
-            <button id="clock-prev-btn" type="button" data-action="clock-prev-level" class="rounded-xl border border-slate-700 bg-slate-800 py-2.5 text-xs font-bold text-white hover:bg-slate-700 disabled:opacity-40">&laquo; Prev</button>
-            <button id="clock-play-pause-btn" type="button" data-action="clock-toggle-play" class="col-span-2 rounded-xl bg-emerald-500 py-2.5 text-sm font-extrabold text-slate-950 shadow hover:bg-emerald-400 active:scale-[0.98]">Play</button>
-            <button id="clock-next-btn" type="button" data-action="clock-next-level" class="rounded-xl border border-slate-700 bg-slate-800 py-2.5 text-xs font-bold text-white hover:bg-slate-700 disabled:opacity-40">Next &raquo;</button>
-          </div>
-
-          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div class="flex items-center gap-1.5">
-              <button id="clock-minus-1m-btn" type="button" data-action="clock-adjust-sec" data-delta="-60" class="rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 font-semibold text-slate-200 hover:bg-slate-800 disabled:opacity-40">-1m</button>
-              <button id="clock-plus-1m-btn" type="button" data-action="clock-adjust-sec" data-delta="60" class="rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 font-semibold text-slate-200 hover:bg-slate-800 disabled:opacity-40">+1m</button>
-              <button id="clock-reset-lvl-btn" type="button" data-action="clock-reset-level" class="rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 font-semibold text-slate-200 hover:bg-slate-800 disabled:opacity-40">Reset Lvl</button>
-            </div>
-            <button id="clock-reset-all-btn" type="button" data-action="clock-reset-all" class="rounded-lg border border-amber-500/40 bg-amber-500/15 px-2.5 py-1 font-bold text-amber-200 hover:bg-amber-500/25 disabled:opacity-40">Reset Clock</button>
-          </div>
-
-          <!-- Progression Timing & Blind Schedule -->
-          <div class="border-t border-slate-800 pt-3 space-y-2.5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Progression Timing &amp; Blinds</h3>
-              <label class="inline-flex items-center gap-1.5 text-xs text-slate-300">
-                <span>Minutes/Round</span>
-                <input id="clock-round-minutes" type="number" min="1" max="120" value="12" class="w-16 rounded-lg border border-slate-700 bg-slate-950 px-2 py-1 text-xs font-bold text-white text-center focus:border-emerald-500 focus:outline-none disabled:opacity-50" />
-              </label>
-            </div>
-            <div id="clock-schedule-list" class="max-h-72 overflow-y-auto space-y-1 pr-1 matrix-scroll"></div>
-            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-              <button id="clock-restore-default-btn" type="button" data-action="clock-restore-defaults" class="rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 text-xs font-semibold text-slate-300 hover:bg-slate-800 disabled:opacity-40">Restore Default Blinds</button>
-              <span class="text-[11px] text-slate-400">Take control to edit rounds or blinds.</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ==================== TAB 3: STATS ==================== -->
+      <!-- ==================== TAB 2: STATS ==================== -->
       <section id="view-history" class="hidden w-full max-w-full space-y-3 overflow-x-hidden">
         <div class="w-full rounded-2xl border border-slate-800 bg-slate-900/95 px-3 py-2.5 shadow-xl">
           <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 text-xs">
@@ -754,7 +612,7 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
         </div>
       </section>
 
-      <!-- ==================== TAB 4: ROSTER ==================== -->
+      <!-- ==================== TAB 3: ROSTER ==================== -->
       <section id="view-roster" class="hidden w-full max-w-full space-y-3 overflow-x-hidden">
         <div class="rounded-2xl border border-slate-800 bg-slate-900/95 p-3.5 shadow-xl space-y-3">
           <div>
@@ -788,59 +646,6 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
           </div>
 
           <div id="roster-list-container" class="space-y-2"></div>
-        </div>
-      </section>
-
-      <!-- ==================== TAB 5: SETTINGS ==================== -->
-      <section id="view-settings" class="hidden w-full max-w-full space-y-3 overflow-x-hidden">
-        <div class="rounded-2xl border border-slate-800 bg-slate-900/95 p-4 shadow-xl space-y-4">
-          <div class="flex items-center justify-between gap-2">
-            <div>
-              <h2 class="text-sm sm:text-base font-bold text-white">Game &amp; Rebuy Settings</h2>
-              <p class="text-xs text-slate-400">Synced across devices. Take control to modify settings.</p>
-            </div>
-            <button type="button" data-action="header-control-toggle" id="settings-take-control-link" class="shrink-0 text-xs font-bold text-amber-300 underline decoration-amber-400/60 underline-offset-2 hover:text-amber-200">
-              Take Control
-            </button>
-          </div>
-
-          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div class="rounded-xl border border-slate-800 bg-slate-950 p-3 space-y-1.5">
-              <label for="setting-buyin-amount" class="block text-xs font-bold uppercase tracking-wider text-slate-300">Buy-in Amount ($1–$100)</label>
-              <input id="setting-buyin-amount" type="number" min="1" max="100" step="1" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm font-bold text-white focus:border-emerald-500 focus:outline-none disabled:opacity-50" />
-              <p class="text-[11px] text-slate-400">Default: $10. Standard buy-in and regular rebuy amount.</p>
-            </div>
-
-            <div class="rounded-xl border border-slate-800 bg-slate-950 p-3 space-y-1.5">
-              <label for="setting-vu-amount" class="block text-xs font-bold uppercase tracking-wider text-slate-300">"Vu Rule" Rebuy Amount</label>
-              <input id="setting-vu-amount" type="number" min="1" max="200" step="1" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm font-bold text-white focus:border-emerald-500 focus:outline-none disabled:opacity-50" />
-              <p class="text-[11px] text-slate-400">Default: $15. Applied when a player reaches the rebuy limit.</p>
-            </div>
-
-            <div class="rounded-xl border border-slate-800 bg-slate-950 p-3 space-y-1.5">
-              <label for="setting-rebuy-limit" class="block text-xs font-bold uppercase tracking-wider text-slate-300">Rebuy Limit</label>
-              <input id="setting-rebuy-limit" type="number" min="0" max="10" step="1" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm font-bold text-white focus:border-emerald-500 focus:outline-none disabled:opacity-50" />
-              <p class="text-[11px] text-slate-400">Default: 2. Maximum number of rebuys allowed per player.</p>
-            </div>
-
-            <div class="rounded-xl border border-slate-800 bg-slate-950 p-3 space-y-1.5">
-              <label for="setting-rebuy-by" class="block text-xs font-bold uppercase tracking-wider text-slate-300">Rebuy By (Blind Level)</label>
-              <select id="setting-rebuy-by" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm font-bold text-white focus:border-emerald-500 focus:outline-none disabled:opacity-50"></select>
-              <p class="text-[11px] text-slate-400">Once this blind level completes, no further rebuys are allowed.</p>
-            </div>
-
-            <div class="rounded-xl border border-slate-800 bg-slate-950 p-3 space-y-1.5 sm:col-span-2">
-              <label for="setting-vu-by" class="block text-xs font-bold uppercase tracking-wider text-slate-300">"Vu Rule" By (Blind Level)</label>
-              <select id="setting-vu-by" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm font-bold text-white focus:border-emerald-500 focus:outline-none disabled:opacity-50"></select>
-              <p class="text-[11px] text-slate-400">Defaults to 2 blind levels prior to Rebuy By.</p>
-            </div>
-          </div>
-
-          <div class="flex justify-end pt-1">
-            <button id="save-settings-btn" type="button" data-action="save-settings" class="rounded-xl bg-emerald-500 px-4 py-2 text-xs sm:text-sm font-extrabold text-slate-950 hover:bg-emerald-400 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed">
-              Save Settings
-            </button>
-          </div>
         </div>
       </section>
     </main>
@@ -1001,8 +806,6 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
         LEASE: 'apc_control_lease_v4',
         SESSION_ID: 'apc_session_id_v4',
         SCOREKEEPER: 'apc_scorekeeper_label_v4',
-        CLOCK: 'apc_clock_v1',
-        SETTINGS: 'apc_settings_v1',
       };
 
       var DB_PATHS = {
@@ -1011,66 +814,14 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
         SESSIONS: 'apc_club_v1/sessions',
         PASSCODE: 'apc_club_v1/passcode',
         LEASE: 'apc_club_v1/lease',
-        CLOCK: 'apc_club_v1/clock',
-        SETTINGS: 'apc_club_v1/settings',
       };
 
       var DEFAULT_PASSCODE = '2468';
       var RESET_SAMPLE_PIN = '0000';
       var CONTROL_LEASE_MS = 5 * 60 * 1000;
       var RECENT_TAKEOVER_WINDOW_MS = 6 * 60 * 1000;
+      var BUY_IN_VALUES = { b1: 10, b2: 10, b3: 15 };
       var TROPHY_MIN_GAMES = 30;
-      var COMPLETION_GATE_AFTER_DATE = '2026-12-18';
-
-      function getDefaultBlindLevels() {
-        return [
-          { type: 'blind', sb: 1,    bb: 2,    ante: 0, neverEnds: false },
-          { type: 'blind', sb: 2,    bb: 4,    ante: 0, neverEnds: false },
-          { type: 'blind', sb: 3,    bb: 5,    ante: 0, neverEnds: false },
-          { type: 'break', label: 'Color-Up Pause' },
-          { type: 'blind', sb: 5,    bb: 10,   ante: 0, neverEnds: false },
-          { type: 'blind', sb: 10,   bb: 20,   ante: 0, neverEnds: false },
-          { type: 'blind', sb: 15,   bb: 30,   ante: 0, neverEnds: false },
-          { type: 'blind', sb: 20,   bb: 40,   ante: 0, neverEnds: false },
-          { type: 'break', label: 'Color-Up Pause' },
-          { type: 'blind', sb: 25,   bb: 50,   ante: 0, neverEnds: false },
-          { type: 'blind', sb: 50,   bb: 100,  ante: 0, neverEnds: false },
-          { type: 'blind', sb: 75,   bb: 150,  ante: 0, neverEnds: false },
-          { type: 'break', label: 'Color-Up Pause' },
-          { type: 'blind', sb: 100,  bb: 200,  ante: 0, neverEnds: false },
-          { type: 'blind', sb: 150,  bb: 300,  ante: 0, neverEnds: false },
-          { type: 'blind', sb: 200,  bb: 400,  ante: 0, neverEnds: false },
-          { type: 'blind', sb: 250,  bb: 500,  ante: 0, neverEnds: false },
-          { type: 'blind', sb: 300,  bb: 600,  ante: 0, neverEnds: false },
-          { type: 'blind', sb: 400,  bb: 800,  ante: 0, neverEnds: false },
-          { type: 'blind', sb: 500,  bb: 1000, ante: 0, neverEnds: false },
-          { type: 'blind', sb: 750,  bb: 1500, ante: 0, neverEnds: false },
-          { type: 'blind', sb: 1000, bb: 2000, ante: 0, neverEnds: true  },
-        ];
-      }
-
-      function getDefaultClockState() {
-        var mins = 12;
-        return {
-          status: 'paused',
-          levelIndex: 0,
-          roundMinutes: mins,
-          remainingMs: mins * 60 * 1000,
-          startedAt: null,
-          levels: getDefaultBlindLevels(),
-          updatedAt: Date.now(),
-        };
-      }
-
-      function getDefaultSettings() {
-        return {
-          buyInAmount: 10,
-          vuRebuyAmount: 15,
-          rebuyLimit: 2,
-          rebuyByLevelIndex: 11, // 75, 150
-          vuRuleByLevelIndex: 9, // 25, 50 (2 blind levels prior)
-        };
-      }
 
       var memoryStorage = new Map();
 
@@ -1098,73 +849,6 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
           if (typeof window !== 'undefined' && window.localStorage) {
             window.localStorage.removeItem(key);
           }
-        } catch (err) {}
-      }
-
-      /* =====================================================================
-       * WEB AUDIO ALERTS (Warning Bell & Round-End Buzzer)
-       * ===================================================================== */
-      var audioCtx = null;
-      var audioEnabled = true;
-      var lastWarnedKey = '';
-      var lastBuzzedKey = '';
-
-      function ensureAudioContext() {
-        if (!audioEnabled) return null;
-        try {
-          if (!audioCtx) {
-            var AC = window.AudioContext || window.webkitAudioContext;
-            if (!AC) return null;
-            audioCtx = new AC();
-          }
-          if (audioCtx.state === 'suspended') {
-            audioCtx.resume().catch(function () {});
-          }
-          return audioCtx;
-        } catch (err) {
-          return null;
-        }
-      }
-
-      function playWarningBell() {
-        var ctx = ensureAudioContext();
-        if (!ctx) return;
-        try {
-          var now = ctx.currentTime;
-          [0, 0.35].forEach(function (offset) {
-            var osc = ctx.createOscillator();
-            var gain = ctx.createGain();
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(1046.5, now + offset);
-            osc.frequency.exponentialRampToValueAtTime(880, now + offset + 0.28);
-            gain.gain.setValueAtTime(0.001, now + offset);
-            gain.gain.linearRampToValueAtTime(0.45, now + offset + 0.02);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.32);
-            osc.connect(gain);
-            gain.connect(ctx.destination);
-            osc.start(now + offset);
-            osc.stop(now + offset + 0.34);
-          });
-        } catch (err) {}
-      }
-
-      function playLoudBuzzer() {
-        var ctx = ensureAudioContext();
-        if (!ctx) return;
-        try {
-          var now = ctx.currentTime;
-          var osc = ctx.createOscillator();
-          var gain = ctx.createGain();
-          osc.type = 'sawtooth';
-          osc.frequency.setValueAtTime(190, now);
-          gain.gain.setValueAtTime(0.001, now);
-          gain.gain.linearRampToValueAtTime(0.45, now + 0.03);
-          gain.gain.setValueAtTime(0.45, now + 0.7);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.95);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(now);
-          osc.stop(now + 1.0);
         } catch (err) {}
       }
 
@@ -1224,10 +908,10 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
       function buildInitialSessions() {
         var rng = buildSeededRng(20261216);
         var weights = {
-          plr_1: 100, plr_2: 96, plr_3: 92, plr_4: 88,
-          plr_5: 76,  plr_6: 72, plr_7: 68, plr_8: 64,
-          plr_9: 60,  plr_10: 56, plr_11: 52,
-          plr_12: 28, plr_13: 22, plr_14: 16,
+          plr_1: 100, plr_2: 96, plr_3: 92, plr_4: 88,   // >45 GP/yr
+          plr_5: 76,  plr_6: 72, plr_7: 68, plr_8: 64,   // 25-45 GP/yr
+          plr_9: 60,  plr_10: 56, plr_11: 52,            // 25-45 GP/yr
+          plr_12: 28, plr_13: 22, plr_14: 16,            // <25 GP/yr
         };
         var ids = INITIAL_ROSTER.map(function (p) { return p.id; });
         var result = [];
@@ -1240,7 +924,7 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
         yearConfigs.forEach(function (cfg) {
           var fridays = getFridaysInYear(cfg.year, cfg.nights);
           fridays.forEach(function (dateStr) {
-            var nightCount = 7 + Math.floor(rng() * 5);
+            var nightCount = 7 + Math.floor(rng() * 5); // 7 to 11 players each night
             var scored = ids.map(function (id) {
               var w = weights[id] || 40;
               return { id: id, score: -Math.log(Math.max(1e-6, rng())) / w };
@@ -1262,7 +946,6 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
                 var lvl = r < 0.48 ? 1 : r < 0.82 ? 2 : 3;
                 return {
                   playerId: pid,
-                  buyInLevel: lvl,
                   b1: true,
                   b2: lvl >= 2,
                   b3: lvl >= 3,
@@ -1291,8 +974,6 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
       var currentConnLabel = 'Connecting';
       var roster = [];
       var sessions = [];
-      var clockState = getDefaultClockState();
-      var appSettings = getDefaultSettings();
       var cloudPasscode = DEFAULT_PASSCODE;
       var cloudLease = null;
       var activeTab = 'entry';
@@ -1312,7 +993,6 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
       var statsSortKey = 'default';
       var statsSortDir = 'desc';
       var statsSortSessionId = '';
-      var manualClockFullscreen = false;
 
       function normalizeEmail(val) {
         return String(val || '').trim().toLowerCase();
@@ -1418,7 +1098,6 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
 
         updateSyncBadge(currentConnStatus, currentConnLabel);
         updateControlUI();
-        updateOrientationFullscreen();
       }
 
       function normalizeArrayFromFirebase(val) {
@@ -1452,7 +1131,6 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
             entries: normalizeArrayFromFirebase(s.entries).map(function (e) {
               return {
                 playerId: e.playerId,
-                buyInLevel: e.buyInLevel !== undefined && e.buyInLevel !== null ? Number(e.buyInLevel) : undefined,
                 b1: Boolean(e.b1),
                 b2: Boolean(e.b2),
                 b3: Boolean(e.b3),
@@ -1461,50 +1139,6 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
             }),
           };
         });
-      }
-
-      function normalizeClockFromFirebase(val) {
-        if (!val || typeof val !== 'object') return getDefaultClockState();
-        var levels = normalizeArrayFromFirebase(val.levels);
-        if (levels.length === 0) levels = getDefaultBlindLevels();
-        var mins = Math.max(1, Math.min(120, Number(val.roundMinutes) || 12));
-        var idx = Math.max(0, Math.min(levels.length - 1, Number(val.levelIndex) || 0));
-        return {
-          status: val.status === 'running' ? 'running' : 'paused',
-          levelIndex: idx,
-          roundMinutes: mins,
-          remainingMs: val.remainingMs !== undefined ? Math.max(0, Number(val.remainingMs)) : mins * 60 * 1000,
-          startedAt: val.startedAt ? Number(val.startedAt) : null,
-          levels: levels,
-          updatedAt: val.updatedAt || Date.now(),
-        };
-      }
-
-      function normalizeSettingsFromFirebase(val) {
-        var def = getDefaultSettings();
-        if (!val || typeof val !== 'object') return def;
-        var buyIn = Math.max(1, Math.min(100, Number(val.buyInAmount) || def.buyInAmount));
-        var vuAmt = Math.max(1, Math.min(200, Number(val.vuRebuyAmount) || def.vuRebuyAmount));
-        var limit = val.rebuyLimit !== undefined ? Math.max(0, Math.min(10, Number(val.rebuyLimit))) : def.rebuyLimit;
-        var rebuyBy = val.rebuyByLevelIndex !== undefined ? Number(val.rebuyByLevelIndex) : def.rebuyByLevelIndex;
-        var vuBy = val.vuRuleByLevelIndex !== undefined ? Number(val.vuRuleByLevelIndex) : getTwoBlindLevelsPrior(rebuyBy);
-        return {
-          buyInAmount: buyIn,
-          vuRebuyAmount: vuAmt,
-          rebuyLimit: limit,
-          rebuyByLevelIndex: rebuyBy,
-          vuRuleByLevelIndex: vuBy,
-        };
-      }
-
-      function getTwoBlindLevelsPrior(levelIndex) {
-        var blindIndices = [];
-        clockState.levels.forEach(function (lv, idx) {
-          if (lv.type === 'blind') blindIndices.push(idx);
-        });
-        var pos = blindIndices.indexOf(Number(levelIndex));
-        if (pos === -1) return blindIndices[0] || 0;
-        return blindIndices[Math.max(0, pos - 2)];
       }
 
       function getSessionId() {
@@ -1549,13 +1183,9 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
           var rawSessions = safeGetStorage(STORAGE_KEYS.SESSIONS);
           var rawPass = safeGetStorage(STORAGE_KEYS.PASSCODE);
           var rawLease = safeGetStorage(STORAGE_KEYS.LEASE);
-          var rawClock = safeGetStorage(STORAGE_KEYS.CLOCK);
-          var rawSettings = safeGetStorage(STORAGE_KEYS.SETTINGS);
 
           roster = rawRoster ? normalizeRosterFromFirebase(JSON.parse(rawRoster)) : INITIAL_ROSTER.map(function (p) { return Object.assign({}, p); });
           sessions = rawSessions ? normalizeSessionsFromFirebase(JSON.parse(rawSessions)) : buildInitialSessions();
-          clockState = rawClock ? normalizeClockFromFirebase(JSON.parse(rawClock)) : getDefaultClockState();
-          appSettings = rawSettings ? normalizeSettingsFromFirebase(JSON.parse(rawSettings)) : getDefaultSettings();
           if (rawPass && rawPass.trim()) cloudPasscode = rawPass.trim();
           if (rawLease) cloudLease = JSON.parse(rawLease);
 
@@ -1568,8 +1198,6 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
         } catch (err) {
           roster = INITIAL_ROSTER.map(function (p) { return Object.assign({}, p); });
           sessions = buildInitialSessions();
-          clockState = getDefaultClockState();
-          appSettings = getDefaultSettings();
         }
       }
 
@@ -1589,25 +1217,6 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
           fbDb.ref(DB_PATHS.SESSIONS).set(sessions).catch(function (err) {
             console.error('Firebase sessions write failed:', err);
             showToast('Saved locally; Firebase sync failed.', 'warn');
-          });
-        }
-      }
-
-      function persistClock() {
-        clockState.updatedAt = Date.now();
-        safeSetStorage(STORAGE_KEYS.CLOCK, JSON.stringify(clockState));
-        if (fbDb && currentAuthUser) {
-          fbDb.ref(DB_PATHS.CLOCK).set(clockState).catch(function (err) {
-            console.error('Firebase clock write failed:', err);
-          });
-        }
-      }
-
-      function persistSettings() {
-        safeSetStorage(STORAGE_KEYS.SETTINGS, JSON.stringify(appSettings));
-        if (fbDb && currentAuthUser) {
-          fbDb.ref(DB_PATHS.SETTINGS).set(appSettings).catch(function (err) {
-            console.error('Firebase settings write failed:', err);
           });
         }
       }
@@ -1695,221 +1304,6 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
       }
 
       /* =====================================================================
-       * POST-DEC-18 INCOMPLETE GAME SEATING GATE & CLOCK HELPERS
-       * ===================================================================== */
-      function findIncompleteGameAfterCutoff() {
-        return sessions.find(function (s) {
-          if (!s.date || s.date <= COMPLETION_GATE_AFTER_DATE) return false;
-          var entries = s.entries || [];
-          if (entries.length === 0) return false;
-          return entries.some(function (e) { return !e.place || Number(e.place) < 1; });
-        }) || null;
-      }
-
-      function getCurrentClockRemainingMs() {
-        var lvl = clockState.levels[clockState.levelIndex];
-        if (!lvl || lvl.type === 'break') return 0;
-        if (lvl.neverEnds) return clockState.roundMinutes * 60 * 1000;
-        if (clockState.status === 'running' && clockState.startedAt) {
-          return Math.max(0, Number(clockState.remainingMs) - (Date.now() - Number(clockState.startedAt)));
-        }
-        return Math.max(0, Number(clockState.remainingMs));
-      }
-
-      function isNextLevelColorUpBreak() {
-        var next = clockState.levels[clockState.levelIndex + 1];
-        return Boolean(next && next.type === 'break');
-      }
-
-      function formatLevelLabel(lv) {
-        if (!lv) return '—';
-        if (lv.type === 'break') return lv.label || 'Color-Up Pause';
-        return lv.sb + ' / ' + lv.bb;
-      }
-
-      function resetClockToStart(saveToCloud) {
-        clockState.status = 'paused';
-        clockState.levelIndex = 0;
-        clockState.remainingMs = clockState.roundMinutes * 60 * 1000;
-        clockState.startedAt = null;
-        lastWarnedKey = '';
-        lastBuzzedKey = '';
-        if (saveToCloud) persistClock();
-        renderClockView();
-      }
-
-      function areRebuysLockedByClock() {
-        var limitIdx = Number(appSettings.rebuyByLevelIndex);
-        if (Number.isNaN(limitIdx)) return false;
-        return clockState.levelIndex > limitIdx;
-      }
-
-      function checkClockTickAlerts() {
-        var lvl = clockState.levels[clockState.levelIndex];
-        if (!lvl || lvl.type === 'break' || lvl.neverEnds) return;
-        if (clockState.status !== 'running') return;
-        var remMs = getCurrentClockRemainingMs();
-        var keyPrefix = clockState.levelIndex + '_' + (clockState.startedAt || 0);
-
-        if (isNextLevelColorUpBreak() && remMs <= 60000 && remMs > 0 && lastWarnedKey !== keyPrefix) {
-          lastWarnedKey = keyPrefix;
-          playWarningBell();
-          showToast('1 minute until Color-Up Pause!', 'warn');
-        }
-
-        if (remMs <= 0 && lastBuzzedKey !== keyPrefix) {
-          lastBuzzedKey = keyPrefix;
-          playLoudBuzzer();
-          if (hasControlNow()) {
-            var nextIdx = clockState.levelIndex + 1;
-            clockState.status = 'paused';
-            clockState.startedAt = null;
-            if (nextIdx < clockState.levels.length) {
-              clockState.levelIndex = nextIdx;
-              var nextLvl = clockState.levels[nextIdx];
-              clockState.remainingMs = nextLvl.type === 'break' ? 0 : clockState.roundMinutes * 60 * 1000;
-              showToast(nextLvl.type === 'break' ? 'Round over — Color-Up Pause!' : 'Round over — paused at ' + formatLevelLabel(nextLvl) + '.', 'warn');
-            } else {
-              clockState.remainingMs = 0;
-            }
-            persistClock();
-          }
-          renderClockView();
-        }
-      }
-
-      function renderClockView() {
-        var lvl = clockState.levels[clockState.levelIndex] || clockState.levels[0];
-        var nextLvl = clockState.levels[clockState.levelIndex + 1] || null;
-        var isBreak = lvl && lvl.type === 'break';
-        var isNeverEnds = lvl && lvl.neverEnds;
-        var remMs = getCurrentClockRemainingMs();
-        var timeText = isBreak ? 'PAUSE' : isNeverEnds ? 'FINAL' : formatMMSS(remMs);
-        var blindText = isBreak ? (lvl.label || 'Color-Up Pause') : formatLevelLabel(lvl);
-        var anteText = isBreak ? 'Paused indefinitely for color-up — tap Play to resume' : (lvl && lvl.ante > 0 ? 'Ante: ' + lvl.ante : 'No Ante');
-        var nextText = nextLvl ? ('Next: ' + formatLevelLabel(nextLvl)) : 'Final Level (Never Ends)';
-
-        var blindNumber = 0;
-        for (var i = 0; i <= clockState.levelIndex; i++) {
-          if (clockState.levels[i] && clockState.levels[i].type === 'blind') blindNumber += 1;
-        }
-        var levelBadgeText = isBreak ? 'Color-Up Break' : 'Level ' + blindNumber;
-        var statusText = clockState.status === 'running' ? 'RUNNING' : 'PAUSED';
-        var statusCls = clockState.status === 'running'
-          ? 'rounded-full bg-emerald-500/20 border border-emerald-500/40 px-2.5 py-0.5 text-xs font-bold text-emerald-300'
-          : 'rounded-full bg-amber-500/20 border border-amber-500/40 px-2.5 py-0.5 text-xs font-bold text-amber-300';
-
-        var setTxt = function (id, txt) { var el = document.getElementById(id); if (el) el.textContent = txt; };
-        setTxt('clock-timer-display', timeText);
-        setTxt('clock-blinds-display', blindText);
-        setTxt('clock-ante-display', anteText);
-        setTxt('clock-next-display', nextText);
-        setTxt('clock-level-badge', levelBadgeText);
-        setTxt('clock-status-badge', statusText);
-        var sBadge = document.getElementById('clock-status-badge');
-        if (sBadge) sBadge.className = statusCls;
-
-        setTxt('fs-timer-display', timeText);
-        setTxt('fs-blinds-display', blindText);
-        setTxt('fs-ante-display', anteText);
-        setTxt('fs-next-level-display', nextText);
-        setTxt('fs-level-badge', levelBadgeText);
-        setTxt('fs-status-badge', statusText);
-        var fsBadge = document.getElementById('fs-status-badge');
-        if (fsBadge) fsBadge.className = statusCls;
-        setTxt('fs-players-info', draftEntries.length > 0 ? draftEntries.length + ' Seated' : '');
-
-        var playBtn = document.getElementById('clock-play-pause-btn');
-        if (playBtn) {
-          playBtn.textContent = clockState.status === 'running' ? 'Pause' : 'Play';
-          playBtn.className = clockState.status === 'running'
-            ? 'col-span-2 rounded-xl bg-amber-500 py-2.5 text-sm font-extrabold text-slate-950 shadow hover:bg-amber-400 active:scale-[0.98]'
-            : 'col-span-2 rounded-xl bg-emerald-500 py-2.5 text-sm font-extrabold text-slate-950 shadow hover:bg-emerald-400 active:scale-[0.98]';
-        }
-
-        var owned = hasControlNow();
-        var roundMinEl = document.getElementById('clock-round-minutes');
-        if (roundMinEl && document.activeElement !== roundMinEl) {
-          roundMinEl.value = String(clockState.roundMinutes);
-        }
-        if (roundMinEl) roundMinEl.disabled = !owned;
-
-        ['clock-prev-btn', 'clock-next-btn', 'clock-minus-1m-btn', 'clock-plus-1m-btn', 'clock-reset-lvl-btn', 'clock-reset-all-btn', 'clock-restore-default-btn'].forEach(function (id) {
-          var el = document.getElementById(id);
-          if (el) el.disabled = !owned;
-        });
-
-        var schedEl = document.getElementById('clock-schedule-list');
-        if (schedEl) {
-          schedEl.innerHTML = clockState.levels.map(function (lv, idx) {
-            var isCur = idx === clockState.levelIndex;
-            var rowBg = isCur ? 'border-emerald-500/50 bg-emerald-950/40' : 'border-slate-800 bg-slate-950/70';
-            if (lv.type === 'break') {
-              return (
-                '<div class="flex items-center justify-between gap-2 rounded-lg border ' + rowBg + ' px-2.5 py-1.5 text-xs">' +
-                '<span class="font-bold text-amber-300">' + escapeHtml(lv.label || 'Color-Up Pause') + '</span>' +
-                '<button type="button" data-action="clock-jump-level" data-index="' + idx + '" ' + (!owned ? 'disabled' : '') + ' class="rounded border border-slate-700 bg-slate-900 px-2 py-0.5 text-[10px] font-bold text-slate-300 hover:bg-slate-800 disabled:opacity-40">Jump</button>' +
-                '</div>'
-              );
-            }
-            return (
-              '<div class="flex flex-wrap items-center gap-1.5 rounded-lg border ' + rowBg + ' px-2 py-1 text-xs">' +
-              '<span class="w-10 text-[10px] font-bold text-slate-400 shrink-0">' + (lv.neverEnds ? 'END' : 'L' + (idx + 1)) + '</span>' +
-              '<input type="number" data-action="edit-blind-field" data-index="' + idx + '" data-field="sb" value="' + lv.sb + '" min="0" ' + (!owned ? 'disabled' : '') + ' class="w-14 rounded border border-slate-700 bg-slate-900 px-1.5 py-0.5 text-xs font-bold text-white text-center disabled:opacity-50" />' +
-              '<span class="text-slate-500">/</span>' +
-              '<input type="number" data-action="edit-blind-field" data-index="' + idx + '" data-field="bb" value="' + lv.bb + '" min="0" ' + (!owned ? 'disabled' : '') + ' class="w-14 rounded border border-slate-700 bg-slate-900 px-1.5 py-0.5 text-xs font-bold text-white text-center disabled:opacity-50" />' +
-              '<span class="text-[10px] text-slate-500">Ante</span>' +
-              '<input type="number" data-action="edit-blind-field" data-index="' + idx + '" data-field="ante" value="' + (lv.ante || 0) + '" min="0" ' + (!owned ? 'disabled' : '') + ' class="w-12 rounded border border-slate-700 bg-slate-900 px-1.5 py-0.5 text-xs text-slate-200 text-center disabled:opacity-50" />' +
-              '<button type="button" data-action="clock-jump-level" data-index="' + idx + '" ' + (!owned ? 'disabled' : '') + ' class="ml-auto rounded border border-slate-700 bg-slate-900 px-2 py-0.5 text-[10px] font-bold text-slate-300 hover:bg-slate-800 disabled:opacity-40">Jump</button>' +
-              '</div>'
-            );
-          }).join('');
-        }
-      }
-
-      function updateOrientationFullscreen() {
-        var overlay = document.getElementById('clock-landscape-overlay');
-        if (!overlay) return;
-        var isLandscape = window.innerWidth > window.innerHeight && window.innerWidth <= 1024;
-        var shouldShow = Boolean(currentAuthUser && (manualClockFullscreen || (activeTab === 'clock' && isLandscape)));
-        overlay.classList.toggle('hidden', !shouldShow);
-        overlay.classList.toggle('flex', shouldShow);
-      }
-
-      /* =====================================================================
-       * SETTINGS SCREEN
-       * ===================================================================== */
-      function populateBlindLevelSelect(sel, selectedIdx) {
-        if (!sel) return;
-        sel.innerHTML = clockState.levels
-          .map(function (lv, idx) {
-            if (lv.type !== 'blind') return '';
-            var selected = Number(selectedIdx) === idx ? 'selected' : '';
-            return '<option value="' + idx + '" ' + selected + '>' + lv.sb + ', ' + lv.bb + (lv.neverEnds ? ' (Final)' : '') + '</option>';
-          })
-          .join('');
-      }
-
-      function renderSettingsView() {
-        var owned = hasControlNow();
-        var buyInEl = document.getElementById('setting-buyin-amount');
-        var vuEl = document.getElementById('setting-vu-amount');
-        var limitEl = document.getElementById('setting-rebuy-limit');
-        var rebuyByEl = document.getElementById('setting-rebuy-by');
-        var vuByEl = document.getElementById('setting-vu-by');
-        var saveBtn = document.getElementById('save-settings-btn');
-
-        if (buyInEl) { buyInEl.value = String(appSettings.buyInAmount); buyInEl.disabled = !owned; }
-        if (vuEl) { vuEl.value = String(appSettings.vuRebuyAmount); vuEl.disabled = !owned; }
-        if (limitEl) { limitEl.value = String(appSettings.rebuyLimit); limitEl.disabled = !owned; }
-        populateBlindLevelSelect(rebuyByEl, appSettings.rebuyByLevelIndex);
-        populateBlindLevelSelect(vuByEl, appSettings.vuRuleByLevelIndex);
-        if (rebuyByEl) rebuyByEl.disabled = !owned;
-        if (vuByEl) vuByEl.disabled = !owned;
-        if (saveBtn) saveBtn.disabled = !owned;
-      }
-
-      /* =====================================================================
        * FIREBASE AUTHENTICATION & REALTIME DATABASE SYNC
        * ===================================================================== */
       function attachDatabaseListenersOnce() {
@@ -1935,8 +1329,6 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
               sessions: sessions,
               passcode: getClubPasscode(),
               lease: null,
-              clock: clockState,
-              settings: appSettings,
             });
           }
         }).catch(function (err) {
@@ -1959,16 +1351,6 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
             sessions = normalizeSessionsFromFirebase(data.sessions);
             safeSetStorage(STORAGE_KEYS.SESSIONS, JSON.stringify(sessions));
 
-            if (data.clock) {
-              clockState = normalizeClockFromFirebase(data.clock);
-              safeSetStorage(STORAGE_KEYS.CLOCK, JSON.stringify(clockState));
-            }
-
-            if (data.settings) {
-              appSettings = normalizeSettingsFromFirebase(data.settings);
-              safeSetStorage(STORAGE_KEYS.SETTINGS, JSON.stringify(appSettings));
-            }
-
             if (data.passcode && String(data.passcode).trim()) {
               cloudPasscode = String(data.passcode).trim();
               safeSetStorage(STORAGE_KEYS.PASSCODE, cloudPasscode);
@@ -1990,10 +1372,8 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
               }
             }
             renderEntryView();
-            renderClockView();
             renderHistoryAndStandings();
             renderRosterView();
-            renderSettingsView();
             updateControlUI();
           },
           function (error) {
@@ -2034,10 +1414,8 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
               setAuthGateMessage('', false);
               attachDatabaseListenersOnce();
               renderEntryView();
-              renderClockView();
               renderHistoryAndStandings();
               renderRosterView();
-              renderSettingsView();
               updateControlUI();
             }
           });
@@ -2341,10 +1719,8 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
 
           updateControlUI();
           renderEntryView();
-          renderClockView();
           renderHistoryAndStandings();
           renderRosterView();
-          renderSettingsView();
           showToast('Control active for 5:00 (' + holderLabel + ').');
 
           if (typeof afterControlFn === 'function') {
@@ -2359,8 +1735,6 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
               var nextRoster = normalizeRosterFromFirebase(data.roster);
               if (nextRoster.length > 0) roster = nextRoster;
               sessions = normalizeSessionsFromFirebase(data.sessions);
-              if (data.clock) clockState = normalizeClockFromFirebase(data.clock);
-              if (data.settings) appSettings = normalizeSettingsFromFirebase(data.settings);
               cloudLease = data.lease && typeof data.lease === 'object' ? data.lease : null;
             }
             proceed();
@@ -2375,13 +1749,6 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
       function handleHeaderControlToggle() {
         if (!hasControlNow()) {
           initiateTakeControl(false);
-          return;
-        }
-
-        if (activeTab === 'clock' || activeTab === 'settings') {
-          releaseControlLease('Control released.');
-          renderClockView();
-          renderSettingsView();
           return;
         }
 
@@ -2408,8 +1775,6 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
         document.getElementById('control-conflict-banner').classList.add('hidden');
         updateControlUI();
         renderEntryView();
-        renderClockView();
-        renderSettingsView();
         if (toastMsg) {
           showToast(toastMsg, 'warn');
         }
@@ -2418,22 +1783,21 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
       function updateControlUI() {
         var info = inspectLease();
         var activeMine = info.active && info.ownedByMe;
+        var headerLink = document.getElementById('header-take-control-link');
         var finalizeBtn = document.getElementById('finalize-game-btn');
         var finalizeTitle = document.getElementById('finalize-box-title');
 
-        ['header-take-control-link', 'clock-take-control-link', 'settings-take-control-link'].forEach(function (id) {
-          var el = document.getElementById(id);
-          if (!el) return;
+        if (headerLink) {
           if (activeMine) {
-            el.textContent = formatMMSS(info.remainingActiveMs);
-            el.className = 'shrink-0 font-extrabold text-rose-400 underline decoration-rose-500/60 underline-offset-2 hover:text-rose-300';
-            el.title = 'Tap to release control';
+            headerLink.textContent = formatMMSS(info.remainingActiveMs);
+            headerLink.className = 'shrink-0 font-extrabold text-rose-400 underline decoration-rose-500/60 underline-offset-2 hover:text-rose-300';
+            headerLink.title = 'Tap to post updates and release control';
           } else {
-            el.textContent = 'Take Control';
-            el.className = 'shrink-0 font-bold text-amber-300 underline decoration-amber-400/60 underline-offset-2 hover:text-amber-200';
-            el.title = 'Control locked — tap to take control';
+            headerLink.textContent = 'Take Control';
+            headerLink.className = 'shrink-0 font-bold text-amber-300 underline decoration-amber-400/60 underline-offset-2 hover:text-amber-200';
+            headerLink.title = 'Control locked — tap to take control';
           }
-        });
+        }
 
         var pickerTriggerEl = document.getElementById('seat-picker-trigger');
         var pickerMenuEl = document.getElementById('seat-picker-menu');
@@ -2489,30 +1853,28 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
           var nowOwned = hasControlNow();
           if (prevOwned && !nowOwned) {
             prevOwned = false;
-            showToast('5-minute control lease expired.', 'warn');
+            showToast('5-minute control lease expired. Data entry is now locked.', 'warn');
             renderEntryView();
-            renderClockView();
-            renderSettingsView();
           } else {
             prevOwned = nowOwned;
           }
-          checkClockTickAlerts();
-          renderClockView();
           updateControlUI();
-        }, 500);
+        }, 1000);
       }
 
       /* =====================================================================
-       * PAYOUT & POINTS ENGINE (SETTINGS + VU RULE)
+       * PAYOUT & POINTS ENGINE
+       * Buy-in levels: 0 ($0, 0 rebuys), 1 ($10, 0 rebuys), 2 ($20, 1 rebuy),
+       *                3 ($35, 2 rebuys)
+       * - +1 point for playing
+       * - Finish bonus: 1st (+3), 2nd (+2), 3rd (+1), 4th+ (0)
+       * - +1 point for each other player beaten (playerCount - place)
+       * - -1 point for each rebuy (buyInLevel - 1)
        * ===================================================================== */
-      function getMaxBuyInLevel() {
-        return 1 + Math.max(0, Number(appSettings.rebuyLimit) || 0);
-      }
-
       function getBuyInLevel(entry) {
         if (entry && entry.buyInLevel !== undefined && entry.buyInLevel !== null) {
           var lvlNum = Number(entry.buyInLevel);
-          if (!Number.isNaN(lvlNum) && lvlNum >= 0) return lvlNum;
+          if (!Number.isNaN(lvlNum) && lvlNum >= 0 && lvlNum <= 3) return lvlNum;
         }
         if (entry && entry.b3) return 3;
         if (entry && entry.b2) return 2;
@@ -2521,31 +1883,19 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
       }
 
       function setBuyInLevel(entry, level) {
-        var maxLvl = getMaxBuyInLevel();
-        var lvl = Math.max(0, Math.min(maxLvl, Number(level) || 0));
+        var lvl = Math.max(0, Math.min(3, Number(level) || 0));
         entry.buyInLevel = lvl;
         entry.b1 = lvl >= 1;
         entry.b2 = lvl >= 2;
         entry.b3 = lvl >= 3;
       }
 
-      function isVuRuleLevel(lvl) {
-        var rebuyLimit = Math.max(0, Number(appSettings.rebuyLimit) || 0);
-        return rebuyLimit > 0 && lvl >= 1 + rebuyLimit;
-      }
-
       function calcEntryBuyIn(entry) {
         var lvl = getBuyInLevel(entry);
         if (lvl <= 0) return 0;
-        var base = Number(appSettings.buyInAmount) || 10;
-        var vu = Number(appSettings.vuRebuyAmount) || 15;
-        var rebuyLimit = Math.max(0, Number(appSettings.rebuyLimit) || 0);
-        var maxLvl = 1 + rebuyLimit;
-        var rebuys = Math.max(0, lvl - 1);
-        if (rebuyLimit > 0 && lvl >= maxLvl) {
-          return base + (rebuyLimit - 1) * base + vu;
-        }
-        return base + rebuys * base;
+        if (lvl === 1) return BUY_IN_VALUES.b1;
+        if (lvl === 2) return BUY_IN_VALUES.b1 + BUY_IN_VALUES.b2;
+        return BUY_IN_VALUES.b1 + BUY_IN_VALUES.b2 + BUY_IN_VALUES.b3;
       }
 
       function getPlaceBonus(place) {
@@ -2700,28 +2050,36 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
       function setActiveTab(tabKey) {
         activeTab = tabKey;
         seatPickerOpen = false;
-        ['entry', 'clock', 'history', 'roster', 'settings'].forEach(function (k) {
-          var sec = document.getElementById('view-' + k);
-          var btn = document.getElementById('tab-btn-' + k);
-          if (sec) sec.classList.toggle('hidden', k !== tabKey);
-          if (btn) {
-            btn.className =
-              k === tabKey
-                ? 'min-w-0 truncate rounded-lg py-1.5 px-1 text-[10px] sm:text-xs font-bold transition-all bg-emerald-600 text-white shadow-sm'
-                : 'min-w-0 truncate rounded-lg py-1.5 px-1 text-[10px] sm:text-xs font-bold transition-all text-slate-400 hover:text-white';
-          }
+        var entrySec = document.getElementById('view-entry');
+        var historySec = document.getElementById('view-history');
+        var rosterSec = document.getElementById('view-roster');
+
+        if (entrySec) entrySec.classList.toggle('hidden', tabKey !== 'entry');
+        if (historySec) historySec.classList.toggle('hidden', tabKey !== 'history');
+        if (rosterSec) rosterSec.classList.toggle('hidden', tabKey !== 'roster');
+
+        var map = {
+          entry: document.getElementById('tab-btn-entry'),
+          history: document.getElementById('tab-btn-history'),
+          roster: document.getElementById('tab-btn-roster'),
+        };
+
+        Object.keys(map).forEach(function (k) {
+          var btn = map[k];
+          if (!btn) return;
+          btn.className =
+            k === tabKey
+              ? 'min-w-0 truncate rounded-lg py-1.5 px-1 text-[11px] sm:text-xs font-bold transition-all bg-emerald-600 text-white shadow-sm'
+              : 'min-w-0 truncate rounded-lg py-1.5 px-1 text-[11px] sm:text-xs font-bold transition-all text-slate-400 hover:text-white';
         });
 
         try {
           if (tabKey === 'entry') renderEntryView();
-          if (tabKey === 'clock') renderClockView();
           if (tabKey === 'history') renderHistoryAndStandings();
           if (tabKey === 'roster') renderRosterView();
-          if (tabKey === 'settings') renderSettingsView();
         } catch (err) {
           console.error('Tab render error:', err);
         }
-        updateOrientationFullscreen();
       }
 
       function isGame1Finalized(dateStr) {
@@ -2918,17 +2276,6 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
           currentGameSlot = 1;
         }
 
-        var incompleteGame = findIncompleteGameAfterCutoff();
-        var gateBanner = document.getElementById('entry-incomplete-gate-banner');
-        if (gateBanner) {
-          if (incompleteGame && incompleteGame.id !== dateVal + '_' + currentGameSlot) {
-            gateBanner.textContent = 'Seating new games is paused until ' + incompleteGame.date + ' Game ' + incompleteGame.gameNum + ' has finishing places assigned to all players and posted.';
-            gateBanner.classList.remove('hidden');
-          } else {
-            gateBanner.classList.add('hidden');
-          }
-        }
-
         var g1Btn = document.getElementById('game-slot-1');
         var g2Btn = document.getElementById('game-slot-2');
         var g2Label = document.getElementById('game-slot-2-label');
@@ -3049,11 +2396,10 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
                 optsHtml += '<option value="' + pNum + '" ' + selAttr + '>#' + pNum + ' (' + netPts + 'p)</option>';
               }
 
-              var isVu = isVuRuleLevel(row.buyInLevel);
               var biBadgeCls =
-                isVu
+                row.buyInLevel === 3
                   ? 'border-amber-400/60 bg-amber-500/20 text-amber-200'
-                  : row.buyInLevel >= 2
+                  : row.buyInLevel === 2
                   ? 'border-cyan-400/50 bg-cyan-500/15 text-cyan-200'
                   : row.buyInLevel === 1
                   ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-200'
@@ -3065,8 +2411,8 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
                 '<div class="w-full max-w-full rounded-xl border border-slate-800 bg-slate-900/95 px-1.5 py-1.5 shadow-sm overflow-hidden">' +
                 '<div class="flex w-full items-center gap-1">' +
                 '<span class="flex-1 w-0 truncate text-[11px] sm:text-xs font-bold text-white" title="' + escapeHtml(displayName) + '">' + escapeHtml(displayName) + '</span>' +
-                '<button type="button" data-action="cycle-buyin" data-index="' + idx + '" title="Cycle buy-in level" class="shrink-0 rounded-lg border px-1.5 py-1 text-[10px] sm:text-[11px] font-extrabold transition active:scale-95 ' + biBadgeCls + '">' +
-                'BI' + row.buyInLevel + (isVu ? ' (Vu)' : '') + ' ' + formatMoney(row.buyIn) +
+                '<button type="button" data-action="cycle-buyin" data-index="' + idx + '" title="Cycle buy-in: BI0 ($0) -> BI1 ($10) -> BI2 ($20) -> BI3 ($35)" class="shrink-0 rounded-lg border px-1.5 py-1 text-[10px] sm:text-[11px] font-extrabold transition active:scale-95 ' + biBadgeCls + '">' +
+                'BI' + row.buyInLevel + ' ' + formatMoney(row.buyIn) +
                 '</button>' +
                 '<select data-action="change-place" data-index="' + idx + '" class="shrink-0 w-[68px] sm:w-[78px] rounded-lg border border-slate-700 bg-slate-950 px-1 py-1 text-[10px] sm:text-[11px] font-semibold text-white focus:border-emerald-500 focus:outline-none">' +
                 optsHtml +
@@ -3082,12 +2428,10 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
         var hintEl = document.getElementById('save-validation-hint');
         if (!hasControlNow()) {
           hintEl.textContent = 'Tap "Take Control" at the top to unlock editing and saving games.';
-        } else if (areRebuysLockedByClock()) {
-          hintEl.textContent = 'Rebuys closed past Rebuy By blind level • Pot ' + formatMoney(evalRes.totalBuyIn) + ' • Payout ' + formatMoney(evalRes.totalPayout);
         } else if (sessionExists && evalRes.rows.length === 0) {
           hintEl.textContent = 'Table is empty. Tap "Post Updates" to remove ' + dateVal + ' Game ' + currentGameSlot + ' from Stats.';
         } else if (evalRes.rows.length === 0) {
-          hintEl.textContent = 'Seat players and tap their buy-in button to update Stats.';
+          hintEl.textContent = 'Seat players and tap their buy-in button (0 / 1 / 2 / 3) to update Stats.';
         } else {
           hintEl.textContent = 'Pot ' + formatMoney(evalRes.totalBuyIn) + ' • Payout ' + formatMoney(evalRes.totalPayout) + ' • Live in Stats; Post/timer releases control.';
         }
@@ -3657,8 +3001,6 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
           sessions: sessions.map(function (s) {
             return Object.assign({}, s, { evaluated: evaluateGame(s.entries || []) });
           }),
-          clock: clockState,
-          settings: appSettings,
         };
         triggerDownload('abington-poker-crew.json', JSON.stringify(data, null, 2), 'application/json');
         showToast('Exported JSON.');
@@ -3727,13 +3069,9 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
 
         var nextRoster = INITIAL_ROSTER.map(function (p) { return Object.assign({}, p); });
         var nextSessions = buildInitialSessions();
-        var nextClock = getDefaultClockState();
-        var nextSettings = getDefaultSettings();
 
         safeSetStorage(STORAGE_KEYS.ROSTER, JSON.stringify(nextRoster));
         safeSetStorage(STORAGE_KEYS.SESSIONS, JSON.stringify(nextSessions));
-        safeSetStorage(STORAGE_KEYS.CLOCK, JSON.stringify(nextClock));
-        safeSetStorage(STORAGE_KEYS.SETTINGS, JSON.stringify(nextSettings));
         safeRemoveStorage(STORAGE_KEYS.LEASE);
 
         if (fbDb && currentAuthUser) {
@@ -3741,8 +3079,6 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
             await fbDb.ref(DB_PATHS.ROOT).update({
               roster: nextRoster,
               sessions: nextSessions,
-              clock: nextClock,
-              settings: nextSettings,
               lease: null,
             });
           } catch (err) {
@@ -3754,8 +3090,6 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
 
         roster = nextRoster;
         sessions = nextSessions;
-        clockState = nextClock;
-        appSettings = nextSettings;
         cloudLease = null;
         editingRosterId = null;
         confirmDeleteStatsId = null;
@@ -3776,10 +3110,8 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
 
         statsYearInitialized = false;
         renderEntryView();
-        renderClockView();
         renderHistoryAndStandings();
         renderRosterView();
-        renderSettingsView();
         updateControlUI();
         showToast('Sample data restored (43 nights in 2025, 40 in 2026).');
       }
@@ -3802,9 +3134,6 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
         if (accountPwForm) {
           accountPwForm.addEventListener('submit', handleAccountPasswordUpdate);
         }
-
-        window.addEventListener('resize', updateOrientationFullscreen);
-        window.addEventListener('orientationchange', updateOrientationFullscreen);
 
         document.addEventListener('click', function (event) {
           try {
@@ -3893,105 +3222,6 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
               case 'dismiss-conflict':
                 document.getElementById('control-conflict-banner').classList.add('hidden');
                 break;
-              case 'unlock-audio':
-                audioEnabled = !audioEnabled;
-                if (audioEnabled) ensureAudioContext();
-                document.querySelectorAll('.audio-status-label').forEach(function (el) {
-                  el.textContent = audioEnabled ? 'On' : 'Off';
-                });
-                showToast(audioEnabled ? 'Clock audio alerts enabled.' : 'Clock audio alerts muted.');
-                break;
-              case 'enter-clock-fullscreen':
-                manualClockFullscreen = true;
-                ensureAudioContext();
-                updateOrientationFullscreen();
-                break;
-              case 'exit-clock-fullscreen':
-                manualClockFullscreen = false;
-                updateOrientationFullscreen();
-                break;
-              case 'clock-toggle-play':
-                ensureAudioContext();
-                requireControlThen(function () {
-                  var cur = clockState.levels[clockState.levelIndex];
-                  if (clockState.status === 'running') {
-                    clockState.remainingMs = getCurrentClockRemainingMs();
-                    clockState.status = 'paused';
-                    clockState.startedAt = null;
-                  } else {
-                    if (cur && cur.type === 'break') {
-                      if (clockState.levelIndex + 1 < clockState.levels.length) {
-                        clockState.levelIndex += 1;
-                      }
-                      clockState.remainingMs = clockState.roundMinutes * 60 * 1000;
-                    } else if (getCurrentClockRemainingMs() <= 0) {
-                      clockState.remainingMs = clockState.roundMinutes * 60 * 1000;
-                    }
-                    clockState.status = 'running';
-                    clockState.startedAt = Date.now();
-                  }
-                  persistClock();
-                  renderClockView();
-                });
-                break;
-              case 'clock-prev-level':
-                if (!hasControlNow()) { showToast('Tap "Take Control" first.', 'warn'); return; }
-                clockState.levelIndex = Math.max(0, clockState.levelIndex - 1);
-                clockState.status = 'paused'; clockState.startedAt = null;
-                clockState.remainingMs = clockState.levels[clockState.levelIndex].type === 'break' ? 0 : clockState.roundMinutes * 60 * 1000;
-                persistClock(); renderClockView();
-                break;
-              case 'clock-next-level':
-                if (!hasControlNow()) { showToast('Tap "Take Control" first.', 'warn'); return; }
-                clockState.levelIndex = Math.min(clockState.levels.length - 1, clockState.levelIndex + 1);
-                clockState.status = 'paused'; clockState.startedAt = null;
-                clockState.remainingMs = clockState.levels[clockState.levelIndex].type === 'break' ? 0 : clockState.roundMinutes * 60 * 1000;
-                persistClock(); renderClockView();
-                break;
-              case 'clock-adjust-sec':
-                if (!hasControlNow()) { showToast('Tap "Take Control" first.', 'warn'); return; }
-                var delta = Number(actionBtn.getAttribute('data-delta')) * 1000;
-                clockState.remainingMs = Math.max(0, getCurrentClockRemainingMs() + delta);
-                if (clockState.status === 'running') clockState.startedAt = Date.now();
-                persistClock(); renderClockView();
-                break;
-              case 'clock-reset-level':
-                if (!hasControlNow()) { showToast('Tap "Take Control" first.', 'warn'); return; }
-                clockState.status = 'paused'; clockState.startedAt = null;
-                clockState.remainingMs = clockState.levels[clockState.levelIndex].type === 'break' ? 0 : clockState.roundMinutes * 60 * 1000;
-                persistClock(); renderClockView();
-                break;
-              case 'clock-reset-all':
-                if (!hasControlNow()) { showToast('Tap "Take Control" first.', 'warn'); return; }
-                resetClockToStart(true);
-                showToast('Clock reset to Level 1.');
-                break;
-              case 'clock-jump-level':
-                if (!hasControlNow()) { showToast('Tap "Take Control" first.', 'warn'); return; }
-                var ji = Number(actionBtn.getAttribute('data-index'));
-                clockState.levelIndex = ji; clockState.status = 'paused'; clockState.startedAt = null;
-                clockState.remainingMs = clockState.levels[ji].type === 'break' ? 0 : clockState.roundMinutes * 60 * 1000;
-                persistClock(); renderClockView();
-                break;
-              case 'clock-restore-defaults':
-                if (!hasControlNow()) { showToast('Tap "Take Control" first.', 'warn'); return; }
-                clockState = getDefaultClockState();
-                persistClock(); renderClockView(); renderSettingsView();
-                showToast('Default blind schedule restored.');
-                break;
-              case 'save-settings':
-                if (!hasControlNow()) { showToast('Tap "Take Control" first.', 'warn'); return; }
-                var bi = Math.max(1, Math.min(100, Number(document.getElementById('setting-buyin-amount').value) || 10));
-                var vu = Math.max(1, Math.min(200, Number(document.getElementById('setting-vu-amount').value) || 15));
-                var lim = Math.max(0, Math.min(10, Number(document.getElementById('setting-rebuy-limit').value)));
-                var rBy = Number(document.getElementById('setting-rebuy-by').value);
-                var vBy = Number(document.getElementById('setting-vu-by').value);
-                appSettings = { buyInAmount: bi, vuRebuyAmount: vu, rebuyLimit: lim, rebuyByLevelIndex: rBy, vuRuleByLevelIndex: vBy };
-                persistSettings();
-                renderSettingsView();
-                renderEntryView();
-                showToast('Settings saved.');
-                break;
               case 'select-game-slot': {
                 var slotNum = Number(actionBtn.getAttribute('data-slot'));
                 handleDateOrSlotChange(slotNum);
@@ -4042,17 +3272,10 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
                   showToast('Tap "Take Control" at the top first.', 'warn');
                   return;
                 }
-                var dValSeat = (document.getElementById('entry-date') && document.getElementById('entry-date').value) || getDefaultDate();
-                var incomplete = findIncompleteGameAfterCutoff();
-                if (incomplete && incomplete.id !== dValSeat + '_' + currentGameSlot) {
-                  showToast('Complete ' + incomplete.date + ' G' + incomplete.gameNum + ' (assign all finishing places) before seating a new game.', 'error');
-                  return;
-                }
                 if (selectedSeatIds.size === 0) {
                   showToast('Check at least one player first.', 'warn');
                   return;
                 }
-                var wasEmpty = draftEntries.length === 0;
                 var seatedNow = new Set(draftEntries.map(function (e) { return e.playerId; }));
                 var addedCount = 0;
                 Array.from(selectedSeatIds).forEach(function (chosenId) {
@@ -4065,7 +3288,6 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
                 selectedSeatIds.clear();
                 seatPickerOpen = false;
                 if (addedCount > 0) {
-                  if (wasEmpty) resetClockToStart(true);
                   syncDraftToStatsImmediate('Seated ' + addedCount + ' player' + (addedCount > 1 ? 's' : '') + ' — posted to Stats.');
                 } else {
                   renderEntryView();
@@ -4100,14 +3322,9 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
                 var idx2 = Number(actionBtn.getAttribute('data-index'));
                 if (!Number.isNaN(idx2) && draftEntries[idx2]) {
                   var curLvl = getBuyInLevel(draftEntries[idx2]);
-                  var maxLvl = getMaxBuyInLevel();
-                  if (curLvl >= 1 && curLvl < maxLvl && areRebuysLockedByClock()) {
-                    showToast('Rebuy window closed past Rebuy By blind level.', 'warn');
-                    return;
-                  }
-                  var nextLvl = curLvl >= maxLvl ? 0 : curLvl + 1;
+                  var nextLvl = curLvl >= 3 ? 0 : curLvl + 1;
                   setBuyInLevel(draftEntries[idx2], nextLvl);
-                  syncDraftToStatsImmediate('Buy-in set to BI' + nextLvl + (isVuRuleLevel(nextLvl) ? ' (Vu Rule)' : '') + ' — posted to Stats.');
+                  syncDraftToStatsImmediate('Buy-in set to BI' + nextLvl + ' — posted to Stats.');
                 }
                 break;
               }
@@ -4340,23 +3557,6 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
               renderHistoryAndStandings();
             } else if (el.id === 'corrections-session-select' && el.value) {
               loadCorrectionSessionById(el.value);
-            } else if (el.id === 'clock-round-minutes' && hasControlNow()) {
-              clockState.roundMinutes = Math.max(1, Math.min(120, Number(el.value) || 12));
-              if (clockState.status === 'paused' && clockState.levels[clockState.levelIndex].type === 'blind') {
-                clockState.remainingMs = clockState.roundMinutes * 60 * 1000;
-              }
-              persistClock(); renderClockView();
-            } else if (el.getAttribute('data-action') === 'edit-blind-field' && hasControlNow()) {
-              var bIdx = Number(el.getAttribute('data-index'));
-              var field = el.getAttribute('data-field');
-              if (clockState.levels[bIdx]) {
-                clockState.levels[bIdx][field] = Math.max(0, Number(el.value) || 0);
-                persistClock(); renderClockView(); renderSettingsView();
-              }
-            } else if (el.id === 'setting-rebuy-by') {
-              var newRebuyIdx = Number(el.value);
-              var vuSel = document.getElementById('setting-vu-by');
-              if (vuSel) vuSel.value = String(getTwoBlindLevelsPrior(newRebuyIdx));
             } else if (el.getAttribute('data-action') === 'change-place') {
               if (!hasControlNow()) {
                 showToast('Tap "Take Control" at the top first.', 'warn');
@@ -4397,10 +3597,6 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
                 if (saveBtn) saveBtn.click();
               }
             } else if (event.key === 'Escape') {
-              if (manualClockFullscreen) {
-                manualClockFullscreen = false;
-                updateOrientationFullscreen();
-              }
               if (seatPickerOpen) {
                 seatPickerOpen = false;
                 var sm = document.getElementById('seat-picker-menu');
@@ -4450,12 +3646,9 @@ ABINGTON POKER CREW (index.html) - CHANGELOG & UPDATE HISTORY
           bindEvents();
           startTimerLoop();
           setActiveTab('entry');
-          renderClockView();
           renderHistoryAndStandings();
           renderRosterView();
-          renderSettingsView();
           updateControlUI();
-          updateOrientationFullscreen();
 
           initFirebaseAndAuth();
         } catch (err) {
